@@ -1,0 +1,303 @@
+import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
+import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
+import "@awesome.me/webawesome/dist/styles/themes/default.css";
+import "../nz/styles/theme.css";
+import "../style.css";
+import { write } from "../services/storage.js";
+import { dateKey, add, requireThat } from "../core/model.js";
+import { button, small, icon, esc, day } from "./components.js";
+import { today, week } from "./planner.js";
+import { reserves, recipes } from "./catalog.js";
+import { courses, shoppingActions } from "./shopping.js";
+import { trends } from "./trends.js";
+import { settings, preferences } from "./settings.js";
+import { mealActions } from "./meals.js";
+import { dishes } from "./dishes.js";
+import { profile } from "./profile.js";
+
+const pages = {
+  jour: today,
+  semaine: week,
+  recettes: recipes,
+  reserves,
+  courses,
+  tendances: trends,
+  parametres: settings,
+};
+const navigation = [
+  ["jour", "Sun", "Jour"],
+  ["semaine", "CalendarDays", "Semaine"],
+  ["recettes", "BookOpen", "Recettes"],
+  ["reserves", "Refrigerator", "Réserves"],
+  ["courses", "ShoppingBasket", "Courses"],
+];
+const ui = { date: dateKey(), span: 7, metric: "actual" };
+const state = () => ui.record.data;
+const main = document.querySelector("main"),
+  dialog = document.querySelector("wa-dialog"),
+  notice = document.querySelector("#notice");
+let busy = false,
+  timer;
+function toast(message, undo) {
+  clearTimeout(timer);
+  notice.hidden = false;
+  notice.textContent = message;
+  if (undo) {
+    const revision = ui.record.revision;
+    const control = document.createElement("button");
+    control.textContent = "Annuler";
+    control.onclick = () =>
+      run(async () => {
+        requireThat(
+          revision === ui.record.revision,
+          "Le panier a changé. Décoche la ligne directement.",
+        );
+        await undo();
+        notice.hidden = true;
+      });
+    notice.append(control);
+  }
+  timer = setTimeout(() => (notice.hidden = true), 5500);
+}
+function report(error) {
+  const alert = dialog.open && dialog.querySelector("[role=alert]");
+  const message =
+    error.code === "SYNC_CONFLICT"
+      ? "Drive a changé. Relance la synchronisation."
+      : error.message;
+  if (alert) {
+    alert.textContent = message;
+    alert.scrollIntoView({ block: "nearest" });
+  } else toast(message);
+}
+async function run(task) {
+  if (busy) {
+    toast("Opération en cours. Réessaie dans un instant.");
+    return;
+  }
+  busy = true;
+  try {
+    await task();
+  } catch (error) {
+    report(error);
+  } finally {
+    busy = false;
+  }
+}
+function close() {
+  dialog.open = false;
+}
+function modal(title, body, save, label = "Enregistrer") {
+  dialog.label = title;
+  dialog.innerHTML =
+    "<form>" +
+    body +
+    '<div role="alert"></div>' +
+    (save
+      ? "<footer>" +
+        button("close", "Annuler") +
+        '<button class="primary" type="submit">' +
+        label +
+        "</button></footer>"
+      : "") +
+    "</form>";
+  const form = dialog.querySelector("form");
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (save)
+      run(async () => {
+        await save(Object.fromEntries(new FormData(form)), form);
+        if (form.isConnected) close();
+      });
+  };
+  dialog.open = true;
+  form.scrollIntoView({ block: "start" });
+  return form;
+}
+function current() {
+  if (ui.offline) return "courses";
+  const route = location.hash.slice(1);
+  return Object.hasOwn(pages, route)
+    ? route
+    : matchMedia("(max-width:760px)").matches
+      ? "jour"
+      : "semaine";
+}
+function render() {
+  if (!ui.record) return;
+  const view = current();
+  if (view === "courses")
+    sessionStorage.setItem("batch:date:" + ui.key, ui.date);
+  document.querySelector("nav").innerHTML = navigation
+    .filter(([key]) => !ui.offline || key === "courses")
+    .map(
+      ([key, symbol, title]) =>
+        '<a href="#' +
+        key +
+        '" ' +
+        (view === key ? 'aria-current="page"' : "") +
+        ">" +
+        icon(symbol) +
+        title +
+        "</a>",
+    )
+    .join("");
+  const name = String(ui.owner);
+  document.querySelector("#account").innerHTML =
+    (ui.offline ? "" : small("go", "Settings", "parametres", "Paramètres")) +
+    button(
+      "account",
+      '<wa-avatar initials="' +
+        esc(name.slice(0, 1).toUpperCase()) +
+        '"></wa-avatar>',
+      "",
+      "plain",
+      "Mon espace · " + name,
+    );
+  if (ui.picture)
+    document.querySelector("wa-avatar").setAttribute("image", ui.picture);
+  const banner =
+    ui.key === "demo"
+      ? "Démonstration · espace séparé " + button("guest", "Quitter la démo")
+      : ui.offline
+        ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
+        : ui.key === "guest" &&
+            !state().meals.length &&
+            ["jour", "semaine"].includes(view)
+          ? "Choisis une recette pour commencer ou explore une semaine déjà remplie. " +
+            button("demo", "Essayer la démo")
+          : "";
+  main.innerHTML =
+    (banner ? '<div class="banner">' + banner + "</div>" : "") +
+    pages[view](state(), ui);
+  for (const key of ["query", "filter", "count", "metric", "span"]) {
+    const control = document.getElementById(key);
+    if (!control) continue;
+    control.addEventListener(key === "query" ? "input" : "change", () => {
+      ui[key] = ["span", "count"].includes(key)
+        ? Math.max(0.01, Number(control.value))
+        : control.value;
+      if (key !== "query") {
+        render();
+        return;
+      }
+      const template = document.createElement("template");
+      template.innerHTML = pages[view](state(), ui);
+      document
+        .querySelector("#results")
+        .replaceWith(template.content.querySelector("#results"));
+    });
+  }
+}
+async function commit(change, date) {
+  const data = structuredClone(state());
+  change(data);
+  ui.record = await write(ui.key, ui.record, { data });
+  if (date) ui.date = date;
+  render();
+}
+async function remove(message, change) {
+  if (confirm(message)) {
+    await commit(change);
+    close();
+  }
+}
+function go(view) {
+  close();
+  location.hash = view;
+  render();
+}
+function setDate(date) {
+  ui.date = date;
+  render();
+}
+const actions = {
+  close,
+  go,
+  shift: (n) => setDate(add(ui.date, +n)),
+  date: (d) =>
+    modal(
+      "Choisir une date",
+      day("Date", d) + button("now", "Revenir à aujourd’hui"),
+      (v) => setDate(v.date),
+      "Aller à cette date",
+    ),
+  now() {
+    setDate(dateKey());
+    close();
+  },
+  openDay(d) {
+    setDate(d);
+    go("jour");
+  },
+  suggest() {
+    ui.suggest = true;
+    go("recettes");
+  },
+};
+const ctx = { ui, state, modal, commit, close, toast, render, remove, actions };
+const account = profile(ctx);
+Object.assign(
+  actions,
+  dishes(ctx),
+  mealActions(ctx),
+  shoppingActions(ctx),
+  preferences(ctx),
+  account,
+);
+document
+  .querySelector(".brand")
+  .prepend(document.createRange().createContextualFragment(icon("CookingPot")));
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  if (
+    ui.offline &&
+    ![
+      "close",
+      "account",
+      "guest",
+      "connect",
+      "shift",
+      "date",
+      "now",
+      "detail",
+      "check",
+      "unpack",
+      "extra",
+      "deleteExtra",
+    ].includes(el.dataset.action)
+  )
+    return;
+  run(() => actions[el.dataset.action](el.dataset.key, el));
+});
+window.addEventListener("hashchange", () => {
+  ui.filter = ui.suggest ? "suggest" : "";
+  ui.suggest = false;
+  ui.query = "";
+  close();
+  render();
+  window.scrollTo(0, 0);
+});
+window.addEventListener("storage", (e) => {
+  if (
+    ["batch:google", "batch:offline"].includes(e.key) &&
+    ui.key?.startsWith("user:")
+  )
+    location.reload();
+});
+window.addEventListener("focus", () => {
+  if (!busy) account.refresh().catch(report);
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) location.reload();
+});
+account.start().catch((error) => {
+  main.textContent =
+    "Impossible d’ouvrir cet espace. Les données sont conservées. " +
+    error.message;
+});
+if ("serviceWorker" in navigator && location.port !== "8083")
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(() => toast("Installation hors ligne impossible."));

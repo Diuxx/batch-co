@@ -1,0 +1,103 @@
+# Batch & Co · V1
+
+Planning de repas, réserves, courses, journal personnel, calories et pesées. L’application fonctionne sans compte. Elle s’ouvre sur la semaine sur ordinateur et la journée sur téléphone.
+
+## Démarrer sans installer de dépendances
+
+Avec **Node.js 22 ou supérieur**, extraire toute l’archive. Sous Windows, double-cliquer sur **lancer.bat**. Sinon, ouvrir un terminal dans le dossier contenant package.json et exécuter :
+
+```sh
+npm start
+```
+
+Ouvrir [localhost:8082](http://localhost:8082). Garder le terminal ouvert. Ctrl+C arrête le serveur. Le dossier dist est déjà compilé. Ouvrir directement index.html avec file:// ne suffit pas.
+
+**Essayer la démo** ouvre une semaine d’exemple dans un espace indépendant. Quitter la démo ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 8 recettes modifiables, sans repas, pesée ni cible. Les valeurs nutritionnelles initiales sont illustratives.
+
+[Planning sur ordinateur](docs/semaine.png) · [Courses sur mobile](docs/courses.png) · [Spécification de départ](docs/V1.md)
+
+## Première semaine
+
+1. Dans Réserves, renseigner les aliments à la maison. Plusieurs lots sont possibles. Laisser la quantité vide si elle est inconnue.
+2. Sur un créneau de Ma semaine, choisir une recette, préparer 4 portions, en servir 2, indiquer 1 pour soi et affecter les 2 autres à demain midi.
+3. Dans Courses, toucher la flèche pour voir le calcul. Cocher en magasin et utiliser **Ranger mes achats** au retour. Saisir la quantité achetée en unité de base, par exemple 1 000 g pour un paquet de riz.
+4. Ouvrir le repas et choisir **Cuisiné et servi**. Corriger les ingrédients, le rendement et, si utile, le poids du plat cuit. Confirmer les éventuels compléments hors inventaire.
+5. Confirmer le service du lendemain. Une correction remplace le service existant. Annuler un service restitue les portions. Les ingrédients d’une préparation confirmée restent déduits.
+6. Dans Paramètres, définir les repères datés. Dans Jour, enregistrer les extras et la pesée. Confirmer ou passer les repas avant **Journée complète**. Une correction rouvre la journée. Les données partielles ne produisent aucun bilan de déficit ou de surplus.
+
+## Développer et publier
+
+```sh
+npm ci
+npm run dev
+```
+
+Le serveur Eleventy écoute sur [localhost:8083](http://localhost:8083). Le service worker est désactivé sur ce port pour éviter de masquer les changements. Les ports 8082 et 8083 ont des stockages distincts. Pour tester le mode hors connexion, compiler puis démarrer sur 8082.
+
+```sh
+npm run check
+npm start
+```
+
+Publier le contenu de dist sur un serveur statique HTTPS. Le serveur Node fourni sert uniquement la version locale. Sur téléphone, utiliser le site HTTPS. Après une première ouverture en ligne et la mise en cache, ajouter l’application à l’écran d’accueil. Fermer toutes les fenêtres de l’application puis rouvrir pour activer une mise à jour en attente.
+
+## Architecture
+
+| Emplacement | Responsabilité |
+|---|---|
+| src/index.njk, eleventy.config.js | Structure Nunjucks, compilation Eleventy, regroupement local JS et CSS par esbuild |
+| src/nz, src/style.css | Thème Nicolabz clair/sombre, styles métier et navigation responsive |
+| src/ui | Modules JS natifs, vues, formulaires et délégation des événements. Web Awesome pour le dialogue et l’avatar, contrôles HTML natifs et icônes Lucide |
+| src/core | Règles de portions, courses, calories, données initiales, validation Zod et contrôles des liens |
+| src/services/storage.js | IndexedDB, une transaction et une révision par écriture |
+| src/services/api.js, config.js, sync.js | Client du service d’identité, configuration et comparaison versionnée des documents |
+| src/worker.js | Cache limité aux fichiers publics du build. Aucun appel d’identité ou de synchronisation mis en cache |
+| tests | Scénarios métier et de synchronisation avec node:test |
+
+La structure, le client HTTP et le thème s’inspirent de [Pécule](https://github.com/Diuxx/budget-nicolabz/tree/e5ab997330c218ed48622f81fcdf593e74998eb9). Les miniatures de départ sont issues de la maquette. Aucun CDN n’est requis pour lancer l’application.
+
+## Stockage et confidentialité
+
+IndexedDB conserve un document complet par espace invité, démo ou identifiant utilisateur. Le code clone le document, applique le changement, le valide et vérifie sa révision dans la transaction. Un onglet périmé doit recharger la page. Les données restent dans le navigateur. La copie précédente est conservée lors d’un import, d’une adoption ou d’une restauration Drive. Elle est exportable dans Paramètres.
+
+Le thème, le profil à revérifier et l’autorisation hors ligne sont dans localStorage. L’onglet mémorise la démo et la date de courses dans sessionStorage. Les jetons Google ne sont pas stockés par ce client.
+
+**Les espaces sont séparés dans l’interface, sans chiffrement local.** La déconnexion masque le profil et conserve ses données sur l’appareil. L’invité est accessible à toute personne utilisant le navigateur. Copier les données invitées vers un compte laisse l’original en place. Sur un appareil partagé, utiliser des profils système distincts. Exporter régulièrement le JSON dans un emplacement privé. Effacer les données du site supprime également les copies locales.
+
+Avec un compte Google, activer **Autoriser les courses hors ligne** sur un appareil de confiance pour rouvrir la liste si le service de session est inaccessible. Le redémarrage hors ligne de cet espace limite la navigation aux courses. Une page déjà ouverte peut rester visible. Le verrouillage de l’appareil reste nécessaire.
+
+## Google et Drive facultatifs
+
+Le ZIP contient le client. Le service [nodjs-google-auth](https://github.com/Diuxx/nodjs-google-auth) doit être déployé séparément. Le contrat et la configuration ont été comparés à la révision 7d2bf66.
+
+1. Ajouter cet objet au tableau existant de **CLIENT_APPS_JSON** dans l’environnement de développement du service. Conserver les autres applications.
+
+```json
+{
+  "id": "batch-and-co",
+  "origins": ["http://localhost:8082", "http://localhost:8083"],
+  "requiresDrive": false
+}
+```
+
+2. En production, utiliser uniquement l’origine HTTPS exacte de l’application, sans chemin ni barre finale. Redémarrer le service après modification.
+3. Dans src/services/config.js, vérifier l’identifiant et l’URL de l’API. Par défaut, localhost utilise http://localhost:3000 et les autres hôtes utilisent https://auth.nicolabz.dev. Recompiler après modification. Utiliser localhost sur les deux services en développement.
+4. Ouvrir le menu de compte, choisir **Connexion Google**, puis **Autoriser Drive** si nécessaire. Utiliser **Synchroniser avec Drive** pour lire ou envoyer les changements. Aucun secret OAuth ne doit être intégré au site statique.
+
+L’identifiant batch-and-co est volontairement distinct de batch et de pecule. Le client utilise GET et PUT sur /api/sync/batch-and-co et envoie une enveloppe contenant le propriétaire et le document complet, journal et pesées inclus. Le propriétaire est vérifié à la lecture. L’API reste responsable du contrôle d’accès et des versions. L’application n’importe pas les anciens formats d’autres projets.
+
+**La synchronisation est manuelle.** Une empreinte SHA-256 et une version servent de référence. Si les deux copies ont changé, ou si la référence manque, choisir DRIVE pour restaurer la copie distante ou LOCAL pour remplacer la copie distante. Annuler conserve les deux. Il n’y a pas de fusion. Une remise à zéro locale retire la référence et ne déclenche aucun envoi. Un conflit serveur impose de relancer la synchronisation.
+
+## Limites de la V1
+
+- Document local et import limités à 5 Mio. Le corps d’envoi à Drive est limité à 1 Mio. Les photos sont réduites et incluses dans le document. Elles peuvent être dupliquées dans les préparations. Au-delà de la limite Drive, utiliser l’export local.
+- Le stock connu est déduit une seule fois dans la semaine affichée. Deux semaines futures sont calculées indépendamment. Les articles libres hors catalogue ne créent pas de réserve. Un achat de catalogue ajouté manuellement s’ajoute aux besoins calculés.
+- La cuisson utilise en priorité les lots datés. Les dates sont indicatives. Les quantités inconnues ne sont jamais déduites automatiquement. Une recette utilise une unité de base par ingrédient. kg et L sont convertis en g et ml. Créer une entrée distincte pour une boîte sans équivalence.
+- Une préparation conserve ses ingrédients, son rendement et ses calories à la cuisson. Elle ne suit pas les modifications ultérieures du catalogue. Une estimation par poids suppose que le plat est homogène.
+- Les calories et le maintien sont indicatifs. Le maintien et la cible sont saisis manuellement. La période de trois mois couvre 90 jours. Une pesée par date. Aucun partage entre comptes ni connexion à une montre.
+
+## Vérifications réalisées
+
+Compilation Eleventy et six tests Node. Parcours dans Chromium sur ordinateur et en largeur mobile de 360 px. Vérifications du curry sur deux repas, création d’une recette, saisie du poids, journal, panier hors ligne après rechargement, export et réimport, écritures concurrentes entre onglets. Avec une API locale simulée, vérifications de l’envoi versionné, des courses hors ligne avec compte, de la remise à zéro et du changement de compte.
+
+Le consentement Google réel, le service en production, le lanceur Windows natif et l’installation sur un téléphone physique restent à vérifier dans ces environnements.

@@ -1,0 +1,24 @@
+{
+  "name": "batch-and-co",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "eleventy --serve --port=8083",
+    "build": "eleventy",
+    "test": "node --test",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@awesome.me/webawesome": "^3.14.0",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.88.0",
+    "prettier": "^3.10.2",
+    "zod": "^4.6.7"
+  }
+}

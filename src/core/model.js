@@ -1,0 +1,223 @@
+export const id = () => crypto.randomUUID();
+export function dateKey(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join("-");
+}
+export const dateOf = (d) => new Date(d + "T12:00:00");
+export function add(d, n) {
+  const date = dateOf(d);
+  date.setDate(date.getDate() + n);
+  return dateKey(date);
+}
+export const monday = (d) => add(d, -((dateOf(d).getDay() + 6) % 7));
+export const slots = ["Matin", "Midi", "Soir", "Collation"];
+export const round = (n) => Math.round(n * 1e6) / 1e6;
+export const sum = (items) => round(items.reduce((a, b) => a + b, 0));
+export function requireThat(condition, message) {
+  if (!condition) throw Error(message);
+}
+export function find(list, key) {
+  const entry = list.find((x) => x.id === key);
+  requireThat(entry, "Référence introuvable.");
+  return entry;
+}
+export const mealsFor = (s, b) => s.meals.filter((m) => m.batch === b.id);
+export const remaining = (s, b) =>
+  round(
+    b.count -
+      b.waste -
+      sum(
+        mealsFor(s, b)
+          .filter((m) => m.done)
+          .map((m) => m.total),
+      ),
+  );
+export const free = (s, b) =>
+  round(
+    remaining(s, b) -
+      sum(
+        mealsFor(s, b)
+          .filter((m) => !m.done)
+          .map((m) => m.total),
+      ),
+  );
+export const stock = (s, key) =>
+  s.lots
+    .filter((l) => l.food === key)
+    .sort((a, b) => (a.until || "9999").localeCompare(b.until || "9999"));
+export const available = (s, key) => sum(stock(s, key).map((l) => l.qty ?? 0));
+export const scaled = (recipe, count) =>
+  recipe.lines.map((l) => ({
+    ...l,
+    qty: round((l.qty * count) / recipe.count),
+  }));
+export function calories(s, lines) {
+  const amounts = lines.map((l) => {
+    const f = find(s.foods, l.food);
+    return f.kcal === null
+      ? null
+      : (l.qty * f.kcal) / (f.unit === "g" || f.unit === "ml" ? 100 : 1);
+  });
+  return amounts.includes(null) ? null : sum(amounts);
+}
+export function newBatch(s, r, date, count) {
+  const b = {
+    id: id(),
+    recipe: r.id,
+    name: r.name,
+    photo: r.photo,
+    date,
+    count,
+    ready: false,
+    waste: 0,
+    lines: scaled(r, count),
+    kcal: null,
+    grams: null,
+    place: s.settings.places[0],
+    until: "",
+  };
+  s.batches.push(b);
+  return b;
+}
+export function plan(s, date, slot, b, total, mine, name = "", kcal = null) {
+  const meal = {
+    id: id(),
+    date,
+    slot,
+    batch: b?.id ?? null,
+    name: b?.name ?? name,
+    done: false,
+    total,
+    mine,
+    kcal,
+  };
+  s.meals.push(meal);
+  reopen(s, date);
+  return meal;
+}
+export function reopen(s, date) {
+  s.complete = s.complete.filter((d) => d !== date);
+}
+export function removeMeal(s, m) {
+  s.meals = s.meals.filter((x) => x.id !== m.id);
+  reopen(s, m.date);
+  if (!m.batch) return;
+  const b = find(s.batches, m.batch);
+  if (!b.ready && !mealsFor(s, b).length)
+    s.batches = s.batches.filter((x) => x !== b);
+  else if (!b.ready)
+    b.date = mealsFor(s, b)
+      .map((x) => x.date)
+      .sort()[0];
+}
+export function cook(s, b, allowMissing = false) {
+  requireThat(!b.ready, "Plat déjà cuisiné.");
+  for (const l of b.lines) {
+    let needed = l.qty;
+    for (const lot of stock(s, l.food)) {
+      if (lot.qty === null) continue;
+      const taken = Math.min(needed, lot.qty);
+      lot.qty = round(lot.qty - taken);
+      needed = round(needed - taken);
+    }
+    requireThat(
+      !needed || allowMissing,
+      "Stock insuffisant pour " +
+        find(s.foods, l.food).name +
+        ". Vérifie tes réserves ou confirme les compléments.",
+    );
+  }
+  s.lots = s.lots.filter((l) => l.qty !== 0);
+  b.ready = true;
+  b.kcal = calories(s, b.lines);
+}
+export function serve(s, m, total, mine) {
+  requireThat(
+    !m.batch || find(s.batches, m.batch).ready,
+    "Prépare le plat avant de servir.",
+  );
+  Object.assign(m, { done: true, total, mine });
+  reopen(s, m.date);
+}
+export function energy(s, m) {
+  if (!m.mine) return 0;
+  if (!m.batch) return m.kcal === null ? null : m.kcal * m.mine;
+  const b = find(s.batches, m.batch);
+  const kcal = b.ready ? b.kcal : calories(s, b.lines);
+  return kcal === null ? null : (kcal * m.mine) / b.count;
+}
+export function summary(s, date) {
+  const meals = s.meals.filter((m) => m.date === date);
+  const eaten = meals.filter((m) => m.done).map((m) => energy(s, m));
+  const planned = meals.filter((m) => !m.done).map((m) => energy(s, m));
+  const goals =
+    s.goals
+      .filter((g) => g.date <= date)
+      .sort((a, b) => b.date.localeCompare(a.date))[0] ?? {};
+  const partial = eaten.includes(null);
+  return {
+    goals,
+    actual: sum(eaten),
+    forecast: sum([...eaten, ...planned]),
+    partial,
+    forecastPartial: partial || planned.includes(null),
+    valid: s.complete.includes(date) && !partial && !planned.length,
+  };
+}
+export function shopping(s, week) {
+  const rows = [];
+  for (const food of s.foods) {
+    const needs = s.batches
+      .filter((b) => !b.ready && monday(b.date) === week)
+      .flatMap((b) =>
+        b.lines
+          .filter((l) => l.food === food.id)
+          .map((l) => ({ name: b.name, qty: l.qty })),
+      );
+    const have = available(s, food.id);
+    const qty = round(sum(needs.map((n) => n.qty)) - have);
+    if (qty > 0)
+      rows.push({
+        key: food.id,
+        food: food.id,
+        name: food.name,
+        aisle: food.aisle,
+        unit: food.unit,
+        qty,
+        needs,
+        have,
+        verify: stock(s, food.id).some((l) => l.qty === null),
+      });
+  }
+  for (const extra of s.extras.filter((e) => e.week === week))
+    rows.push({ ...extra, key: extra.id, needs: [] });
+  // Keep checked purchases even when the plan changes before unpacking.
+  const basket = s.cart.filter((c) => c.week === week);
+  return [
+    ...rows.filter((r) => !basket.some((c) => c.key === r.key)),
+    ...basket.map((c) => ({ ...c, checked: true, needs: [] })),
+  ];
+}
+export function checkItem(s, week, row) {
+  if (row.checked)
+    s.cart = s.cart.filter((c) => c.week !== week || c.key !== row.key);
+  else
+    s.cart.push({
+      key: row.key,
+      week,
+      food: row.food,
+      name: row.name,
+      unit: row.unit,
+      aisle: row.aisle,
+      qty: row.qty,
+    });
+}
+export function unpack(s, week, items) {
+  for (const c of s.cart.filter((c) => c.week === week)) {
+    const { qty, place } = items.get(c.key);
+    if (c.food) s.lots.push({ id: id(), food: c.food, qty, place, until: "" });
+    s.extras = s.extras.filter((e) => e.id !== c.key);
+  }
+  s.cart = s.cart.filter((c) => c.week !== week);
+}
