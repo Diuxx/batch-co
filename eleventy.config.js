@@ -7,6 +7,7 @@ export default function (config) {
     "manifest.json",
     "icon-192.png",
     "icon-512.png",
+    "icon-maskable-512.png",
   ])
     config.addPassthroughCopy({ ["src/" + file]: file });
   config.addPassthroughCopy({ "src/nz/theme.js": "theme.js" });
@@ -28,6 +29,7 @@ export default function (config) {
       "manifest.json",
       "icon-192.png",
       "icon-512.png",
+      "icon-maskable-512.png",
       ...(await readdir("src/photos")).map((f) => "photos/" + f),
     ];
     const template = await readFile("src/worker.js", "utf8");

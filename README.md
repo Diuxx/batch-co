@@ -41,6 +41,10 @@ npm start
 
 Publier le contenu de dist sur un serveur statique HTTPS. Le serveur Node fourni sert uniquement la version locale. Sur téléphone, utiliser le site HTTPS. Après une première ouverture en ligne et la mise en cache, ajouter l’application à l’écran d’accueil. Fermer toutes les fenêtres de l’application puis rouvrir pour activer une mise à jour en attente.
 
+Le manifeste `src/manifest.json`, les icônes de 192 et 512 px et l’icône adaptative `src/icon-maskable-512.png` sont copiés dans `dist/`. Leurs chemins relatifs permettent aussi une publication dans un sous-dossier. L’installation dépend du navigateur : utiliser son menu d’installation ou d’ajout à l’écran d’accueil (sur iOS, le menu Partager de Safari).
+
+Après une première visite en ligne et l’installation du service worker, l’application et les données locales invité/démo restent accessibles et modifiables hors ligne. Un profil Google autorisé sur cet appareil peut rouvrir ses courses hors ligne. La connexion et la synchronisation Drive manuelle nécessitent le réseau. Les URL avec paramètres, notamment les retours d’authentification, ne sont pas servies depuis le cache.
+
 ## Architecture
 
 | Emplacement | Responsabilité |

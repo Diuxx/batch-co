@@ -32,8 +32,7 @@ self.addEventListener("activate", (event) =>
 );
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET") return;
-  url.search = "";
+  if (event.request.method !== "GET" || url.search) return;
   url.hash = "";
   if (url.href === self.registration.scope) url.pathname += "index.html";
   if (paths.has(url.href))
