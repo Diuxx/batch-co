@@ -58,6 +58,9 @@ small {
 .nz-profile-menu .nz-dropdown-panel .nz-button {
   justify-content: flex-start;
 }
+#storage-status[hidden] {
+  display: none;
+}
 
 /* Generic row/utility layout classes shared across pages. */
 .between,

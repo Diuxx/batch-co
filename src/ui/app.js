@@ -10,6 +10,7 @@ import "../nz/styles/layout.css";
 import "../nz/components.js";
 import "../style.css";
 import { write } from "../services/storage.js";
+import { requestPersistentStorage } from "../services/persistence.js";
 import { dateKey, add, requireThat } from "../core/model.js";
 import { button, icon, esc } from "./components.js";
 import { calendar } from "./calendar.js";
@@ -38,7 +39,13 @@ const navigation = [
   ["reserves", "Refrigerator", "Réserves"],
   ["courses", "ShoppingBasket", "Courses"],
 ];
-const ui = { date: dateKey(), span: 7, metric: "actual", calendarMode: "week" };
+const ui = {
+  date: dateKey(),
+  span: 7,
+  metric: "actual",
+  calendarMode: "week",
+  persistence: "checking",
+};
 const state = () => ui.record.data;
 const main = document.querySelector("main"),
   dialog = document.querySelector("wa-dialog"),
@@ -130,6 +137,74 @@ function current() {
       ? "jour"
       : "semaine";
 }
+function renderStorageStatus() {
+  const status = document.querySelector("#storage-status");
+  if (!ui.record && !ui.saving) {
+    status.hidden = true;
+    return;
+  }
+  let label = "Mode local";
+  let detail = "Données enregistrées sur cet appareil.";
+  if (ui.saving === "drive") {
+    label = "Synchronisation Drive…";
+    detail = "Synchronisation manuelle avec Drive en cours.";
+  } else if (ui.saving === "local") {
+    label = "Enregistrement local…";
+    detail = "Enregistrement sur cet appareil en cours.";
+  } else if (ui.offline || !navigator.onLine) {
+    label = "Hors ligne";
+    detail = "Données enregistrées sur cet appareil ; Drive est inaccessible.";
+  } else if (ui.key === "demo") {
+    label = "Mode démo";
+    detail = "Données de démonstration enregistrées sur cet appareil.";
+  } else if (ui.key?.startsWith("user:")) {
+    if (ui.driveConnected === null) {
+      label = "Connexion à vérifier";
+      detail = "Données locales conservées ; la connexion Drive n’a pas pu être vérifiée.";
+    } else if (ui.driveConnected) {
+      label = "Drive connecté";
+      detail = "Drive autorisé ; la synchronisation est manuelle.";
+    } else {
+      label = "Compte Google";
+      detail = "Données locales ; Drive n’est pas autorisé.";
+    }
+  }
+  status.hidden = false;
+  status.dataset.state =
+    ui.saving || ui.offline || !navigator.onLine || ui.driveConnected === null
+      ? ""
+      : "success";
+  status.title = detail;
+  document.querySelector("#storage-status-label").textContent = label;
+  const marker = status.firstElementChild;
+  marker.className = ui.saving ? "nz-spinner nz-spinner-sm" : "nz-status-dot";
+  const mode = document.querySelector("#profile-storage-mode");
+  if (mode) mode.textContent = label + " · " + detail;
+  const persistence = document.querySelector("#profile-persistence");
+  if (persistence) {
+    const messages = {
+      checking: "Vérification de la protection du stockage local…",
+      granted: "Stockage persistant activé. Conserve une sauvegarde externe.",
+      denied: "Stockage persistant non accordé. Exporte régulièrement tes données.",
+      unsupported: "Stockage persistant non disponible. Exporte régulièrement tes données.",
+      error: "Protection du stockage impossible à vérifier. Exporte régulièrement tes données.",
+    };
+    persistence.textContent = messages[ui.persistence];
+  }
+}
+async function withSaving(kind, operation) {
+  const previous = ui.saving;
+  ui.saving = kind;
+  renderStorageStatus();
+  try {
+    return await operation();
+  } finally {
+    ui.saving = previous;
+    renderStorageStatus();
+  }
+}
+const writeRecord = (key, previous, changes) =>
+  withSaving("local", () => write(key, previous, changes));
 function render() {
   if (!ui.record) return;
   const view = current();
@@ -154,11 +229,15 @@ function render() {
   document.querySelector("#account-panel").innerHTML =
     '<div class="nz-profile-heading"><strong>' +
     esc(name) +
-    "</strong><small>Stockage sur cet appareil</small></div><hr>" +
+    '</strong><small id="profile-storage-mode"></small><small id="profile-persistence"></small></div><hr>' +
     (ui.offline
       ? ""
       : button("go", icon("Settings") + " Paramètres", "parametres")) +
+    (!ui.offline && !ui.key.startsWith("user:")
+      ? button("login", icon("UserRound") + " Connexion Google")
+      : "") +
     button("account", icon("UserRound") + " Mon espace");
+  renderStorageStatus();
   const avatar = document.querySelector("#profile-avatar");
   avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
   if (ui.picture) avatar.setAttribute("image", ui.picture);
@@ -201,7 +280,7 @@ function render() {
 async function commit(change, date) {
   const data = structuredClone(state());
   change(data);
-  ui.record = await write(ui.key, ui.record, { data });
+  ui.record = await writeRecord(ui.key, ui.record, { data });
   if (date) ui.date = date;
   render();
 }
@@ -250,7 +329,20 @@ const actions = {
     go("recettes");
   },
 };
-const ctx = { ui, state, modal, commit, close, toast, render, remove, actions };
+const ctx = {
+  ui,
+  state,
+  modal,
+  commit,
+  close,
+  toast,
+  render,
+  remove,
+  actions,
+  write: writeRecord,
+  withSaving,
+  renderStorageStatus,
+};
 const account = profile(ctx);
 Object.assign(
   actions,
@@ -312,6 +404,11 @@ window.addEventListener("storage", (e) => {
 window.addEventListener("focus", () => {
   if (!busy) account.refresh().catch(report);
 });
+window.addEventListener("offline", renderStorageStatus);
+window.addEventListener("online", () => {
+  renderStorageStatus();
+  if (!busy) account.refresh().catch(report);
+});
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
@@ -320,6 +417,16 @@ account.start().catch((error) => {
     "Impossible d’ouvrir cet espace. Les données sont conservées. " +
     error.message;
 });
+async function enablePersistentStorage() {
+  try {
+    ui.persistence = await requestPersistentStorage(navigator.storage);
+  } catch (error) {
+    ui.persistence = "error";
+    console.warn("Could not request persistent storage:", error);
+  }
+  renderStorageStatus();
+}
+enablePersistentStorage();
 if ("serviceWorker" in navigator && location.port !== "8083")
   navigator.serviceWorker
     .register("./sw.js")

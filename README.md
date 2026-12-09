@@ -73,6 +73,8 @@ Puis vérifier le diff, mettre à jour le commentaire d’en-tête « Vendored f
 
 IndexedDB conserve un document complet par espace invité, démo ou identifiant utilisateur. Le code clone le document, applique le changement, le valide et vérifie sa révision dans la transaction. Un onglet périmé doit recharger la page. Les données restent dans le navigateur. La copie précédente est conservée lors d’un import, d’une adoption ou d’une restauration Drive. Elle est exportable dans Paramètres.
 
+The app automatically requests persistent browser storage when available; the browser may prompt or refuse. The account menu reports whether it was granted. Manual deletion and other data loss remain possible, so keep external backups. Drive synchronization remains manual.
+
 Le thème, le profil à revérifier et l’autorisation hors ligne sont dans localStorage. L’onglet mémorise la démo et la date de courses dans sessionStorage. Les jetons Google ne sont pas stockés par ce client.
 
 **Les espaces sont séparés dans l’interface, sans chiffrement local.** La déconnexion masque le profil et conserve ses données sur l’appareil. L’invité est accessible à toute personne utilisant le navigateur. Copier les données invitées vers un compte laisse l’original en place. Sur un appareil partagé, utiliser des profils système distincts. Exporter régulièrement le JSON dans un emplacement privé. Effacer les données du site supprime également les copies locales.

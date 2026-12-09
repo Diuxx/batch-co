@@ -1,7 +1,7 @@
 import { IdentityApi } from "../services/api.js";
 import { baseUrl, appId } from "../services/config.js";
 import { synchronize } from "../services/sync.js";
-import { read, write } from "../services/storage.js";
+import { read } from "../services/storage.js";
 import { initial } from "../core/seed.js";
 import { validate } from "../core/schema.js";
 import { requireThat, dateKey } from "../core/model.js";
@@ -17,7 +17,7 @@ function userKey(session) {
   return session?.authenticated === true && validId ? "user:" + id : null;
 }
 export function profile(ctx) {
-  const { ui, modal, toast, render } = ctx;
+  const { ui, modal, toast, render, write } = ctx;
   let session;
   function detach() {
     localStorage.removeItem(active);
@@ -33,6 +33,7 @@ export function profile(ctx) {
       key,
       record,
       offline,
+      driveConnected: key.startsWith("user:") && !offline && session.driveConnected,
       query: "",
       filter: "",
       count: null,
@@ -94,7 +95,14 @@ export function profile(ctx) {
   }
   async function verifySession() {
     const expected = ui.key;
-    const fresh = await api.getSession();
+    let fresh;
+    try {
+      fresh = await api.getSession();
+    } catch (error) {
+      ui.driveConnected = null;
+      ctx.renderStorageStatus();
+      throw error;
+    }
     requireThat(expected === ui.key, "Profil modifié.");
     if (userKey(fresh) !== ui.key) {
       detach();
@@ -102,6 +110,8 @@ export function profile(ctx) {
       throw Error("Session modifiée.");
     }
     session = { ...fresh, driveConnected: fresh.driveConnected === true };
+    ui.driveConnected = session.driveConnected;
+    ctx.renderStorageStatus();
   }
   async function sync() {
     const key = ui.key,
@@ -224,7 +234,7 @@ export function profile(ctx) {
     async sync() {
       ctx.close();
       toast("Vérification de Drive…");
-      await sync();
+      await ctx.withSaving("drive", sync);
     },
     async disconnect() {
       if (!confirm("Dissocier Drive pour cette session ?")) return;
