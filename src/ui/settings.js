@@ -12,29 +12,38 @@ import {
   esc,
   kcal,
   fmt,
+  icon,
 } from "./components.js";
 export function settings(s, ui) {
   const goals = summary(s, dateKey()).goals;
-  const card = (title, detail, buttons) =>
-    '<section class="nz-panel nz-panel-compact"><h2>' +
+  const card = (symbol, title, detail, buttons) =>
+    '<section class="nz-panel nz-panel-compact"><div class="nz-panel-header">' +
+    icon(symbol) +
+    "<h2>" +
     title +
-    "</h2><p>" +
+    "</h2></div><p>" +
     detail +
     '</p><div class="tools">' +
     buttons +
     "</div></section>";
   return (
-    head("Paramètres") +
-    '<div class="nz-panel-stack">' +
+    head("Paramètres", "", "Personnalise tes repas, ton suivi et tes données.") +
+    '<div class="nz-settings-grid"><div class="nz-panel-stack">' +
     card(
+      "Utensils",
       "Repas et suivi",
       s.settings.people +
         " portions par repas · part personnelle " +
-        s.settings.mine,
-      button("preferences", "Préférences") +
+        s.settings.mine +
+        "<br>Calories : " +
+        (s.settings.nutrition ? "activées" : "désactivées") +
+        " · Poids : " +
+        (s.settings.weight ? "activé" : "désactivé"),
+      button("preferences", "Modifier les préférences") +
         button("go", "Historique et tendances", "tendances"),
     ) +
     card(
+      "Flame",
       "Repères du jour",
       "Cible · " +
         (goals.target ? kcal(goals.target) : "non définie") +
@@ -43,25 +52,40 @@ export function settings(s, ui) {
       button("goals", "Gérer mes repères"),
     ) +
     card(
+      "ShoppingBasket",
       "Réserves et courses",
       "Personnaliser les emplacements et l’ordre des rayons.",
       button("lists", "Organiser les listes"),
     ) +
+    '</div><div class="nz-panel-stack">' +
     card(
-      "Apparence et compte",
-      esc(ui.owner) + " · le thème clair ou sombre se change dans l’en-tête",
+      "UserRound",
+      "Compte et apparence",
+      esc(ui.owner) +
+        " · le thème clair ou sombre se change dans l’en-tête.",
       button("account", "Compte et Drive"),
     ) +
     card(
-      "Données de cet espace",
-      "Le JSON contient aussi le journal et les pesées en clair. Conserve-le dans un endroit privé.",
+      "Database",
+      "Sauvegarde et restauration",
+      "L’export contient toutes les données de cet espace, journal et pesées compris. Conserve ce fichier dans un endroit privé.",
       button("export", "Exporter") +
         button("import", "Importer") +
-        button("backup", "Exporter la copie précédente") +
-        button("reset", "Réinitialiser sur cet appareil") +
-        button("demo", "Ouvrir la démo"),
+        button("backup", "Exporter la copie précédente"),
     ) +
-    "</div>"
+    card(
+      "Trash2",
+      "Réinitialiser cet espace",
+      "Efface les données et la copie précédente sur cet appareil, sans modifier Drive. Exporte tes données avant de continuer.",
+      button("reset", "Réinitialiser sur cet appareil"),
+    ) +
+    card(
+      "CookingPot",
+      "Découvrir la démo",
+      "Explore l’application dans un espace de démonstration distinct.",
+      button("demo", "Ouvrir la démo"),
+    ) +
+    "</div></div>"
   );
 }
 export function preferences(ctx) {

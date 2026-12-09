@@ -25,6 +25,7 @@ const files = [
   ["src/styles/tables.css", "styles/tables.css"],
   ["src/styles/layout.css", "styles/layout.css"],
   ["src/styles/icons.css", "styles/icons.css"],
+  ["src/styles/decorations.css", "styles/decorations.css"],
   ["src/components.js", "components.js"],
   ["src/theme.js", "theme.js"],
 ];

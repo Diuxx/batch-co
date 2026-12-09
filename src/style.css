@@ -11,6 +11,12 @@
 :root {
   --nz-layout-gap: calc((var(--space-2) + var(--space-3)) / 2);
 }
+/* Keep the decoration visible around opaque panels in dark mode. */
+:root[data-theme="dark"] .nz-app-decoration .nz-spectrum {
+  top: 0;
+  width: min(var(--nz-layout-width), 100vw);
+  opacity: 0.65;
+}
 html {
   scroll-behavior: smooth;
 }

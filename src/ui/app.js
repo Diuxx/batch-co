@@ -5,6 +5,7 @@ import "../nz/styles/theme.css";
 import "../nz/styles/typography.css";
 import "../nz/styles/components.css";
 import "../nz/styles/icons.css";
+import "../nz/styles/decorations.css";
 import "../nz/styles/layout.css";
 import "../nz/components.js";
 import "../style.css";

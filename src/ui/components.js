@@ -24,6 +24,7 @@ import {
   Trash2,
   Pencil,
   PackageCheck,
+  Database,
   X,
 } from "lucide";
 import { dateOf, add, dateKey, slots } from "../core/model.js";
@@ -52,6 +53,7 @@ const symbols = {
   Trash2,
   Pencil,
   PackageCheck,
+  Database,
   X,
 };
 export const icon = (name) =>
