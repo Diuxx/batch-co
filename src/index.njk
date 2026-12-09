@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Batch &amp; Co · Repas et courses</title>
-<meta name="theme-color" content="#6340bc">
+<meta name="theme-color" content="#455e50">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -12,9 +13,23 @@
 <link rel="stylesheet" href="./app.css">
 <script type="module" src="./app.js"></script>
 </head>
-<body>
-<header><div class="bar"><a class="brand" href="#semaine">Batch &amp; Co</a><nav aria-label="Navigation principale"></nav><div id="account"></div></div></header>
-<main>Ouverture de l’espace local…</main>
+<body class="nz-base">
+<div class="nz-app-shell">
+<header class="nz-header">
+<a class="nz-brand" href="#semaine"><span class="nz-brand-mark" aria-hidden="true" id="brand-mark"></span>Batch &amp; Co</a>
+<nav class="nz-top-nav" aria-label="Navigation principale"></nav>
+<div class="nz-header-actions">
+<button class="nz-button nz-button-secondary nz-theme-toggle" type="button" data-theme-toggle data-theme-light-label="Passer au thème clair" data-theme-dark-label="Passer au thème sombre" aria-label="Passer au thème sombre">
+<span data-theme-moon></span><span data-theme-sun hidden></span><span data-theme-label>Thème sombre</span>
+</button>
+<details class="nz-dropdown nz-profile-menu" id="account-menu">
+<summary class="nz-profile-trigger" aria-label="Mon espace"><wa-avatar id="profile-avatar"></wa-avatar></summary>
+<div class="nz-dropdown-panel" id="account-panel"></div>
+</details>
+</div>
+</header>
+<main class="nz-main">Ouverture de l’espace local…</main>
+</div>
 <wa-dialog label="Modifier"></wa-dialog>
 <div role="status" id="notice" hidden></div>
 <noscript>Active JavaScript pour utiliser le planning.</noscript>

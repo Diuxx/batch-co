@@ -1,206 +1,21 @@
-:root,
-[data-theme="light"] {
-  --ink: #252039;
-  --muted: #66647a;
-  --purple: #6033ba;
-  --tint: #f0ebff;
-  --edge: #e4e1ef;
-  --base: #f8f8fc;
-  --glow: #eae5ff;
-  --mint: #dcf6ec;
-  --green: #126552;
-  --gold: #fff1cc;
-  --amber: #834d06;
-  --paper: var(--color-surface);
-  --wa-color-surface-raised: var(--paper);
-  --wa-color-text-normal: var(--ink);
-}
-:root[data-theme="dark"] {
-  --ink: #f6f3ff;
-  --muted: #bbb7cf;
-  --purple: #c9b5ff;
-  --tint: #382d58;
-  --edge: #464359;
-  --base: #171622;
-  --paper: #242330;
-  --glow: #332850;
-  --mint: #193f39;
-  --green: #8de7cf;
-  --gold: #493919;
-  --amber: #ffe497;
-}
+/* Batch & Co application-specific styles.
+   Colors, radii, spacing and controls reuse the Nicolabz Design System
+   tokens and components (src/nz/). Only business-specific layout (weekly
+   calendar, shopping checklist, charts, photos) is defined here. */
 * {
   box-sizing: border-box;
 }
-body {
-  margin: 0;
-  background:
-    radial-gradient(ellipse 60% 400px at 15% 0, var(--glow), transparent),
-    var(--base);
-  min-height: 100vh;
-  color: var(--ink);
-  font:
-    16px/1.45 system-ui,
-    sans-serif;
+html {
+  scroll-behavior: smooth;
 }
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: var(--paper);
-  min-height: 42px;
-  max-width: 100%;
-  min-width: 0;
-  padding: 9px 12px;
-}
-button,
-a,
-summary {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-button,
-a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-weight: 600;
-  text-decoration: none;
-  color: inherit;
-  font-size: 0.92rem;
-  line-height: 1.32;
-}
-button:hover,
-nav a:hover {
-  background: var(--tint);
-  border-color: var(--purple);
-}
-:focus-visible {
-  outline: 3px solid var(--purple);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 svg {
   flex-shrink: 0;
   vertical-align: middle;
-}
-.primary {
-  background: #6339bd;
-  border-color: transparent;
-  color: white;
-  padding-inline: 18px;
-  box-shadow: 0 3px 7px #5b32ad24;
-}
-.primary:hover {
-  background: #4e289e;
-  color: white;
-}
-.square {
-  padding: 9px;
-  min-width: 40px;
-}
-.plain,
-.dates button,
-#account button {
-  background: transparent;
-  border: 0;
-}
-header {
-  background: var(--paper);
-  border-bottom: 1px solid var(--edge);
-}
-.bar,
-main {
-  max-width: 1176px;
-  margin: auto;
-  padding: 0 28px;
-}
-.bar,
-.heading,
-.between,
-.purchase,
-.tools,
-.dates,
-nav,
-#account,
-.filters,
-.banner,
-.sticky,
-footer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.bar,
-.between,
-.heading,
-.banner {
-  justify-content: space-between;
-}
-.bar {
-  height: 76px;
-}
-.brand {
-  font-size: 1.36rem;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-}
-.brand svg {
-  width: 36px;
-  height: 36px;
-  padding: 7px;
-  color: white;
-  background: #693ec3;
-  border-radius: 12px;
-}
-nav a {
-  padding: 12px 15px;
-  border-radius: 14px;
-  color: var(--muted);
-}
-[aria-current],
-.selected {
-  color: var(--purple);
-  background: var(--tint);
-}
-wa-avatar {
-  --size: 36px;
-  --background-color: var(--tint);
-  --text-color: var(--purple);
-}
-main {
-  padding-block: 26px 80px;
-}
-h1,
-h2,
-p {
-  margin: 0;
-}
-h1 {
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
-  letter-spacing: -0.055em;
-}
-h2 {
-  font-size: 1.13rem;
-  letter-spacing: -0.025em;
-}
-h2 svg {
-  color: var(--purple);
-}
-p,
-small,
-.empty {
-  color: var(--muted);
-}
-small {
-  display: block;
-  font-size: 0.84rem;
-  font-weight: 450;
 }
 strong,
 h2,
@@ -209,99 +24,189 @@ button,
 small {
   overflow-wrap: anywhere;
 }
-.heading {
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+h1,
+h2,
+p {
+  margin: 0;
 }
+h2 svg {
+  color: var(--color-accent);
+}
+p,
+small,
+.empty {
+  color: var(--color-text-secondary);
+}
+small {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 450;
+}
+
+/* Generic row/utility layout classes shared across pages. */
+.between,
 .tools,
+.banner,
 .filters,
-.sticky,
-.between {
-  flex-wrap: wrap;
-}
 .dates {
-  gap: 0;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-.dates button:hover,
-#account button:hover {
-  color: var(--purple);
+.between,
+.banner {
+  justify-content: space-between;
 }
-.panel,
-.calendar {
-  background: var(--paper);
-  border: 1px solid var(--edge);
-  border-radius: 20px;
-  box-shadow: 0 6px 24px #30235c06;
-}
-.panel {
-  padding: 20px;
-  margin-bottom: 14px;
-  min-width: 0;
-}
-.panel > * + * {
-  margin-top: 12px;
-}
-.panel > button + button,
-form > button + button {
-  margin-left: 5px;
-}
-.panel > .meal + button {
-  margin-left: 0;
+.between,
+.tools,
+.filters {
+  flex-wrap: wrap;
 }
 .banner {
-  color: var(--purple);
+  color: var(--color-accent);
   font-size: 0.88rem;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-3);
 }
-.banner button {
-  font-size: 0.85rem;
-  min-height: 34px;
+.filters input[type="search"] {
+  flex: 1 1 260px;
 }
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.filters input[type="number"] {
+  width: 75px;
+}
+
+/* Date range picker pill: a single bordered capsule, so the chevron and
+   caption buttons inside it stay borderless/transparent. */
+.dates {
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.dates .nz-button {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Favorite / active toggle state, shared by nav-like and icon controls. */
+.selected {
+  color: var(--color-accent);
+  background: var(--color-surface-muted);
+}
+
+/* Ghost (borderless) button variant: see new-element.md. */
+.app-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Warning/expiry badge variant: see new-element.md. */
+.app-badge-warning {
+  background: var(--color-surface-muted);
+  color: var(--color-error);
+}
+
+/* Full-width, left-aligned list-row button variant: see new-element.md. */
+.app-row {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  min-height: 52px;
+}
+.app-row span:first-child,
+.app-row strong {
+  margin-right: auto;
+}
+.app-row small {
+  margin-top: var(--space-1);
+}
+
+.nz-panel > * + * {
+  margin-top: var(--space-3);
+}
+.nz-panel > button + button,
+form > button + button {
+  margin-left: var(--space-1);
+}
+.nz-panel > .meal + button,
+.nz-panel > .app-row + .app-row {
+  margin-left: 0;
+}
+.accent {
+  background: linear-gradient(105deg, var(--color-surface-muted), var(--color-surface));
+}
+
+/* Photos and placeholders. */
+.photo {
+  object-fit: cover;
+  width: 96px;
+  height: 58px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.placeholder {
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-accent);
+  background: var(--color-surface-muted);
+}
+.empty {
+  text-align: center;
+  padding: var(--space-6);
+}
+
+/* Weekly calendar / planner grid. */
 .calendar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 4%);
   overflow: hidden;
 }
 .week-row {
   display: grid;
   grid-template-columns: 94px repeat(var(--columns), minmax(0, 1fr));
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--color-border);
 }
 .labels {
-  background: var(--tint);
-  color: var(--purple);
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
   font-weight: 700;
   border: 0;
 }
 .labels span {
-  padding: 12px 18px;
+  padding: var(--space-3) var(--space-4);
 }
 .day-label {
+  background: transparent;
+  border-color: transparent;
   text-transform: uppercase;
-  border: 0;
   flex-direction: column;
   gap: 0;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
 .day-label b {
   display: grid;
   place-items: center;
-  color: var(--ink);
+  color: var(--color-text);
   font-size: 1.3rem;
   width: 34px;
   height: 34px;
 }
 .now .day-label b {
-  background: #6339bd;
-  color: white;
-  border-radius: 10px;
+  background: var(--color-button);
+  color: var(--color-button-text);
+  border-radius: var(--radius-sm);
 }
 .slot {
-  padding: 7px 10px;
-  border-left: 1px solid var(--edge);
+  padding: var(--space-2) var(--space-3);
+  border-left: 1px solid var(--color-border);
 }
 .mobile-label {
   display: none;
@@ -315,126 +220,46 @@ form > button + button {
   min-height: 72px;
 }
 .meal {
-  padding: 6px;
+  padding: var(--space-2);
   text-align: left;
   justify-content: flex-start;
-  gap: 14px;
+  gap: var(--space-4);
 }
 .slot .meal {
   padding-right: 38px;
 }
 .meal + .meal {
-  margin-top: 5px;
-}
-.photo {
-  object-fit: cover;
-  width: 96px;
-  height: 58px;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-.placeholder {
-  display: inline-grid;
-  place-items: center;
-  color: var(--purple);
-  background: var(--tint);
+  margin-top: var(--space-2);
 }
 .meal strong {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   font-size: 0.99rem;
-}
-.badge {
-  display: inline-block;
-  border-radius: 7px;
-  padding: 3px 7px;
-  font-size: 0.77rem;
-  font-weight: 600;
-  background: var(--tint);
-  color: var(--purple);
-}
-.mint {
-  background: var(--mint);
-  color: var(--green);
-}
-.gold {
-  background: var(--gold);
-  color: var(--amber);
 }
 .append {
   position: absolute;
   top: 6px;
   right: 4px;
-  min-height: 32px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 6px;
 }
 .dashed {
   border-style: dashed;
-  color: var(--purple);
-  background: var(--base);
+  color: var(--color-accent);
+  background: var(--color-background);
 }
 .split {
   display: grid;
   grid-template-columns: 2fr 3fr;
-  gap: 20px;
+  gap: var(--space-6);
 }
 .split > * {
   min-width: 0;
 }
-.accent {
-  background: linear-gradient(105deg, var(--tint), var(--paper));
-}
-.big {
-  display: inline-block;
-  font-size: 1.75rem;
-  letter-spacing: -0.05em;
-}
-progress,
-.track {
-  width: 100%;
-  height: 10px;
-  accent-color: #673ec0;
-}
-.track {
-  position: relative;
-  background: var(--edge);
-  border-radius: 12px;
-}
-.track > * {
-  position: absolute;
-  height: 100%;
-  border-radius: 12px;
-  background: #c4b2f0;
-}
-.track b {
-  background: #673ec0;
-}
-.filters {
-  margin: 0 0 20px;
-}
-.filters input[type="search"] {
-  flex: 1 1 260px;
-}
-.filters label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.filters input[type="number"] {
-  width: 75px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
-  gap: 16px;
-}
+
+/* Recipe cards (collection grid). */
 .recipe {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   margin: 0;
 }
 .recipe > * {
@@ -448,244 +273,175 @@ form > .photo {
   width: 130px;
   height: 74px;
 }
-.empty {
-  text-align: center;
-  padding: 26px;
-}
-.item {
-  justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  min-height: 52px;
-}
-.item span:first-child,
-.item strong {
-  margin-right: auto;
-}
-.panel > .item + .item {
-  margin-left: 0;
-}
-.item small {
-  margin-top: 4px;
-}
+
+/* Shopping list. */
 .purchase {
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-.purchase .item {
+.purchase .app-row {
   border: none;
   min-width: 0;
 }
 .purchase + .purchase {
-  margin-top: 2px;
-  border-top: 1px solid var(--edge);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-border);
 }
 .purchase .box {
   margin: 0 !important;
   width: 22px;
   height: 22px;
-  border: 1px solid var(--muted);
-  border-radius: 7px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 .checked .box {
-  background: #673ec0;
-  color: white;
+  background: var(--color-button);
+  color: var(--color-button-text);
 }
 .checked strong {
   text-decoration: line-through;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
+progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--color-accent);
+}
+
+/* Trends chart. */
 .chart {
-  color: var(--purple);
+  color: var(--color-accent);
   width: 100%;
   height: 170px;
   cursor: pointer;
 }
-wa-dialog {
-  --width: 640px;
-  --spacing: 22px;
-  color: var(--ink);
+.track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  background: var(--color-border);
+  border-radius: var(--radius-md);
 }
-wa-dialog::part(dialog) {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 22px;
+.track > * {
+  position: absolute;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
+.track b {
+  background: var(--color-accent);
+}
+
+/* Forms (layout-only; colors/sizes come from .nz-form-panel). */
 form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 form p,
 form li {
   font-size: 0.94rem;
 }
 li + li {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 form ul,
 form ol {
   margin: 0;
   padding-left: 23px;
 }
-label {
-  display: grid;
-  gap: 5px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  min-width: 0;
-}
-label input,
-label select,
-textarea {
-  font-size: 1rem;
-  font-weight: 400;
-  width: 100%;
-}
-textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-.check {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.check input {
-  width: 19px;
-  flex-shrink: 0;
-  accent-color: #673ec0;
-}
 .fields {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--space-2);
   align-items: end;
 }
 .stack {
   display: grid;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .ingredient {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr auto;
-  gap: 7px;
+  gap: var(--space-2);
   align-items: end;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 details > * + * {
-  margin-top: 10px;
+  margin-top: var(--space-2);
 }
 summary {
   font-weight: 650;
-  color: var(--purple);
+  color: var(--color-accent);
 }
-footer,
 .sticky {
   position: sticky;
   bottom: 0;
-  background: var(--paper);
-  padding: 10px 0;
+  background: var(--color-surface);
+  padding: var(--space-2) 0;
   justify-content: flex-end;
-  border-top: 1px solid var(--edge);
-}
-[role="alert"] {
-  color: var(--ink);
-  background: var(--gold);
-  padding: 12px;
-  border-radius: 10px;
+  border-top: 1px solid var(--color-border);
 }
 [role="alert"]:empty {
   display: none;
 }
+
+/* Toast: reuses the nz-alert/nz-toast surface for a single, app-controlled
+   notice (see new-element.md note on the full toast engine not being
+   adopted, since this app only ever shows one message at a time). */
 #notice {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(var(--space-4) + var(--nz-mobile-nav-space, 0px));
   left: 50%;
   transform: translateX(-50%);
-  background: #282139;
-  color: white;
-  padding: 13px 18px;
-  border-radius: 15px;
   width: max-content;
   max-width: 92%;
-  box-shadow: 0 4px 20px #14112830;
   z-index: 10;
 }
 #notice button {
-  color: var(--ink);
-  margin-left: 12px;
+  margin-left: var(--space-3);
 }
-@media (max-width: 1000px) {
-  nav {
-    gap: 2px;
-  }
-  nav a {
-    padding: 10px;
-  }
-  .bar,
-  main {
-    padding-inline: 18px;
-  }
-  .slot .photo {
-    width: 56px;
-  }
-  .slot .meal {
-    gap: 7px;
-  }
+
+wa-dialog {
+  --width: 640px;
+  --spacing: var(--space-6);
+  --wa-color-surface-raised: var(--color-surface);
+  --wa-color-text-normal: var(--color-text);
+  color: var(--color-text);
 }
+wa-dialog::part(dialog) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+}
+wa-avatar {
+  --size: var(--control-height);
+  --background-color: var(--color-surface-muted);
+  --text-color: var(--color-accent);
+}
+
 @media (max-width: 850px) {
-  nav a {
-    flex-direction: column;
-    gap: 3px;
-    font-size: 0.8rem;
-  }
   .calendar .week-row {
     grid-template-columns: 62px repeat(var(--columns), minmax(0, 1fr));
   }
 }
-@media (max-width: 760px) {
-  .bar {
-    height: 62px;
+@media (max-width: 590px) {
+  .slot .photo {
+    width: 56px;
   }
-  .bar,
-  main {
-    padding-inline: 14px;
+  .slot .meal {
+    gap: var(--space-2);
   }
-  main {
-    padding-block: 20px 110px;
-  }
-  nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--paper);
-    border-top: 1px solid var(--edge);
-    z-index: 5;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-  }
-  nav a {
-    flex: 1;
-    padding: 8px 0;
-    font-size: 0.72rem;
-  }
-  nav svg {
-    width: 21px;
-    height: 21px;
-  }
-  #notice {
-    bottom: calc(84px + env(safe-area-inset-bottom));
-  }
-  .heading {
-    gap: 14px;
-  }
-  .heading .tools {
+  .nz-page-actions,
+  .tools {
     width: 100%;
   }
+  .nz-page-actions > *,
   .tools > * {
     flex: auto;
   }
@@ -695,9 +451,6 @@ footer,
   .split {
     display: block;
   }
-  .panel {
-    padding: 15px;
-  }
   .calendar {
     background: none;
     border: 0;
@@ -706,29 +459,29 @@ footer,
   }
   .calendar .week-row {
     display: block;
-    background: var(--paper);
-    border: 1px solid var(--edge);
-    border-radius: 17px;
-    margin-bottom: 12px;
-    padding: 10px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
   }
   .calendar .labels {
     display: none;
   }
   .day-label {
     flex-direction: row;
-    padding: 2px 5px;
-    gap: 8px;
+    padding: var(--space-1) var(--space-2);
+    gap: var(--space-2);
   }
   .slot {
-    padding: 5px;
+    padding: var(--space-1);
     border: 0;
   }
   .mobile-label {
     display: block;
-    color: var(--muted);
+    color: var(--color-text-secondary);
     font-size: 0.82rem;
-    margin-bottom: 5px;
+    margin-bottom: var(--space-1);
   }
   .slot .photo,
   .meal .photo {
@@ -748,13 +501,13 @@ footer,
     grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
   }
   wa-dialog {
-    --spacing: 15px;
+    --spacing: var(--space-4);
   }
   .filters > * {
     max-width: 100%;
   }
-  .purchase .item {
-    padding-inline: 3px;
+  .purchase .app-row {
+    padding-inline: var(--space-1);
   }
   .banner button {
     flex-shrink: 0;

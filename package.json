@@ -11,7 +11,8 @@
     "dev": "eleventy --serve --port=8083",
     "build": "eleventy",
     "test": "node --test",
-    "check": "npm test && npm run build"
+    "check": "npm test && npm run build",
+    "sync:design-system": "node scripts/sync-design-system.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",

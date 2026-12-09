@@ -30,7 +30,7 @@ export function courses(s, ui) {
   function group(title, rows) {
     if (!rows.length) return "";
     return (
-      '<section class="panel"><h2>' +
+      '<section class="nz-panel nz-panel-compact"><h2>' +
       esc(title) +
       "</h2>" +
       rows
@@ -72,7 +72,7 @@ export function courses(s, ui) {
       dates(week) + primary("extra", "+ Ajouter un article"),
     ) +
     (items.length
-      ? `<div class="panel accent"><div class="between"><strong>${checked.length} sur ${items.length} cochés</strong>${checked.length ? primary("unpack", icon("PackageCheck") + " Ranger mes achats") : ""}</div><progress value="${checked.length}" max="${items.length}"></progress></div>`
+      ? `<div class="nz-panel nz-panel-compact accent"><div class="between"><strong>${checked.length} sur ${items.length} cochés</strong>${checked.length ? primary("unpack", icon("PackageCheck") + " Ranger mes achats") : ""}</div><progress value="${checked.length}" max="${items.length}"></progress></div>`
       : empty("Rien à acheter pour les préparations de cette semaine.")) +
     group(
       "À vérifier chez moi",

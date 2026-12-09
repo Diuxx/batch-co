@@ -2,10 +2,15 @@ import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
 import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
 import "@awesome.me/webawesome/dist/styles/themes/default.css";
 import "../nz/styles/theme.css";
+import "../nz/styles/typography.css";
+import "../nz/styles/components.css";
+import "../nz/styles/icons.css";
+import "../nz/styles/layout.css";
+import "../nz/components.js";
 import "../style.css";
 import { write } from "../services/storage.js";
 import { dateKey, add, requireThat } from "../core/model.js";
-import { button, small, icon, esc, day } from "./components.js";
+import { button, icon, esc, day } from "./components.js";
 import { today, week } from "./planner.js";
 import { reserves, recipes } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
@@ -90,13 +95,13 @@ function close() {
 function modal(title, body, save, label = "Enregistrer") {
   dialog.label = title;
   dialog.innerHTML =
-    "<form>" +
+    '<form class="nz-form-panel">' +
     body +
-    '<div role="alert"></div>' +
+    '<div class="nz-alert nz-alert-error" role="alert"></div>' +
     (save
-      ? "<footer>" +
+      ? '<footer class="nz-dialog-actions">' +
         button("close", "Annuler") +
-        '<button class="primary" type="submit">' +
+        '<button class="nz-button nz-button-primary" type="submit">' +
         label +
         "</button></footer>"
       : "") +
@@ -132,30 +137,30 @@ function render() {
     .filter(([key]) => !ui.offline || key === "courses")
     .map(
       ([key, symbol, title]) =>
-        '<a href="#' +
+        '<a class="nz-nav-link" href="#' +
         key +
         '" ' +
         (view === key ? 'aria-current="page"' : "") +
         ">" +
         icon(symbol) +
+        "<span>" +
         title +
-        "</a>",
+        "</span></a>",
     )
     .join("");
   const name = String(ui.owner);
-  document.querySelector("#account").innerHTML =
-    (ui.offline ? "" : small("go", "Settings", "parametres", "Paramètres")) +
-    button(
-      "account",
-      '<wa-avatar initials="' +
-        esc(name.slice(0, 1).toUpperCase()) +
-        '"></wa-avatar>',
-      "",
-      "plain",
-      "Mon espace · " + name,
-    );
-  if (ui.picture)
-    document.querySelector("wa-avatar").setAttribute("image", ui.picture);
+  document.querySelector("#account-panel").innerHTML =
+    '<div class="nz-profile-heading"><strong>' +
+    esc(name) +
+    "</strong><small>Stockage sur cet appareil</small></div><hr>" +
+    (ui.offline
+      ? ""
+      : button("go", icon("Settings") + " Paramètres", "parametres")) +
+    button("account", icon("UserRound") + " Mon espace");
+  const avatar = document.querySelector("#profile-avatar");
+  avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
+  if (ui.picture) avatar.setAttribute("image", ui.picture);
+  else avatar.removeAttribute("image");
   const banner =
     ui.key === "demo"
       ? "Démonstration · espace séparé " + button("guest", "Quitter la démo")
@@ -245,9 +250,15 @@ Object.assign(
   preferences(ctx),
   account,
 );
-document
-  .querySelector(".brand")
-  .prepend(document.createRange().createContextualFragment(icon("CookingPot")));
+document.querySelector("#brand-mark").innerHTML = icon("CookingPot");
+document.querySelector("[data-theme-moon]").innerHTML = icon("Moon");
+document.querySelector("[data-theme-sun]").innerHTML = icon("Sun");
+window.nicolabzTheme.initializeToggle(
+  document.querySelector("[data-theme-toggle]"),
+);
+window.nicolabzComponents.initializeDropdown(
+  document.querySelector("#account-menu"),
+);
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;

@@ -46,7 +46,8 @@ Publier le contenu de dist sur un serveur statique HTTPS. Le serveur Node fourni
 | Emplacement | Responsabilité |
 |---|---|
 | src/index.njk, eleventy.config.js | Structure Nunjucks, compilation Eleventy, regroupement local JS et CSS par esbuild |
-| src/nz, src/style.css | Thème Nicolabz clair/sombre, styles métier et navigation responsive |
+| src/nz | Nicolabz Design System : jetons, composants et coquille d’application (vendu localement, voir ci-dessous) |
+| src/style.css | Styles métier (calendrier, courses, graphiques) construits sur les jetons Nicolabz |
 | src/ui | Modules JS natifs, vues, formulaires et délégation des événements. Web Awesome pour le dialogue et l’avatar, contrôles HTML natifs et icônes Lucide |
 | src/core | Règles de portions, courses, calories, données initiales, validation Zod et contrôles des liens |
 | src/services/storage.js | IndexedDB, une transaction et une révision par écriture |
@@ -55,6 +56,18 @@ Publier le contenu de dist sur un serveur statique HTTPS. Le serveur Node fourni
 | tests | Scénarios métier et de synchronisation avec node:test |
 
 La structure, le client HTTP et le thème s’inspirent de [Pécule](https://github.com/Diuxx/budget-nicolabz/tree/e5ab997330c218ed48622f81fcdf593e74998eb9). Les miniatures de départ sont issues de la maquette. Aucun CDN n’est requis pour lancer l’application.
+
+### Nicolabz Design System
+
+L’interface réutilise le [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system) (composants, jetons de couleurs/espacements, coquille d’application responsive, bascule de thème). Ce dépôt n’est ni publié sur npm ni étiqueté (`git tag`) : les fichiers utiles sont donc vendus tels quels sous `src/nz/`, épinglés au commit `bd12491`, plutôt qu’installés comme dépendance npm.
+
+Pour mettre à jour la copie locale depuis un clone voisin du design system :
+
+```sh
+npm run sync:design-system -- ../chemin/vers/nicolabz-design-system
+```
+
+Puis vérifier le diff, mettre à jour le commentaire d’en-tête « Vendored from … commit » dans chaque fichier copié, et exécuter `npm run check`. Les écarts volontaires par rapport au design system (variantes locales sans équivalent partagé) sont documentés dans `new-element.md`.
 
 ## Stockage et confidentialité
 

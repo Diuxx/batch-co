@@ -151,16 +151,16 @@ export function today(s, ui) {
     closed = s.complete.includes(d);
   const percent = (n) => Math.min(100, (n / target) * 100);
   const bar = target
-    ? `<div class="track"><i style="width:${percent(info.forecast)}%"></i><b style="width:${percent(info.actual)}%"></b></div><p>Cible · ${kcal(target)}</p>`
+    ? `<div class="track" role="progressbar" aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent(info.actual))}"><i style="width:${percent(info.forecast)}%"></i><b style="width:${percent(info.actual)}%"></b></div><p>Cible · ${kcal(target)}</p>`
     : "";
   const calories = s.settings.nutrition
-    ? `<section class="panel accent"><h2>${icon("Flame")} Mon journal</h2><strong class="big">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p>${button("go", "Voir les tendances", "tendances")}${button("complete", closed ? "Rouvrir la journée" : "Journée complète")}</section>`
+    ? `<section class="nz-panel nz-panel-compact accent"><h2>${icon("Flame")} Mon journal</h2><strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p>${button("go", "Voir les tendances", "tendances")}${button("complete", closed ? "Rouvrir la journée" : "Journée complète")}</section>`
     : "";
   const weight = s.weights
     .filter((w) => w.date <= d)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   const scale = s.settings.weight
-    ? `<section class="panel"><h2>${icon("Scale")} Poids</h2><p>${weight ? num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</p>${button("weigh", "Saisir mon poids", d)}${button("go", "Historique", "tendances")}</section>`
+    ? `<section class="nz-panel nz-panel-compact"><h2>${icon("Scale")} Poids</h2><p>${weight ? num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</p>${button("weigh", "Saisir mon poids", d)}${button("go", "Historique", "tendances")}</section>`
     : "";
   const meals = s.meals.filter((m) => m.date === d);
   const next = slots.flatMap((slot) =>
@@ -169,7 +169,7 @@ export function today(s, ui) {
   const sections = slots
     .map(
       (slot, i) =>
-        `<section class="panel"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2>${small("addMeal", "Plus", d + "/" + slot, "Ajouter un repas")}</div>${meals
+        `<section class="nz-panel nz-panel-compact"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2>${small("addMeal", "Plus", d + "/" + slot, "Ajouter un repas")}</div>${meals
           .filter((m) => m.slot === slot)
           .map(
             (m) =>

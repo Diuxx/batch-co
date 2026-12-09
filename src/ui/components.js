@@ -57,7 +57,7 @@ const symbols = {
   X,
 };
 export const icon = (name) =>
-  createElement(symbols[name], { width: 18, height: 18, "aria-hidden": "true" })
+  createElement(symbols[name], { class: "nz-icon", "aria-hidden": "true" })
     .outerHTML;
 export const esc = (str) =>
   String(str ?? "").replace(
@@ -80,21 +80,45 @@ export const qty = (q, unit) =>
       " " +
       unit +
       (q >= 2 && ["boîte", "unité", "portion"].includes(unit) ? "s" : "");
+// Nicolabz Design System base is `nz-button`; these keywords layer the right
+// color treatment (and, for "plain"/"append", the locally composed `app-ghost`
+// variant documented in new-element.md, since the system ships no ghost
+// button). Unrecognized tokens (e.g. "meal", "dashed", "day-label",
+// "selected") pass through untouched as local, app-specific modifiers.
+const buttonStyles = {
+  primary: "nz-button-primary",
+  square: "nz-button-secondary nz-icon-button",
+  plain: "app-ghost",
+  item: "nz-button-secondary app-row",
+  append: "app-ghost nz-icon-button nz-control-sm",
+};
+const buttonClass = (style) => {
+  const tokens = style ? style.split(" ").filter(Boolean) : [];
+  const needsDefault = !tokens.some((t) => t in buttonStyles);
+  return ["nz-button", needsDefault ? "nz-button-secondary" : ""]
+    .concat(tokens.map((t) => buttonStyles[t] ?? t))
+    .filter(Boolean)
+    .join(" ");
+};
 export const button = (action, label, key = "", style = "", title = "") =>
-  `<button type="button" data-action="${action}" data-key="${esc(key)}" class="${style}" ${title ? 'aria-label="' + esc(title) + '" title="' + esc(title) + '"' : ""}>${label}</button>`;
+  `<button type="button" data-action="${action}" data-key="${esc(key)}" class="${buttonClass(style)}" ${title ? 'aria-label="' + esc(title) + '" title="' + esc(title) + '"' : ""}>${label}</button>`;
 export const small = (action, symbol, key, title) =>
   button(action, icon(symbol), key, "square", title);
 export const primary = (action, label, key = "") =>
   button(action, label, key, "primary");
+// Nicolabz ships `nz-badge-success` only; "gold" (near-expiry / warning) has
+// no shared equivalent and is composed locally as `app-badge-warning` from
+// existing color tokens (see new-element.md).
+const badgeStyles = { mint: "nz-badge-success", gold: "app-badge-warning" };
 export const badge = (label, style = "") =>
-  `<span class="badge ${style}">${esc(label)}</span>`;
+  `<span class="nz-badge ${badgeStyles[style] ?? ""}">${esc(label)}</span>`;
 export const empty = (message) => `<p class="empty">${message}</p>`;
 export const photo = (d) =>
   d?.photo
     ? `<img class="photo" alt="" src="${d.photo.length === 1 ? "photos/" + d.photo + ".webp" : esc(d.photo)}">`
     : `<span class="photo placeholder">${icon(d ? "CookingPot" : "Utensils")}</span>`;
 export const head = (title, tools = "", sub = "") =>
-  `<div class="heading"><div><h1>${title}</h1>${sub ? "<p>" + sub + "</p>" : ""}</div><div class="tools">${tools}</div></div>`;
+  `<div class="nz-page-header"><div><h1>${title}</h1>${sub ? "<p>" + sub + "</p>" : ""}</div><div class="nz-page-actions nz-form-panel">${tools}</div></div>`;
 export function dates(d, weekly = true) {
   const caption = weekly
     ? fmt(d) +
@@ -152,7 +176,7 @@ export const options = (items, current) =>
 export const select = (label, name, items, current) =>
   field(label, `<select name="${name}">${options(items, current)}</select>`);
 export const checkbox = (label, name, on = false) =>
-  `<label class="check"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
+  `<label class="nz-choice"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const row = (...fields) =>
   '<div class="fields">' + fields.join("") + "</div>";
 export const when = (d, slot) =>

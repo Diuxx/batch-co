@@ -35,14 +35,14 @@ function plot(rows, weight) {
         if (r.kg != null)
           shape = `<circle cx="${px}" cy="${y(r.kg)}" r="4" fill="currentColor"/>`;
       } else if (r.amount != null)
-        shape = `<rect x="${px - width * 0.32}" width="${width * 0.64}" y="${Math.min(y(0), y(r.amount))}" height="${Math.max(2, Math.abs(y(0) - y(r.amount)))}" fill="${!r.info.valid ? "#9997ab" : r.amount < 0 ? "#188575" : "currentColor"}"/>`;
+        shape = `<rect x="${px - width * 0.32}" width="${width * 0.64}" y="${Math.min(y(0), y(r.amount))}" height="${Math.max(2, Math.abs(y(0) - y(r.amount)))}" style="fill:${!r.info.valid ? "var(--color-text-secondary)" : r.amount < 0 ? "var(--color-success)" : "currentColor"}"/>`;
       return (
         shape +
         `<rect x="${px - width / 2}" y="0" height="160" width="${width}" fill="transparent" data-action="openDay" data-key="${r.date}"><title>${fmt(r.date)} · ${weight ? (r.kg ? num(r.kg) + " kg" : "Sans pesée") : r.amount == null ? "Sans bilan" : kcal(r.amount)}</title></rect>`
       );
     })
     .join("");
-  return `<small>Échelle · ${num(low)} à ${num(high)} ${weight ? "kg" : "kcal"}</small><svg class="chart" viewBox="0 0 900 160" preserveAspectRatio="none">${weight ? '<path d="' + path + '" fill="none" stroke="#188575" stroke-width="3"/>' : '<path d="M0 ' + y(0) + 'h900" stroke="currentColor"/>'}${shapes}</svg><div class="between"><small>${fmt(rows[0].date)}</small><small>${fmt(rows.at(-1).date)}</small></div>`;
+  return `<small>Échelle · ${num(low)} à ${num(high)} ${weight ? "kg" : "kcal"}</small><svg class="chart" viewBox="0 0 900 160" preserveAspectRatio="none">${weight ? '<path d="' + path + '" fill="none" style="stroke:var(--color-accent)" stroke-width="3"/>' : '<path d="M0 ' + y(0) + 'h900" stroke="currentColor"/>'}${shapes}</svg><div class="between"><small>${fmt(rows[0].date)}</small><small>${fmt(rows.at(-1).date)}</small></div>`;
 }
 export function trends(s, ui) {
   const { weight, nutrition, targetWeight } = s.settings;
@@ -70,7 +70,7 @@ export function trends(s, ui) {
   });
   const valid = rows.filter((r) => r.info.valid);
   const calories = nutrition
-    ? `<section class="panel"><div class="between"><h2>Apports</h2><select id="metric" aria-label="Indicateur">${options(
+    ? `<section class="nz-panel nz-panel-compact"><div class="between nz-form-panel"><h2>Apports</h2><select id="metric" aria-label="Indicateur">${options(
         [
           ["actual", "Calories enregistrées"],
           ["target", "Écart à la cible"],
@@ -80,7 +80,7 @@ export function trends(s, ui) {
       )}</select></div><p>${valid.length ? "Moyenne · " + kcal(mean(valid.map((r) => r.info.actual))) + " sur " + valid.length + " jours complets" : "Aucune journée complète"}</p><small>Gris · incomplet. Écarts sur jours complets avec repère uniquement. Vert · sous le repère.</small>${plot(rows, false)}</section>`
     : "";
   const scale = weight
-    ? `<section class="panel"><div class="between"><h2>Poids</h2>${button("weigh", "+ Pesée", ui.date)}</div><p>Points · pesées &nbsp; Courbe · moyenne sur 7 jours ${targetWeight ? " · objectif " + num(targetWeight) + " kg" : ""}</p>${plot(rows, true)}</section>`
+    ? `<section class="nz-panel nz-panel-compact"><div class="between"><h2>Poids</h2>${button("weigh", "+ Pesée", ui.date)}</div><p>Points · pesées &nbsp; Courbe · moyenne sur 7 jours ${targetWeight ? " · objectif " + num(targetWeight) + " kg" : ""}</p>${plot(rows, true)}</section>`
     : "";
   const detail = rows
     .reverse()
@@ -126,8 +126,8 @@ export function trends(s, ui) {
     ) +
     scale +
     calories +
-    '<details class="panel"><summary>Détail par date</summary>' +
+    '<details class="nz-accordion"><summary>Détail par date</summary><div>' +
     detail +
-    "</details>"
+    "</div></details>"
   );
 }

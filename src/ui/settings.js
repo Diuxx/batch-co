@@ -16,7 +16,7 @@ import {
 export function settings(s, ui) {
   const goals = summary(s, dateKey()).goals;
   const card = (title, detail, buttons) =>
-    '<section class="panel"><h2>' +
+    '<section class="nz-panel nz-panel-compact"><h2>' +
     title +
     "</h2><p>" +
     detail +
@@ -48,9 +48,8 @@ export function settings(s, ui) {
     ) +
     card(
       "Apparence et compte",
-      esc(ui.owner),
-      button("theme", "Thème clair / sombre") +
-        button("account", "Compte et Drive"),
+      esc(ui.owner) + " · le thème clair ou sombre se change dans l’en-tête",
+      button("account", "Compte et Drive"),
     ) +
     card(
       "Données de cet espace",
@@ -72,7 +71,6 @@ export function preferences(ctx) {
     });
   }
   return {
-    theme: () => window.nicolabzTheme.toggle(),
     preferences() {
       const t = state().settings;
       modal(

@@ -33,7 +33,7 @@ const norm = (v) =>
 const matches = (v, q) => norm(v).includes(norm(q));
 const soon = (d) => d && d <= add(dateKey(), 3);
 function filters(ui, choices, extra = "") {
-  return `<div class="filters"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select>${extra}</div>`;
+  return `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select>${extra}</div>`;
 }
 export function recipes(s, ui) {
   const count = ui.count || s.settings.people;
@@ -69,7 +69,7 @@ export function recipes(s, ui) {
   const cards = list
     .map(({ r, missing, urgent }) => {
       const total = calories(s, r.lines);
-      return `<article class="panel recipe"><div class="between">${photo(r)}${button("favorite", icon("Heart"), r.id, r.fav ? "selected square" : "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
+      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${photo(r)}${button("favorite", icon("Heart"), r.id, r.fav ? "selected square" : "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
     })
     .join("");
   return (
@@ -91,7 +91,7 @@ export function recipes(s, ui) {
       ],
       `<label>Portions <input type="number" id="count" value="${count}" min="0.01" step="any"></label>`,
     ) +
-    `<div class="grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
+    `<div class="nz-collection-grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
   );
 }
 export function reserves(s, ui) {
@@ -131,7 +131,7 @@ export function reserves(s, ui) {
     .map((label, i) => {
       const rows = items.filter((r) => r.group === i);
       return rows.length
-        ? '<section class="panel"><h2>' +
+        ? '<section class="nz-panel nz-panel-compact"><h2>' +
             label +
             "</h2>" +
             rows.map((r) => r.html).join("") +
