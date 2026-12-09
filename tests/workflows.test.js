@@ -16,6 +16,9 @@ import {
   checkItem,
   available,
   id,
+  monthGrid,
+  weekOf,
+  addMonths,
 } from "../src/core/model.js";
 import { direction, synchronize } from "../src/services/sync.js";
 const day = "2026-12-07",
@@ -117,4 +120,33 @@ test("Refuser un autre propriétaire, conserver les deux copies après annulatio
   await assert.rejects(synchronize(args), /profil/);
   remote.data.owner = "a";
   assert.equal(await synchronize(args), null);
+});
+test("Le calendrier mensuel couvre le mois en semaines complètes du lundi", () => {
+  const { year, month, weeks } = monthGrid("2026-12-09");
+  assert.equal(year, 2026);
+  assert.equal(month, 11);
+  for (const week of weeks) assert.equal(week.length, 7);
+  assert.equal(weeks[0][0], "2026-11-30");
+  assert.equal(weeks.at(-1).at(-1), "2027-01-03");
+  assert.ok(weeks.flat().includes("2026-12-01"));
+  assert.ok(weeks.flat().includes("2026-12-31"));
+  const grid = monthGrid("2026-02-15");
+  assert.equal(grid.weeks.length, 5);
+});
+test("Les mois glissent correctement, y compris au changement d’année", () => {
+  assert.equal(addMonths("2026-12-09", 1), "2027-01-01");
+  assert.equal(addMonths("2026-12-09", -1), "2026-11-01");
+  assert.equal(addMonths("2026-01-31", -1), "2025-12-01");
+});
+test("La semaine du calendrier commence le lundi et couvre 7 jours", () => {
+  const week = weekOf("2026-12-09");
+  assert.deepEqual(week, [
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+  ]);
 });

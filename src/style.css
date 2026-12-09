@@ -5,6 +5,12 @@
 * {
   box-sizing: border-box;
 }
+/* The design system scopes --nz-layout-gap to .nz-app-shell, but the modal
+   (wa-dialog) renders outside the shell, so it never sees that token.
+   Redeclared at :root (same formula) so the modal can reuse it too. */
+:root {
+  --nz-layout-gap: calc((var(--space-2) + var(--space-3)) / 2);
+}
 html {
   scroll-behavior: smooth;
 }
@@ -43,6 +49,10 @@ small {
   font-weight: 450;
 }
 
+.nz-profile-menu .nz-dropdown-panel .nz-button {
+  justify-content: flex-start;
+}
+
 /* Generic row/utility layout classes shared across pages. */
 .between,
 .tools,
@@ -78,6 +88,26 @@ small {
 .filters input[type="number"] {
   width: 75px;
 }
+.catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+}
+.catalog-filters input[type="search"],
+.catalog-filters select {
+  width: 100%;
+  min-width: 0;
+}
+.catalog-filters select {
+  appearance: none;
+  overflow: hidden;
+  padding-inline: var(--space-1) var(--space-6);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-position: calc(100% - 13px) 50%, calc(100% - 5px) 50%;
+}
+.catalog-filters label {
+  grid-column: 1 / -1;
+}
 
 /* Date range picker pill: a single bordered capsule, so the chevron and
    caption buttons inside it stay borderless/transparent. */
@@ -96,6 +126,76 @@ small {
 .selected {
   color: var(--color-accent);
   background: var(--color-surface-muted);
+}
+
+/* Generic week/month calendar picker (the date-navigation modal): see
+   new-element.md, no shared date-picker component exists yet. Named
+   .calendar-picker (not .calendar) to avoid colliding with the weekly
+   planner grid below, which predates it and keeps the plain name. */
+.calendar-picker {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 4%);
+  padding: var(--space-4);
+}
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.calendar-nav strong {
+  text-transform: capitalize;
+}
+.calendar-toggle {
+  display: flex;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+  margin-bottom: var(--space-3);
+}
+.calendar-toggle-option {
+  flex: 1;
+  border-color: transparent;
+  background: transparent;
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+.calendar-toggle-option.active {
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  font-weight: 600;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+}
+.calendar-picker .calendar-day {
+  width: min(100%, var(--control-touch-height));
+  justify-self: center;
+}
+.calendar-day.outside {
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+}
+.calendar-day.today {
+  border-color: var(--color-accent);
+  font-weight: 700;
+}
+.calendar-picker > button:last-child {
+  width: 100%;
+  margin-top: var(--space-3);
 }
 
 /* Ghost (borderless) button variant: see new-element.md. */
@@ -127,6 +227,13 @@ small {
 
 .nz-panel > * + * {
   margin-top: var(--space-3);
+}
+/* Parent of sibling .nz-panel sections (pages with no other grid wrapper):
+   same display:grid + gap pattern as the design system's own grouping grids
+   (nz-kpi-grid, nz-collection-grid, …), single column since these stack. */
+.nz-panel-stack {
+  display: grid;
+  gap: var(--nz-layout-gap, 10px);
 }
 .nz-panel > button + button,
 form > button + button {
@@ -340,7 +447,7 @@ progress {
 form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--nz-layout-gap, var(--space-4));
 }
 form p,
 form li {

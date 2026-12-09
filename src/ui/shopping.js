@@ -69,8 +69,9 @@ export function courses(s, ui) {
   return (
     head(
       "Mes courses",
-      dates(week) + primary("extra", "+ Ajouter un article"),
+      dates(week) + primary("extra", icon("ShoppingBasket") + " Ajouter un article"),
     ) +
+    '<div class="nz-panel-stack">' +
     (items.length
       ? `<div class="nz-panel nz-panel-compact accent"><div class="between"><strong>${checked.length} sur ${items.length} cochés</strong>${checked.length ? primary("unpack", icon("PackageCheck") + " Ranger mes achats") : ""}</div><progress value="${checked.length}" max="${items.length}"></progress></div>`
       : empty("Rien à acheter pour les préparations de cette semaine.")) +
@@ -86,7 +87,8 @@ export function courses(s, ui) {
         ),
       )
       .join("") +
-    group("Dans le panier · toucher pour décocher", checked)
+    group("Dans le panier · toucher pour décocher", checked) +
+    "</div>"
   );
 }
 export function shoppingActions(ctx) {

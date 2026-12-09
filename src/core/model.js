@@ -11,6 +11,33 @@ export function add(d, n) {
   return dateKey(date);
 }
 export const monday = (d) => add(d, -((dateOf(d).getDay() + 6) % 7));
+// Monday-first week containing d, for a generic calendar picker's week view.
+export const weekOf = (d) => {
+  const start = monday(d);
+  return Array.from({ length: 7 }, (_, i) => add(start, i));
+};
+export function addMonths(d, n) {
+  const date = dateOf(d);
+  return dateKey(new Date(date.getFullYear(), date.getMonth() + n, 1));
+}
+// Monday-first month grid for a generic calendar picker: full weeks only,
+// including the leading/trailing days of the adjacent months.
+export function monthGrid(d) {
+  const date = dateOf(d),
+    year = date.getFullYear(),
+    month = date.getMonth();
+  const firstKey = dateKey(new Date(year, month, 1)),
+    lastKey = dateKey(new Date(year, month + 1, 0));
+  const start = monday(firstKey),
+    end = add(monday(lastKey), 6);
+  const weeks = [];
+  for (let cursor = start; cursor <= end; ) {
+    const week = [];
+    for (let i = 0; i < 7; i++, cursor = add(cursor, 1)) week.push(cursor);
+    weeks.push(week);
+  }
+  return { year, month, weeks };
+}
 export const slots = ["Matin", "Midi", "Soir", "Collation"];
 export const round = (n) => Math.round(n * 1e6) / 1e6;
 export const sum = (items) => round(items.reduce((a, b) => a + b, 0));

@@ -3,8 +3,12 @@
 Verified gaps found while integrating the Nicolabz Design System
 (github.com/Diuxx/nicolabz-design-system, commit `bd12491`) into Batch & Co.
 Each entry is implemented locally with existing design tokens and
-application-specific class names (prefixed `app-`, never `nz-`). None of
-these modify the shared repository.
+application-specific class names, never `nz-`. Entries that extend an
+existing shared component (e.g. a button or badge variant) use an `app-`
+prefix on that variant class; a standalone new component (e.g. the
+calendar below) follows the project's existing convention for local
+business components (e.g. `.slot`, `.track`) and is scoped by its own
+distinct class names instead. None of these modify the shared repository.
 
 ## Ghost (borderless) button variant
 
@@ -89,6 +93,54 @@ these modify the shared repository.
 - **Proposed shared API:** `nz-track` with `nz-track-segment` children (or
   `style="--value: n%"` custom-property driven segments), including proper
   `role="progressbar"`/`aria-valuenow` wiring.
+
+## Week/month calendar (date picker)
+
+- **Purpose:** choosing an arbitrary date from the date-range navigator
+  (`dates()`, shown on the Jour/Semaine/Tendances/Courses pages) by browsing
+  a visual calendar, instead of typing into a native `<input type="date">`.
+  Supports two density modes via a segmented toggle: a compact single-week
+  strip (default) and a full month grid, matching a provided reference
+  design.
+- **Rationale:** `tokens/components.json` and the design system's CSS sources
+  have no date-picker/calendar component at all (confirmed against
+  `components.json`, `components.css` and `layout.css`); only generic
+  building blocks (`nz-button`, `nz-icon-button`, `nz-dialog`) exist to
+  compose one from.
+- **Path:** `src/core/model.js` (`monthGrid`, `weekOf`, `addMonths` — pure,
+  generic Monday-first date math, unit-tested in `tests/workflows.test.js`)
+  and `src/ui/calendar.js` (`calendar()` — pure rendering, no business
+  dependencies beyond the date utilities above); wired into the existing
+  modal in `src/ui/app.js` (`date`/`calendarNav`/`calendarDay`/`now`
+  actions). The chosen mode (`"week"`/`"month"`) is kept in the app's `ui`
+  state (`ui.calendarMode`), the same pattern already used for `ui.span`.
+- **Reused components/tokens:** composed entirely from `nz-button`
+  (`"square"` + `nz-control-sm` for day cells, `"square"` for the
+  navigation chevrons via the existing `small()` helper), the existing
+  `.selected` highlight class, and `--space-*`/`--color-*`/`--radius-*`
+  tokens for the grid layout, the card chrome, the mode toggle and the
+  "outside month"/"today" treatments. Opens through the existing
+  `modal()`/`nz-dialog` infrastructure — no new dialog mechanism.
+- **Variants/states:** day cells have `outside` (adjacent month, month mode
+  only, muted), `today` (accent border), and `selected` (the date currently
+  shown on the page, reusing `.selected`) modifiers, combinable; a single
+  "Aujourd’hui" action (`now`) is always available to jump back to the
+  current date regardless of which week/month is being browsed or which mode
+  is active.
+- **Both themes:** no hardcoded colors; verified in light and dark.
+- **Accessibility:** each day button's accessible name is the full localized
+  date (e.g. "mercredi 9 décembre 2026"), not just the day number; navigation
+  buttons have explicit `aria-label`s ("Précédent"/"Suivant"); the mode
+  toggle is an `role="group"` with an `aria-label`; reuses the existing
+  dialog's focus handling.
+- **Responsive:** the grid uses `repeat(7, 1fr)` and the same `nz-control-sm`
+  touch-target rules as other `nz-icon-button`s, so it already respects the
+  coarse-pointer 44px minimum; verified inside the existing dialog's
+  scroll/width behavior at mobile widths.
+- **Proposed shared API:** a generic `nz-calendar` component (week/month grid
+  + navigation + "today" shortcut + density toggle), independent of any
+  date-range/picker wrapper, so consuming apps don't each reimplement the
+  Monday-first date grid.
 
 Business-only layouts (the weekly meal-planner grid, the shopping checklist,
 the calorie/weight trend charts) were intentionally not proposed as shared

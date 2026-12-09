@@ -33,7 +33,7 @@ const norm = (v) =>
 const matches = (v, q) => norm(v).includes(norm(q));
 const soon = (d) => d && d <= add(dateKey(), 3);
 function filters(ui, choices, extra = "") {
-  return `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select>${extra}</div>`;
+  return `<div class="filters catalog-filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select>${extra}</div>`;
 }
 export function recipes(s, ui) {
   const count = ui.count || s.settings.people;
@@ -76,7 +76,7 @@ export function recipes(s, ui) {
     head(
       "Recettes",
       button("foods", "Ingrédients") +
-        primary("editRecipe", "+ Créer une recette"),
+        primary("editRecipe", icon("BookOpen") + " Créer une recette"),
       "Recettes de départ et calories indicatives · ajuste les valeurs dans Ingrédients.",
     ) +
     filters(
@@ -143,10 +143,10 @@ export function reserves(s, ui) {
     head(
       "Mes réserves",
       button("suggest", icon("Leaf") + " Que cuisiner ?") +
-        primary("lot", "+ Ajouter un aliment"),
+        primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
     ) +
     filters(ui, [["", "Tous les emplacements"], ...s.settings.places]) +
-    '<div id="results">' +
+    '<div id="results" class="nz-panel-stack">' +
     (groups || empty("Aucune réserve à afficher.")) +
     "</div>"
   );

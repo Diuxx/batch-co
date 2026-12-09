@@ -72,9 +72,9 @@ export function week(s, ui) {
       const cells = shown
         .map((slot) => {
           const entries = meals.filter((m) => m.slot === slot && m.date === d);
-          const plus = button(
+          const addButton = button(
             "addMeal",
-            icon("Plus") + (entries.length ? "" : "Ajouter"),
+            icon("Utensils") + (entries.length ? "" : "Ajouter"),
             d + "/" + slot,
             entries.length ? "append" : "dashed",
             "Ajouter · " + slot + " du " + fmt(d),
@@ -84,7 +84,7 @@ export function week(s, ui) {
             slot +
             "</span><div>" +
             entries.map((m) => mealCard(s, m)).join("") +
-            plus +
+            addButton +
             "</div></div>"
           );
         })
@@ -169,7 +169,7 @@ export function today(s, ui) {
   const sections = slots
     .map(
       (slot, i) =>
-        `<section class="nz-panel nz-panel-compact"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2>${small("addMeal", "Plus", d + "/" + slot, "Ajouter un repas")}</div>${meals
+        `<section class="nz-panel nz-panel-compact"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2>${small("addMeal", "Utensils", d + "/" + slot, "Ajouter un repas")}</div>${meals
           .filter((m) => m.slot === slot)
           .map(
             (m) =>
@@ -182,12 +182,12 @@ export function today(s, ui) {
   return (
     head(
       d === dateKey() ? "Aujourd’hui" : "Ma journée",
-      dates(d, false) + primary("journal", "+ Ajouter au journal"),
+      dates(d, false) + primary("journal", icon("Pencil") + " Ajouter au journal"),
     ) +
-    '<div class="split"><aside>' +
+    '<div class="split"><aside class="nz-panel-stack">' +
     calories +
     scale +
-    "</aside><div>" +
+    '</aside><div class="nz-panel-stack">' +
     sections +
     "</div></div>"
   );

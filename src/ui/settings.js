@@ -25,6 +25,7 @@ export function settings(s, ui) {
     "</div></section>";
   return (
     head("Paramètres") +
+    '<div class="nz-panel-stack">' +
     card(
       "Repas et suivi",
       s.settings.people +
@@ -59,7 +60,8 @@ export function settings(s, ui) {
         button("backup", "Exporter la copie précédente") +
         button("reset", "Réinitialiser sur cet appareil") +
         button("demo", "Ouvrir la démo"),
-    )
+    ) +
+    "</div>"
   );
 }
 export function preferences(ctx) {

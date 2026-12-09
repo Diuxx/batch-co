@@ -10,7 +10,8 @@ import "../nz/components.js";
 import "../style.css";
 import { write } from "../services/storage.js";
 import { dateKey, add, requireThat } from "../core/model.js";
-import { button, icon, esc, day } from "./components.js";
+import { button, icon, esc } from "./components.js";
+import { calendar } from "./calendar.js";
 import { today, week } from "./planner.js";
 import { reserves, recipes } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
@@ -36,7 +37,7 @@ const navigation = [
   ["reserves", "Refrigerator", "Réserves"],
   ["courses", "ShoppingBasket", "Courses"],
 ];
-const ui = { date: dateKey(), span: 7, metric: "actual" };
+const ui = { date: dateKey(), span: 7, metric: "actual", calendarMode: "week" };
 const state = () => ui.record.data;
 const main = document.querySelector("main"),
   dialog = document.querySelector("wa-dialog"),
@@ -161,17 +162,19 @@ function render() {
   avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
   if (ui.picture) avatar.setAttribute("image", ui.picture);
   else avatar.removeAttribute("image");
-  const banner =
-    ui.key === "demo"
-      ? "Démonstration · espace séparé " + button("guest", "Quitter la démo")
-      : ui.offline
-        ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
-        : ui.key === "guest" &&
-            !state().meals.length &&
-            ["jour", "semaine"].includes(view)
-          ? "Choisis une recette pour commencer ou explore une semaine déjà remplie. " +
-            button("demo", "Essayer la démo")
-          : "";
+  const demoCta = document.querySelector("#demo-cta");
+  demoCta.hidden = !(
+    ui.key === "demo" ||
+    (ui.key === "guest" &&
+      !ui.offline &&
+      !state().meals.length &&
+      ["jour", "semaine"].includes(view))
+  );
+  demoCta.textContent = ui.key === "demo" ? "Quitter la démo" : "Démo";
+  demoCta.dataset.action = ui.key === "demo" ? "guest" : "demo";
+  const banner = ui.offline
+    ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
+    : "";
   main.innerHTML =
     (banner ? '<div class="banner">' + banner + "</div>" : "") +
     pages[view](state(), ui);
@@ -216,17 +219,23 @@ function setDate(date) {
   ui.date = date;
   render();
 }
+function openCalendar(anchor) {
+  modal("Choisir une date", calendar(anchor, ui.date, ui.calendarMode));
+}
 const actions = {
   close,
   go,
   shift: (n) => setDate(add(ui.date, +n)),
-  date: (d) =>
-    modal(
-      "Choisir une date",
-      day("Date", d) + button("now", "Revenir à aujourd’hui"),
-      (v) => setDate(v.date),
-      "Aller à cette date",
-    ),
+  date: (d) => openCalendar(d),
+  calendarNav(key) {
+    const i = key.indexOf(":");
+    ui.calendarMode = key.slice(0, i);
+    openCalendar(key.slice(i + 1));
+  },
+  calendarDay(d) {
+    setDate(d);
+    close();
+  },
   now() {
     setDate(dateKey());
     close();
@@ -271,6 +280,8 @@ document.addEventListener("click", (e) => {
       "connect",
       "shift",
       "date",
+      "calendarNav",
+      "calendarDay",
       "now",
       "detail",
       "check",

@@ -10,6 +10,7 @@ import {
   num,
   kcal,
   empty,
+  icon,
 } from "./components.js";
 const mean = (values) => (values.length ? sum(values) / values.length : null);
 function plot(rows, weight) {
@@ -80,7 +81,7 @@ export function trends(s, ui) {
       )}</select></div><p>${valid.length ? "Moyenne · " + kcal(mean(valid.map((r) => r.info.actual))) + " sur " + valid.length + " jours complets" : "Aucune journée complète"}</p><small>Gris · incomplet. Écarts sur jours complets avec repère uniquement. Vert · sous le repère.</small>${plot(rows, false)}</section>`
     : "";
   const scale = weight
-    ? `<section class="nz-panel nz-panel-compact"><div class="between"><h2>Poids</h2>${button("weigh", "+ Pesée", ui.date)}</div><p>Points · pesées &nbsp; Courbe · moyenne sur 7 jours ${targetWeight ? " · objectif " + num(targetWeight) + " kg" : ""}</p>${plot(rows, true)}</section>`
+    ? `<section class="nz-panel nz-panel-compact"><div class="between"><h2>Poids</h2>${button("weigh", icon("Scale") + " Pesée", ui.date)}</div><p>Points · pesées &nbsp; Courbe · moyenne sur 7 jours ${targetWeight ? " · objectif " + num(targetWeight) + " kg" : ""}</p>${plot(rows, true)}</section>`
     : "";
   const detail = rows
     .reverse()
@@ -124,8 +125,9 @@ export function trends(s, ui) {
         dates(ui.date, false),
       "Période se terminant le " + fmt(ui.date),
     ) +
-    scale +
-    calories +
+    (scale || calories
+      ? '<div class="nz-panel-stack">' + scale + calories + "</div>"
+      : "") +
     '<details class="nz-accordion"><summary>Détail par date</summary><div>' +
     detail +
     "</div></details>"

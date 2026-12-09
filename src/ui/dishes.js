@@ -24,6 +24,7 @@ import {
   optional,
   field,
   photo,
+  icon,
 } from "./components.js";
 export const foodOptions = (s) =>
   s.foods.map((f) => [f.id, f.name + " · " + f.unit]);
@@ -64,7 +65,7 @@ export function lineEditor(s, lines) {
     '</div><template id="line">' +
     line({}) +
     "</template>" +
-    button("line", "+ Ingrédient") +
+    button("line", icon("Leaf") + " Ingrédient") +
     "<details><summary>Créer un ingrédient</summary>" +
     foodFields(s, {}, "new") +
     button("inlineFood", "Créer et ajouter") +
@@ -147,7 +148,7 @@ export function dishes(ctx) {
     foods() {
       modal(
         "Ingrédients",
-        primary("food", "+ Créer") +
+        primary("food", icon("Pencil") + " Créer") +
           state()
             .foods.map((f) =>
               button(
