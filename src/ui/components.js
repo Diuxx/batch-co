@@ -25,6 +25,7 @@ import {
   Pencil,
   PackageCheck,
   Database,
+  Store,
   X,
 } from "lucide";
 import { dateOf, add, dateKey, slots } from "../core/model.js";
@@ -54,6 +55,7 @@ const symbols = {
   Pencil,
   PackageCheck,
   Database,
+  Store,
   X,
 };
 export const icon = (name) =>

@@ -55,14 +55,14 @@ function linkSolo(form, solo) {
 }
 export function mealActions(ctx) {
   const { state, ui, modal, commit, actions } = ctx;
-  function schedule(date, slot, choice, replace = "", journal = false) {
+  function schedule(date, slot, choice, replace = "") {
     const s = state(),
       { people, mine } = s.settings;
     const [type, key] = choice.split("/");
     const recipe = type === "recipe" && find(s.recipes, key);
     const batch = type === "batch" && find(s.batches, key);
     const count = recipe ? ui.count || people : batch ? free(s, batch) : people;
-    const total = journal ? 1 : Math.min(people, count);
+    const total = Math.min(people, count);
     const extra = recipe
       ? number("Portions à préparer", "count", count) +
         select("Portions supplémentaires", "reuse", [
@@ -87,7 +87,7 @@ export function mealActions(ctx) {
       title,
       when(date, slot) +
         custom +
-        parts(total, journal ? 1 : Math.min(mine, total)) +
+        parts(total, Math.min(mine, total)) +
         extra,
       (v) =>
         commit((s) => {
@@ -107,7 +107,6 @@ export function mealActions(ctx) {
             v.name,
             custom ? optional(v.kcal) : null,
           );
-          if (journal) serve(s, m, m.total, m.mine);
           if (!recipe || v.reuse === "Garder en réserve") return;
           const tomorrow = v.reuse === "Demain midi",
             rest = free(s, b);
@@ -121,15 +120,15 @@ export function mealActions(ctx) {
             Math.min(rest, m.mine),
           );
         }, v.date),
-      journal ? "Enregistrer" : "Planifier",
+      "Planifier",
     );
     if (recipe)
       form.elements.reuse.onchange = (e) =>
         (form.querySelector("#later").hidden =
           e.target.value !== "Choisir un créneau");
-    linkSolo(form, (people === 1 || journal) && total === 1);
+    linkSolo(form, people === 1 && total === 1);
   }
-  function pick(date, slot, replace = "") {
+  function pick(date, slot, replace = "", includeCustom = true) {
     const s = state();
     const choices = s.batches
       .filter(
@@ -150,9 +149,15 @@ export function mealActions(ctx) {
       ]);
     choices.push(
       ...s.recipes.map((r) => ["recipe/" + r.id, "Recette · " + r.name]),
-      "Repas libre",
-      "Repas à l’extérieur",
     );
+    if (includeCustom) choices.push("Repas libre", "Repas à l’extérieur");
+    if (!choices.length) {
+      modal(
+        slot + " · " + fmt(date),
+        "<p>Aucune recette ou préparation disponible.</p>",
+      );
+      return;
+    }
     modal(
       slot + " · " + fmt(date),
       select("Choisir un repas", "choice", choices),
@@ -216,10 +221,11 @@ export function mealActions(ctx) {
   }
   return {
     addMeal: (key) => pick(...key.split("/")),
+    addDayMeal: (key) => pick(...key.split("/"), "", false),
+    addFreeMeal: (key) => schedule(...key.split("/"), "Repas libre"),
+    addOutsideMeal: (key) => schedule(...key.split("/"), "Repas à l’extérieur"),
     planBatch: (key) => schedule(ui.date, "Midi", "batch/" + key),
     planRecipe: (key) => schedule(ui.date, "Soir", "recipe/" + key),
-    journal: () =>
-      schedule(ui.date, "Collation", "Ajouter au journal", "", true),
     cookRecipe: (key) => prepare(find(state().recipes, key)),
     cook: (key) => prepare(null, find(state().meals, key), false),
     combined: (key) => prepare(null, find(state().meals, key), true),

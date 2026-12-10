@@ -152,15 +152,16 @@ export function today(s, ui) {
   const bar = target
     ? `<div class="track" role="progressbar" aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent(info.actual))}"><i style="width:${percent(info.forecast)}%"></i><b style="width:${percent(info.actual)}%"></b></div><p>Cible · ${kcal(target)}</p>`
     : "";
-  const calories = s.settings.nutrition
-    ? `<section class="nz-panel nz-panel-compact accent"><h2>${icon("Flame")} Mon journal</h2><strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p><div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${button("complete", closed ? "Rouvrir la journée" : icon("Check") + " Journée complète")}</div></section>`
-    : "";
   const weight = s.weights
     .filter((w) => w.date <= d)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
-  const scale = s.settings.weight
-    ? `<section class="nz-panel nz-panel-compact"><h2>${icon("Scale")} Poids</h2><p>${weight ? num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</p>${button("weigh", "Saisir mon poids", d)}${button("go", "Historique", "tendances")}</section>`
+  const calories = s.settings.nutrition
+    ? `<strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p>`
     : "";
+  const overview =
+    s.settings.nutrition || s.settings.weight
+      ? `<section class="nz-panel nz-panel-compact${s.settings.nutrition ? " accent" : ""}"><div class="between"><h2>${icon(s.settings.nutrition ? "Flame" : "Scale")} Bilan du jour</h2>${s.settings.weight ? `<small>${weight ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</small>` : ""}</div>${calories}<div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition ? button("complete", closed ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div></section>`
+      : "";
   const meals = s.meals.filter((m) => m.date === d);
   const next = slots.flatMap((slot) =>
     meals.filter((m) => m.slot === slot && !m.done),
@@ -168,7 +169,7 @@ export function today(s, ui) {
   const sections = slots
     .map(
       (slot, i) =>
-        `<section class="nz-panel nz-panel-compact"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2>${small("addMeal", "Utensils", d + "/" + slot, "Ajouter un repas")}</div>${meals
+        `<section class="nz-panel nz-panel-compact"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2><div class="nz-control-row">${small("addDayMeal", "Utensils", d + "/" + slot, "Ajouter un repas")}${small("addFreeMeal", "Pencil", d + "/" + slot, "Repas libre")}${small("addOutsideMeal", "Store", d + "/" + slot, "Repas à l’extérieur")}</div></div>${meals
           .filter((m) => m.slot === slot)
           .map(
             (m) =>
@@ -181,11 +182,10 @@ export function today(s, ui) {
   return (
     head(
       d === dateKey() ? "Aujourd’hui" : "Ma journée",
-      dates(d, false) + primary("journal", icon("Pencil") + " Ajouter au journal"),
+      dates(d, false),
     ) +
     '<div class="split"><aside class="nz-panel-stack">' +
-    calories +
-    scale +
+    overview +
     '</aside><div class="nz-panel-stack">' +
     sections +
     "</div></div>"

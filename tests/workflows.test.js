@@ -21,8 +21,92 @@ import {
   addMonths,
 } from "../src/core/model.js";
 import { direction, synchronize } from "../src/services/sync.js";
+import { weightSeries } from "../src/ui/trends.js";
+import { mealActions } from "../src/ui/meals.js";
 const day = "2026-12-07",
   next = "2026-12-08";
+test("Day shortcuts plan custom meals in the selected slot", () => {
+  const s = initial();
+  let dialog;
+  const actions = mealActions({
+    state: () => s,
+    ui: { date: day },
+    modal: (title, body, save) => {
+      dialog = { title, body, save };
+      return {};
+    },
+    commit: (change) => change(s),
+    actions: {},
+  });
+  actions.addFreeMeal(day + "/Matin");
+  assert.equal(dialog.title, "Repas libre");
+  dialog.save({
+    date: day, slot: "Matin", name: "Petit-déjeuner", total: "2", mine: "1", kcal: "",
+  });
+  actions.addOutsideMeal(next + "/Soir");
+  assert.equal(dialog.title, "Repas à l’extérieur");
+  assert.match(dialog.body, /value="Repas à l’extérieur"/);
+  dialog.save({
+    date: next, slot: "Soir", name: "Repas à l’extérieur", total: "2", mine: "1", kcal: "450",
+  });
+  assert.deepEqual(
+    s.meals.map(({ date, slot, name, kcal, done }) => ({
+      date, slot, name, kcal, done,
+    })),
+    [
+      { date: day, slot: "Matin", name: "Petit-déjeuner", kcal: null, done: false },
+      { date: next, slot: "Soir", name: "Repas à l’extérieur", kcal: 450, done: false },
+    ],
+  );
+  actions.addDayMeal(day + "/Midi");
+  assert.doesNotMatch(dialog.body, /Repas libre|Repas à l’extérieur/);
+  actions.addMeal(day + "/Midi");
+  assert.match(dialog.body, /Repas libre/);
+  assert.match(dialog.body, /Repas à l’extérieur/);
+  s.recipes = [];
+  actions.addDayMeal(day + "/Midi");
+  assert.match(dialog.body, /Aucune recette ou préparation disponible/);
+  assert.equal(dialog.save, undefined);
+});
+test("Planning a recipe can still schedule its extra portions", () => {
+  const s = initial();
+  let save;
+  const actions = mealActions({
+    state: () => s,
+    ui: { date: day },
+    modal: (_, __, submit) => {
+      save = submit;
+      return { elements: { reuse: {} } };
+    },
+    commit: (change) => change(s),
+    actions: {},
+  });
+  actions.planRecipe(s.recipes[0].id);
+  save({ date: day, slot: "Soir", count: "4", total: "2", mine: "1", reuse: "Demain midi" });
+  assert.deepEqual(
+    s.meals.map(({ date, slot, total, mine }) => ({ date, slot, total, mine })),
+    [
+      { date: day, slot: "Soir", total: 2, mine: 1 },
+      { date: next, slot: "Midi", total: 2, mine: 1 },
+    ],
+  );
+});
+test("Weight trends use actual measurements and a trailing seven-day average", () => {
+  const rows = weightSeries(
+    [
+      { date: "2026-11-30", kg: 70 },
+      { date: "2026-12-03", kg: 80 },
+      { date: "2026-12-05", kg: 84 },
+    ],
+    "2026-12-07",
+    7,
+  );
+  assert.deepEqual(rows[0], { date: "2026-12-01", kg: null, average: 70 });
+  assert.deepEqual(rows[2], { date: "2026-12-03", kg: 80, average: 75 });
+  assert.deepEqual(rows[6], { date: "2026-12-07", kg: null, average: 82 });
+  const later = weightSeries([{ date: "2026-12-01", kg: 70 }], "2026-12-08", 1);
+  assert.deepEqual(later[0], { date: "2026-12-08", kg: null, average: null });
+});
 test("Un curry, deux repas, un achat réel et une part personnelle par jour", () => {
   const s = initial(),
     r = s.recipes[1],

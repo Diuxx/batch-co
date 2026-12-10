@@ -52,7 +52,7 @@ Après une première visite en ligne et l’installation du service worker, l’
 | src/index.njk, eleventy.config.js | Structure Nunjucks, compilation Eleventy, regroupement local JS et CSS par esbuild |
 | src/nz | Nicolabz Design System : jetons, composants et coquille d’application (vendu localement, voir ci-dessous) |
 | src/style.css | Styles métier (calendrier, courses, graphiques) construits sur les jetons Nicolabz |
-| src/ui | Modules JS natifs, vues, formulaires et délégation des événements. Web Awesome pour le dialogue et l’avatar, contrôles HTML natifs et icônes Lucide |
+| src/ui | Modules JS natifs, vues, formulaires et délégation des événements. Web Awesome pour le dialogue et l’avatar, contrôles HTML natifs, icônes Lucide et Chart.js pour le graphique du poids |
 | src/core | Règles de portions, courses, calories, données initiales, validation Zod et contrôles des liens |
 | src/services/storage.js | IndexedDB, une transaction et une révision par écriture |
 | src/services/api.js, config.js, sync.js | Client du service d’identité, configuration et comparaison versionnée des documents |

@@ -32,8 +32,8 @@ const norm = (v) =>
     .toLowerCase();
 const matches = (v, q) => norm(v).includes(norm(q));
 const soon = (d) => d && d <= add(dateKey(), 3);
-function filters(ui, choices, extra = "") {
-  return `<div class="filters catalog-filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select>${extra}</div>`;
+function filters(ui, choices) {
+  return `<div class="filters catalog-filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select></div>`;
 }
 export function recipes(s, ui) {
   const count = ui.count || s.settings.people;
@@ -89,7 +89,6 @@ export function recipes(s, ui) {
         ["quick", "Moins de 30 minutes"],
         ["suggest", "Selon mes réserves"],
       ],
-      `<label>Portions <input type="number" id="count" value="${count}" min="0.01" step="any"></label>`,
     ) +
     `<div class="nz-collection-grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
   );
@@ -142,8 +141,7 @@ export function reserves(s, ui) {
   return (
     head(
       "Mes réserves",
-      button("suggest", icon("Leaf") + " Que cuisiner ?") +
-        primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
+      primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
     ) +
     filters(ui, [["", "Tous les emplacements"], ...s.settings.places]) +
     '<div id="results" class="nz-panel-stack">' +

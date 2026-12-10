@@ -18,6 +18,7 @@ import { today, week } from "./planner.js";
 import { reserves, recipes } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
 import { trends } from "./trends.js";
+import { createWeightChart, updateWeightChartTheme } from "./weight-chart.js";
 import { settings, preferences } from "./settings.js";
 import { mealActions } from "./meals.js";
 import { dishes } from "./dishes.js";
@@ -51,7 +52,8 @@ const main = document.querySelector("main"),
   dialog = document.querySelector("wa-dialog"),
   notice = document.querySelector("#notice");
 let busy = false,
-  timer;
+  timer,
+  weightChart;
 function toast(message, undo) {
   clearTimeout(timer);
   notice.hidden = false;
@@ -244,14 +246,27 @@ function render() {
   const banner = ui.offline
     ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
     : "";
+  if (weightChart) {
+    weightChart.destroy();
+    weightChart = null;
+  }
   main.innerHTML =
     (banner ? '<div class="banner">' + banner + "</div>" : "") +
     pages[view](state(), ui);
-  for (const key of ["query", "filter", "count", "metric", "span"]) {
+  const canvas = document.querySelector("#weight-chart");
+  if (canvas)
+    weightChart = createWeightChart(
+      canvas,
+      state().weights,
+      ui.date,
+      ui.span,
+      (date) => run(() => actions.openDay(date)),
+    );
+  for (const key of ["query", "filter", "metric", "span"]) {
     const control = document.getElementById(key);
     if (!control) continue;
     control.addEventListener(key === "query" ? "input" : "change", () => {
-      ui[key] = ["span", "count"].includes(key)
+      ui[key] = key === "span"
         ? Math.max(0.01, Number(control.value))
         : control.value;
       if (key !== "query") {
@@ -313,10 +328,6 @@ const actions = {
     setDate(d);
     go("jour");
   },
-  suggest() {
-    ui.suggest = true;
-    go("recettes");
-  },
 };
 const ctx = {
   ui,
@@ -376,8 +387,7 @@ document.addEventListener("click", (e) => {
   run(() => actions[el.dataset.action](el.dataset.key, el));
 });
 window.addEventListener("hashchange", () => {
-  ui.filter = ui.suggest ? "suggest" : "";
-  ui.suggest = false;
+  ui.filter = "";
   ui.query = "";
   close();
   render();
@@ -394,6 +404,9 @@ window.addEventListener("focus", () => {
   if (!busy) account.refresh().catch(report);
 });
 window.addEventListener("offline", renderStorageStatus);
+window.addEventListener("nicolabz-theme-change", () => {
+  if (weightChart) updateWeightChartTheme(weightChart);
+});
 window.addEventListener("online", () => {
   renderStorageStatus();
   if (!busy) account.refresh().catch(report);
