@@ -83,7 +83,9 @@ export function settings(s, ui) {
       "CookingPot",
       "Découvrir la démo",
       "Explore l’application dans un espace de démonstration distinct.",
-      button("demo", "Ouvrir la démo"),
+      ui.key === "demo"
+        ? button("guest", "Quitter la démo")
+        : button("demo", "Ouvrir la démo"),
     ) +
     "</div></div>"
   );

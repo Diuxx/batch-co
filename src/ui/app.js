@@ -131,11 +131,7 @@ function modal(title, body, save, label = "Enregistrer") {
 function current() {
   if (ui.offline) return "courses";
   const route = location.hash.slice(1);
-  return Object.hasOwn(pages, route)
-    ? route
-    : matchMedia("(max-width:760px)").matches
-      ? "jour"
-      : "semaine";
+  return Object.hasOwn(pages, route) ? route : "jour";
 }
 function renderStorageStatus() {
   const status = document.querySelector("#storage-status");
@@ -236,22 +232,15 @@ function render() {
     (!ui.offline && !ui.key.startsWith("user:")
       ? button("login", icon("UserRound") + " Connexion Google")
       : "") +
-    button("account", icon("UserRound") + " Mon espace");
+    (ui.offline
+      ? button("connect", "Revérifier la session") +
+        button("guest", "Fermer cet espace")
+      : "");
   renderStorageStatus();
   const avatar = document.querySelector("#profile-avatar");
   avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
   if (ui.picture) avatar.setAttribute("image", ui.picture);
   else avatar.removeAttribute("image");
-  const demoCta = document.querySelector("#demo-cta");
-  demoCta.hidden = !(
-    ui.key === "demo" ||
-    (ui.key === "guest" &&
-      !ui.offline &&
-      !state().meals.length &&
-      ["jour", "semaine"].includes(view))
-  );
-  demoCta.textContent = ui.key === "demo" ? "Quitter la démo" : "Démo";
-  demoCta.dataset.action = ui.key === "demo" ? "guest" : "demo";
   const banner = ui.offline
     ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
     : "";

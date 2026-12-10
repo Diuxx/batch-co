@@ -1,6 +1,6 @@
 # Batch & Co · V1
 
-Planning de repas, réserves, courses, journal personnel, calories et pesées. L’application fonctionne sans compte. Elle s’ouvre sur la semaine sur ordinateur et la journée sur téléphone.
+Planning de repas, réserves, courses, journal personnel, calories et pesées. L’application fonctionne sans compte. Elle s’ouvre sur la journée, sur ordinateur comme sur téléphone.
 
 ## Démarrer sans installer de dépendances
 
@@ -12,7 +12,7 @@ npm start
 
 Ouvrir [localhost:8082](http://localhost:8082). Garder le terminal ouvert. Ctrl+C arrête le serveur. Le dossier dist est déjà compilé. Ouvrir directement index.html avec file:// ne suffit pas.
 
-**Essayer la démo** ouvre une semaine d’exemple dans un espace indépendant. Quitter la démo ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 8 recettes modifiables, sans repas, pesée ni cible. Les valeurs nutritionnelles initiales sont illustratives.
+Dans Paramètres, **Ouvrir la démo** ouvre une semaine d’exemple dans un espace indépendant. **Quitter la démo** ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 8 recettes modifiables, sans repas, pesée ni cible. Les valeurs nutritionnelles initiales sont illustratives.
 
 [Planning sur ordinateur](docs/semaine.png) · [Courses sur mobile](docs/courses.png) · [Spécification de départ](docs/V1.md)
 

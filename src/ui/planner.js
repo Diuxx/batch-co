@@ -107,8 +107,7 @@ export function week(s, ui) {
   return (
     head(
       "Ma semaine",
-      dates(start) +
-        primary("go", icon("ShoppingBasket") + " Voir les courses", "courses"),
+      dates(start),
       meals.length + " repas au planning · " + cooking + " préparations",
     ) +
     '<section class="calendar" style="--columns:' +
@@ -154,7 +153,7 @@ export function today(s, ui) {
     ? `<div class="track" role="progressbar" aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent(info.actual))}"><i style="width:${percent(info.forecast)}%"></i><b style="width:${percent(info.actual)}%"></b></div><p>Cible · ${kcal(target)}</p>`
     : "";
   const calories = s.settings.nutrition
-    ? `<section class="nz-panel nz-panel-compact accent"><h2>${icon("Flame")} Mon journal</h2><strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p>${button("go", "Voir les tendances", "tendances")}${button("complete", closed ? "Rouvrir la journée" : "Journée complète")}</section>`
+    ? `<section class="nz-panel nz-panel-compact accent"><h2>${icon("Flame")} Mon journal</h2><strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p><div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${button("complete", closed ? "Rouvrir la journée" : icon("Check") + " Journée complète")}</div></section>`
     : "";
   const weight = s.weights
     .filter((w) => w.date <= d)
