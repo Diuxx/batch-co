@@ -20,6 +20,7 @@ import {
   input,
   row,
   select,
+  combo,
   small,
 } from "./components.js";
 import { foodOptions } from "./dishes.js";
@@ -141,7 +142,10 @@ export function shoppingActions(ctx) {
       const s = state();
       const form = modal(
         "Ajouter un article",
-        select("Article", "food", [["", "Article libre"], ...foodOptions(s)]) +
+        combo("Article", "food", foodOptions(s), "", {
+          required: false,
+          placeholder: "Article libre · ou cherche un ingrédient",
+        }) +
           '<div id="custom">' +
           input("Nom", "name", "", "text", "") +
           row(

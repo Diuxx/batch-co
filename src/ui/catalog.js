@@ -25,6 +25,7 @@ import {
   qty,
   options,
 } from "./components.js";
+import { filterItems } from "./combobox.js";
 const norm = (v) =>
   v
     .normalize("NFD")
@@ -75,7 +76,8 @@ export function recipes(s, ui) {
   return (
     head(
       "Recettes",
-      button("foods", "Ingrédients") +
+      button("go", "Ingrédients", "ingredients") +
+        button("importRecipes", "Importer") +
         primary("editRecipe", icon("BookOpen") + " Créer une recette"),
       "Recettes de départ et calories indicatives · ajuste les valeurs dans Ingrédients.",
     ) +
@@ -91,6 +93,47 @@ export function recipes(s, ui) {
       ],
     ) +
     `<div class="nz-collection-grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
+  );
+}
+const unitLabel = { g: "100 g", ml: "100 ml", unité: "unité", boîte: "boîte" };
+const foodEnergy = (f) =>
+  f.kcal === null ? "À compléter" : num(f.kcal) + " kcal / " + unitLabel[f.unit];
+function foodRow(f) {
+  return button(
+    "food",
+    `<strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span>${icon("ChevronRight")}`,
+    f.id,
+    "plain app-row food-row",
+  );
+}
+// Foods grouped by aisle in the user's aisle order; empty groups are hidden.
+function foodGroups(s, query) {
+  const kept = new Set(
+    filterItems(
+      s.foods.map((f) => [f.id, f.name]),
+      query,
+    ).map(([foodId]) => foodId),
+  );
+  const groups = s.settings.aisles
+    .map((aisle) => ({
+      aisle,
+      foods: s.foods
+        .filter((f) => f.aisle === aisle && kept.has(f.id))
+        .toSorted((a, b) => a.name.localeCompare(b.name, "fr")),
+    }))
+    .filter(({ foods }) => foods.length)
+    .map(
+      ({ aisle, foods }) =>
+        `<section class="food-group"><h2>${esc(aisle)} · ${foods.length}</h2>${foods.map(foodRow).join("")}</section>`,
+    );
+  return groups.join("") || empty("Aucun ingrédient trouvé.");
+}
+export function ingredients(s, ui) {
+  return (
+    `<div class="food-page">${button("go", icon("ChevronLeft") + " Recettes", "recettes", "plain")}` +
+    head("Ingrédients", primary("food", icon("Pencil") + " Créer")) +
+    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un ingrédient" placeholder="Rechercher un ingrédient" autocomplete="off" value="${esc(ui.query)}"></div>` +
+    `<div id="results">${foodGroups(s, ui.query ?? "")}</div></div>`
   );
 }
 export function reserves(s, ui) {

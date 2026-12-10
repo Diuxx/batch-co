@@ -15,19 +15,21 @@ import { dateKey, add, requireThat } from "../core/model.js";
 import { button, icon, esc } from "./components.js";
 import { calendar } from "./calendar.js";
 import { today, week } from "./planner.js";
-import { reserves, recipes } from "./catalog.js";
+import { reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
 import { trends } from "./trends.js";
 import { createWeightChart, updateWeightChartTheme } from "./weight-chart.js";
 import { settings, preferences } from "./settings.js";
 import { mealActions } from "./meals.js";
 import { dishes } from "./dishes.js";
+import { initCombobox } from "./combobox.js";
 import { profile } from "./profile.js";
 
 const pages = {
   jour: today,
   semaine: week,
   recettes: recipes,
+  ingredients,
   reserves,
   courses,
   tendances: trends,
@@ -103,14 +105,17 @@ async function run(task) {
 function close() {
   dialog.open = false;
 }
-function modal(title, body, save, label = "Enregistrer") {
+function modal(title, body, save, label = "Enregistrer", extra = "") {
   dialog.label = title;
   dialog.innerHTML =
     '<form class="nz-form-panel">' +
     body +
     '<div class="nz-alert nz-alert-error" role="alert"></div>' +
     (save
-      ? '<footer class="nz-dialog-actions">' +
+      ? '<footer class="nz-dialog-actions' +
+        (extra ? " dialog-split" : "") +
+        '">' +
+        extra +
         button("close", "Annuler") +
         '<button class="nz-button nz-button-primary" type="submit">' +
         label +
@@ -215,7 +220,9 @@ function render() {
         '<a class="nz-nav-link" href="#' +
         key +
         '" ' +
-        (view === key ? 'aria-current="page"' : "") +
+        (view === key || (view === "ingredients" && key === "recettes")
+          ? 'aria-current="page"'
+          : "") +
         ">" +
         icon(symbol) +
         "<span>" +
@@ -344,6 +351,7 @@ const ctx = {
   renderStorageStatus,
 };
 const account = profile(ctx);
+initCombobox();
 Object.assign(
   actions,
   dishes(ctx),

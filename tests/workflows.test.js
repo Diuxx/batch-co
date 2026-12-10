@@ -23,6 +23,8 @@ import {
 import { direction, synchronize } from "../src/services/sync.js";
 import { weightSeries } from "../src/ui/trends.js";
 import { mealActions } from "../src/ui/meals.js";
+import { importCatalog } from "../src/core/recipe-import.js";
+import { filterItems } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
 test("Day shortcuts plan custom meals in the selected slot", () => {
@@ -110,27 +112,28 @@ test("Weight trends use actual measurements and a trailing seven-day average", (
 test("Un curry, deux repas, un achat réel et une part personnelle par jour", () => {
   const s = initial(),
     r = s.recipes[1],
-    rice = r.lines[0].food;
+    leek = r.lines[0].food;
+  for (const f of s.foods) f.kcal = 100;
   const b = newBatch(s, r, day, 4);
   const first = plan(s, day, "Soir", b, 2, 1);
   const second = plan(s, next, "Midi", b, 2, 1);
-  s.lots.push({ id: id(), food: rice, qty: 150, place: "Placard", until: "" });
+  s.lots.push({ id: id(), food: leek, qty: 150, place: "Placard", until: "" });
   const rows = shopping(s, day);
-  assert.equal(rows.find((i) => i.food === rice).qty, 90);
+  assert.equal(rows.find((i) => i.food === leek).qty, 450);
   for (const row of rows) checkItem(s, day, row);
-  assert.equal(available(s, rice), 150);
+  assert.equal(available(s, leek), 150);
   unpack(
     s,
     day,
     new Map(
       rows.map((i) => [
         i.key,
-        { qty: i.food === rice ? 1000 : i.qty, place: "Placard" },
+        { qty: i.food === leek ? 1000 : i.qty, place: "Placard" },
       ]),
     ),
   );
   cook(s, b);
-  assert.equal(available(s, rice), 910);
+  assert.equal(available(s, leek), 550);
   assert.equal(summary(s, day).actual, 0);
   serve(s, first, 2, 1);
   assert.equal(remaining(s, b), 2);
@@ -176,6 +179,62 @@ test("Portions affectées, liens et format contrôlés avant import ou écriture
   assert.throws(() => validate(s), /introuvable/);
   s.version = 2;
   assert.throws(() => validate(s));
+});
+test("Importing a catalogue reuses known foods and skips known recipes", () => {
+  const s = initial(),
+    foods = s.foods.length,
+    recipes = s.recipes.length;
+  const catalog = {
+    ingredients: [
+      { id: "a", nom: "Épinards", unite: "g", rayon: "Frais" },
+      { id: "b", nom: "Safran", unite: "g", rayon: "Épices", kcal: 310 },
+    ],
+    recettes: [
+      {
+        nom: "Riz safrané",
+        portions: 2,
+        preparation_min: 5,
+        cuisson_min: 15,
+        ingredients: [
+          { id: "a", quantite: 100 },
+          { id: "b", quantite: 1 },
+          { id: "b", quantite: 1 },
+        ],
+        etapes: ["Cuire.", "Servir."],
+      },
+      { ...initial().recipes[0], nom: s.recipes[0].name, ingredients: [] },
+    ],
+  };
+  assert.throws(() => importCatalog(s, catalog), /invalide/);
+  catalog.recettes.pop();
+  const result = importCatalog(s, catalog);
+  assert.equal(result.addedRecipes, 1);
+  assert.equal(s.foods.length, foods + 1);
+  assert.equal(s.recipes.length, recipes + 1);
+  assert.equal(s.recipes.at(-1).lines.find((l) => l.qty === 2).qty, 2);
+  assert.equal(s.recipes.at(-1).steps, "Cuire.\nServir.");
+  assert.ok(s.settings.aisles.includes("Épices"));
+  assert.equal(importCatalog(s, catalog).skippedRecipes, 1);
+  validate(s);
+  assert.throws(
+    () =>
+      importCatalog(s, {
+        ingredients: [],
+        recettes: [{ ...catalog.recettes[0], nom: "Autre" }],
+      }),
+    /Ingrédient inconnu/,
+  );
+});
+test("The default catalogue is a valid starting state", () => {
+  validate(initial());
+  validate(initial(true));
+});
+test("Combobox filtering ignores accents and requires every word", () => {
+  const items = [["1", "Œuf dur"], ["2", "Épinards frais"], ["3", "Frais généraux"]];
+  assert.deepEqual(filterItems(items, "epinard").map(([v]) => v), ["2"]);
+  assert.deepEqual(filterItems(items, "frais").map(([v]) => v), ["3", "2"]);
+  assert.deepEqual(filterItems(items, "frais epi").map(([v]) => v), ["2"]);
+  assert.equal(filterItems(items, "").length, 3);
 });
 test("Une nouvelle cible ne modifie pas les journées précédentes", () => {
   const s = initial();

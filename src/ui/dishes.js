@@ -25,7 +25,13 @@ import {
   field,
   photo,
   icon,
+  combo,
+  badge,
+  empty,
 } from "./components.js";
+import { addOption } from "./combobox.js";
+import { importCatalog } from "../core/recipe-import.js";
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const foodOptions = (s) =>
   s.foods.map((f) => [f.id, f.name + " · " + f.unit]);
 function foodFields(s, f = {}, prefix = "") {
@@ -51,7 +57,7 @@ function foodFields(s, f = {}, prefix = "") {
 export function lineEditor(s, lines) {
   const line = (l) =>
     '<div class="ingredient">' +
-    select("Ingrédient", "food", foodOptions(s), l.food) +
+    combo("Ingrédient", "food", foodOptions(s), l.food) +
     number("Quantité", "qty", l.qty) +
     select("Mesure", "factor", [
       ["1", "Base"],
@@ -85,12 +91,12 @@ export function readLines(s, form) {
     "Clique sur « Créer et ajouter » ou efface le nom du nouvel ingrédient.",
   );
   return [...form.querySelectorAll(".ingredient")].map((el) => {
-    const food = find(s.foods, el.querySelector("select").value);
+    const food = find(s.foods, el.querySelector("[name=food]").value);
     return {
       food: food.id,
       qty: measured(
         food,
-        +el.querySelector("input").value,
+        +el.querySelector("[name=qty]").value,
         +el.querySelector("[name=factor]").value,
       ),
     };
@@ -132,34 +138,20 @@ export function dishes(ctx) {
         kcal: optional(v.newkcal),
       };
       await commit((s) => s.foods.push(f));
-      for (const control of [
-        ...form.querySelectorAll("[name=food]"),
-        form.querySelector("template")?.content.querySelector("select"),
-      ].filter(Boolean))
-        control.add(new Option(f.name + " · " + f.unit, f.id));
-      const control = form.querySelector("#lines")
-        ? line().querySelector("select")
-        : form.elements.food;
-      control.value = f.id;
+      const label = f.name + " · " + f.unit;
+      for (const combo of [
+        ...form.querySelectorAll(".combo"),
+        ...(form.querySelector("template")?.content.querySelectorAll(".combo") ??
+          []),
+      ])
+        addOption(combo, f.id, label);
+      const target = form.querySelector("#lines")
+        ? line().querySelector(".combo")
+        : form.querySelector(".combo");
+      addOption(target, f.id, label, true);
       form.elements.newname.value = "";
       form.elements.newkcal.value = "";
       el.closest("details").open = false;
-    },
-    foods() {
-      modal(
-        "Ingrédients",
-        primary("food", icon("Pencil") + " Créer") +
-          state()
-            .foods.map((f) =>
-              button(
-                "food",
-                esc(f.name) + " · " + f.unit + " · " + kcal(f.kcal),
-                f.id,
-                "item",
-              ),
-            )
-            .join(""),
-      );
     },
     food(key) {
       const s = state(),
@@ -307,6 +299,41 @@ export function dishes(ctx) {
         },
       );
     },
+    importRecipes() {
+      const picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = ".json,application/json";
+      picker.onchange = async () => {
+        const file = picker.files[0];
+        if (!file) return;
+        ctx.toast("Import de « " + file.name + " » en cours…");
+        try {
+          requireThat(file.size <= MAX_IMPORT_BYTES, "Limite de 5 Mio.");
+          let data;
+          try {
+            data = JSON.parse(await file.text());
+          } catch {
+            throw Error("Ce fichier n’est pas un JSON valide.");
+          }
+          let result;
+          await commit((s) => {
+            result = importCatalog(s, data);
+          });
+          ctx.toast(
+            "Import terminé · " +
+              result.addedRecipes +
+              " recette(s) ajoutée(s)" +
+              (result.skippedRecipes
+                ? ", " + result.skippedRecipes + " déjà présente(s)"
+                : "") +
+              ".",
+          );
+        } catch (error) {
+          ctx.toast("Import impossible · " + error.message);
+        }
+      };
+      picker.click();
+    },
     deleteRecipe: (key) =>
       ctx.remove(
         "Supprimer la recette ? Les préparations sont conservées.",
@@ -323,7 +350,7 @@ export function dishes(ctx) {
           " · " +
           find(s.foods, l.food).unit +
           "</h2>"
-        : select("Ingrédient", "food", foodOptions(s)) +
+        : combo("Ingrédient", "food", foodOptions(s)) +
           "<details><summary>Créer un ingrédient</summary>" +
           foodFields(s, {}, "new") +
           button("inlineFood", "Créer et ajouter") +

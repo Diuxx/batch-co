@@ -177,6 +177,28 @@ export const options = (items, current) =>
     .join("");
 export const select = (label, name, items, current) =>
   field(label, `<select name="${name}">${options(items, current)}</select>`);
+// Searchable single choice. The visible text input only filters `items`
+// ([value, label] pairs); the hidden input named `name` carries the choice.
+// Behavior lives in combobox.js.
+export const combo = (
+  label,
+  name,
+  items,
+  current = "",
+  { required = true, placeholder = "Rechercher…" } = {},
+) => {
+  const entries = items.map((i) => (Array.isArray(i) ? i : [i, i]));
+  const selected = entries.find(([v]) => v === current);
+  return (
+    `<div class="combo" data-items="${esc(JSON.stringify(entries))}">` +
+    field(
+      label,
+      `<input type="text" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(selected?.[1])}" ${required ? "required" : ""}>`,
+    ) +
+    `<input type="hidden" name="${name}" value="${esc(selected?.[0])}">` +
+    '<ul class="combo-list" role="listbox" hidden></ul></div>'
+  );
+};
 export const checkbox = (label, name, on = false) =>
   `<label class="nz-choice"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const row = (...fields) =>

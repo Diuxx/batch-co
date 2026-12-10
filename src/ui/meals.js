@@ -21,6 +21,7 @@ import {
   day,
   input,
   select,
+  combo,
   number,
   checkbox,
   button,
@@ -160,7 +161,7 @@ export function mealActions(ctx) {
     }
     modal(
       slot + " · " + fmt(date),
-      select("Choisir un repas", "choice", choices),
+      combo("Choisir un repas", "choice", choices, [choices[0]].flat()[0]),
       (v) => schedule(date, slot, v.choice, replace),
       "Continuer",
     );

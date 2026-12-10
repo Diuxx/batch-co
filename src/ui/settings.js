@@ -2,6 +2,7 @@ import { dateKey, summary, requireThat } from "../core/model.js";
 import {
   head,
   button,
+  small,
   primary,
   day,
   row,
@@ -173,9 +174,10 @@ export function preferences(ctx) {
       const kg = state().weights.find((w) => w.date === date)?.kg;
       modal(
         "Pesée · " + fmt(date),
-        number("Poids en kg", "kg", kg) +
-          (kg ? button("deleteWeight", "Supprimer", date) : ""),
+        number("Poids en kg", "kg", kg),
         (v) => dated("weights", date, { kg: +v.kg }),
+        "Enregistrer",
+        kg ? small("deleteWeight", "Trash2", date, "Supprimer") : "",
       );
     },
     deleteWeight: (date) =>

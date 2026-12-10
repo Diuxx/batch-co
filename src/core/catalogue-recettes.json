@@ -1,0 +1,2799 @@
+{
+  "ingredients": [
+    {
+      "id": "epinards",
+      "nom": "Épinards",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poireau",
+      "nom": "Poireau",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "persil",
+      "nom": "Persil",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "carotte",
+      "nom": "Carotte",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "celeri",
+      "nom": "Céleri-rave",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "echalote",
+      "nom": "Échalote",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "endive",
+      "nom": "Endive",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pomme",
+      "nom": "Pomme",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "radis",
+      "nom": "Radis",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "ciboulette",
+      "nom": "Ciboulette",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "oignon",
+      "nom": "Oignon",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pomme_de_terre",
+      "nom": "Pomme de terre",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "potimarron",
+      "nom": "Potimarron",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "champignon",
+      "nom": "Champignon de Paris",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "tomate",
+      "nom": "Tomate",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "aubergine",
+      "nom": "Aubergine",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "courgette",
+      "nom": "Courgette",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poivron",
+      "nom": "Poivron",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "ail",
+      "nom": "Ail",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "laitue",
+      "nom": "Laitue",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "chou_fleur",
+      "nom": "Chou-fleur",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "cerise",
+      "nom": "Cerise",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "citron",
+      "nom": "Citron",
+      "unite": "unité",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poire",
+      "nom": "Poire",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "oeuf",
+      "nom": "Œuf",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "beurre",
+      "nom": "Beurre doux",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "beurre_sale",
+      "nom": "Beurre demi-sel",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "bleu",
+      "nom": "Fromage bleu",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "comte",
+      "nom": "Comté",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "creme",
+      "nom": "Crème fraîche entière",
+      "unite": "ml",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lait",
+      "nom": "Lait",
+      "unite": "ml",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pate_brisee",
+      "nom": "Pâte brisée ronde",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pate_feuilletee",
+      "nom": "Pâte feuilletée ronde",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "galette",
+      "nom": "Galette de sarrasin cuite",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "tome",
+      "nom": "Tome fraîche de l’Aubrac",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "reblochon",
+      "nom": "Reblochon",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "yaourt",
+      "nom": "Yaourt nature",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "blanc_oeuf",
+      "nom": "Blanc d’œuf",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sel",
+      "nom": "Sel fin",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "moutarde",
+      "nom": "Moutarde de Dijon",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "vinaigre",
+      "nom": "Vinaigre de vin",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "huile",
+      "nom": "Huile de tournesol",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "jus_citron",
+      "nom": "Jus de citron",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "mayonnaise",
+      "nom": "Mayonnaise",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lentilles",
+      "nom": "Lentilles vertes sèches",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "bouillon",
+      "nom": "Bouillon de légumes préparé",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poivre",
+      "nom": "Poivre moulu",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "muscade",
+      "nom": "Noix de muscade moulue",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "thym",
+      "nom": "Thym séché",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "huile_olive",
+      "nom": "Huile d’olive",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "graisse_canard",
+      "nom": "Graisse de canard",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "piment",
+      "nom": "Piment d’Espelette moulu",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "chapelure",
+      "nom": "Chapelure",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "baguette",
+      "nom": "Baguette",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pain_mie",
+      "nom": "Pain de mie",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lardons",
+      "nom": "Lardons fumés",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "jambon",
+      "nom": "Jambon blanc en tranches",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "boeuf",
+      "nom": "Bœuf à braiser",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "cuisse_poulet",
+      "nom": "Cuisse de poulet",
+      "unite": "unité",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "veau",
+      "nom": "Épaule de veau",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "boeuf_hache",
+      "nom": "Bœuf haché",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "saucisse",
+      "nom": "Saucisse de Toulouse crue",
+      "unite": "unité",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "chair_saucisse",
+      "nom": "Chair à saucisse",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "porc",
+      "nom": "Filet mignon de porc",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sole",
+      "nom": "Filet de sole",
+      "unite": "g",
+      "rayon": "Poissonnerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "cabillaud",
+      "nom": "Filet de cabillaud",
+      "unite": "g",
+      "rayon": "Poissonnerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "vin_rouge",
+      "nom": "Vin rouge sec",
+      "unite": "ml",
+      "rayon": "Boissons",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "vin_blanc",
+      "nom": "Vin blanc sec",
+      "unite": "ml",
+      "rayon": "Boissons",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "cidre",
+      "nom": "Cidre brut",
+      "unite": "ml",
+      "rayon": "Boissons",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "eau",
+      "nom": "Eau",
+      "unite": "ml",
+      "rayon": "Boissons",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "petits_pois",
+      "nom": "Petits pois surgelés",
+      "unite": "g",
+      "rayon": "Surgelés",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "glace",
+      "nom": "Glace à la vanille",
+      "unite": "g",
+      "rayon": "Surgelés",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "farine",
+      "nom": "Farine de blé",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sucre",
+      "nom": "Sucre en poudre",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "noix",
+      "nom": "Cerneaux de noix",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pruneau",
+      "nom": "Pruneaux dénoyautés",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "levure",
+      "nom": "Levure chimique",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "riz",
+      "nom": "Riz rond",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "vanille",
+      "nom": "Gousse de vanille",
+      "unite": "unité",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "cannelle",
+      "nom": "Cannelle moulue",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "chocolat",
+      "nom": "Chocolat noir pâtissier",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "amande",
+      "nom": "Poudre d’amandes",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sucre_glace",
+      "nom": "Sucre glace",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "thon",
+      "nom": "Thon au naturel égoutté",
+      "rayon": "Épicerie salée",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "olive",
+      "nom": "Olives noires dénoyautées",
+      "rayon": "Épicerie salée",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "basilic",
+      "nom": "Basilic frais",
+      "rayon": "Fruits et légumes",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "navet",
+      "nom": "Navet",
+      "rayon": "Fruits et légumes",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "truite",
+      "nom": "Filet de truite",
+      "rayon": "Poissonnerie",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "amandes_effilees",
+      "nom": "Amandes effilées",
+      "rayon": "Épicerie sucrée",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    }
+  ],
+  "recettes": [
+    {
+      "nom": "Omelette aux épinards",
+      "portions": 2,
+      "preparation_min": 5,
+      "cuisson_min": 8,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 4
+        },
+        {
+          "id": "epinards",
+          "quantite": 150
+        },
+        {
+          "id": "beurre",
+          "quantite": 10
+        },
+        {
+          "id": "sel",
+          "quantite": 1
+        }
+      ],
+      "etapes": [
+        "Rincer et égoutter les épinards. Les faire tomber 3 minutes à la poêle dans le beurre.",
+        "Battre les œufs avec le sel et les verser sur les épinards. Ramener les bords vers le centre jusqu’à la prise souhaitée, puis plier."
+      ]
+    },
+    {
+      "nom": "Poireaux vinaigrette",
+      "portions": 4,
+      "preparation_min": 10,
+      "cuisson_min": 18,
+      "ingredients": [
+        {
+          "id": "poireau",
+          "quantite": 600
+        },
+        {
+          "id": "moutarde",
+          "quantite": 12
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 20
+        },
+        {
+          "id": "huile",
+          "quantite": 40
+        },
+        {
+          "id": "persil",
+          "quantite": 5
+        },
+        {
+          "id": "sel",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Fendre les poireaux, les rincer entre les feuilles et les couper en tronçons de 10 cm.",
+        "Cuire à la vapeur 15 à 18 minutes, puis laisser égoutter jusqu’à ce qu’ils soient tièdes.",
+        "Fouetter moutarde, sel et vinaigre, puis incorporer l’huile. Napper les poireaux et parsemer de persil haché."
+      ]
+    },
+    {
+      "nom": "Carottes râpées au citron",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "carotte",
+          "quantite": 500
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 25
+        },
+        {
+          "id": "huile",
+          "quantite": 30
+        },
+        {
+          "id": "persil",
+          "quantite": 6
+        },
+        {
+          "id": "sel",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Peler les carottes et les râper finement.",
+        "Émulsionner le jus de citron avec l’huile et le sel. Mélanger avec les carottes et le persil ciselé."
+      ]
+    },
+    {
+      "nom": "Céleri rémoulade",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "celeri",
+          "quantite": 500
+        },
+        {
+          "id": "mayonnaise",
+          "quantite": 80
+        },
+        {
+          "id": "moutarde",
+          "quantite": 15
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 20
+        },
+        {
+          "id": "persil",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Peler le céleri-rave, le râper et l’arroser immédiatement de jus de citron.",
+        "Mélanger la mayonnaise et la moutarde. Incorporer le céleri, parsemer de persil haché et servir frais."
+      ]
+    },
+    {
+      "nom": "Salade de lentilles à l’échalote",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "lentilles",
+          "quantite": 240
+        },
+        {
+          "id": "echalote",
+          "quantite": 50
+        },
+        {
+          "id": "moutarde",
+          "quantite": 12
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 25
+        },
+        {
+          "id": "huile",
+          "quantite": 40
+        },
+        {
+          "id": "persil",
+          "quantite": 8
+        },
+        {
+          "id": "sel",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Rincer les lentilles et les couvrir largement d’eau froide. Porter à frémissement et cuire 20 à 25 minutes, jusqu’à ce qu’elles soient tendres.",
+        "Égoutter. Fouetter la moutarde, le vinaigre, le sel et l’huile.",
+        "Mélanger les lentilles encore tièdes avec la vinaigrette, l’échalote émincée et le persil."
+      ]
+    },
+    {
+      "nom": "Salade d’endives aux noix et au bleu",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "endive",
+          "quantite": 450
+        },
+        {
+          "id": "noix",
+          "quantite": 60
+        },
+        {
+          "id": "bleu",
+          "quantite": 100
+        },
+        {
+          "id": "pomme",
+          "quantite": 150
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 15
+        },
+        {
+          "id": "huile",
+          "quantite": 30
+        }
+      ],
+      "etapes": [
+        "Émincer les endives, retirer le cœur de la pomme et la tailler en lamelles.",
+        "Mélanger l’huile et le vinaigre dans un saladier. Ajouter les endives et la pomme, puis répartir les noix concassées et le bleu émietté."
+      ]
+    },
+    {
+      "nom": "Radis au beurre demi-sel",
+      "portions": 4,
+      "preparation_min": 10,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "radis",
+          "quantite": 300
+        },
+        {
+          "id": "beurre_sale",
+          "quantite": 60
+        },
+        {
+          "id": "baguette",
+          "quantite": 200
+        }
+      ],
+      "etapes": [
+        "Sortir le beurre pour qu’il soit facile à tartiner. Retirer les fanes et les racines des radis, puis les laver et les sécher.",
+        "Couper la baguette en tranches et les beurrer. Garnir de fines rondelles de radis."
+      ]
+    },
+    {
+      "nom": "Œufs mimosa",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 6
+        },
+        {
+          "id": "mayonnaise",
+          "quantite": 50
+        },
+        {
+          "id": "moutarde",
+          "quantite": 5
+        },
+        {
+          "id": "ciboulette",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Plonger les œufs dans l’eau frémissante pour 10 minutes. Refroidir sous l’eau, écaler et couper en deux.",
+        "Réserver un jaune. Écraser les autres jaunes avec la mayonnaise, la moutarde et la moitié de la ciboulette ciselée.",
+        "Garnir les blancs puis râper le jaune réservé au-dessus. Finir avec le reste de ciboulette."
+      ]
+    },
+    {
+      "nom": "Soupe à l’oignon gratinée",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "oignon",
+          "quantite": 600
+        },
+        {
+          "id": "beurre",
+          "quantite": 35
+        },
+        {
+          "id": "farine",
+          "quantite": 15
+        },
+        {
+          "id": "bouillon",
+          "quantite": 1100
+        },
+        {
+          "id": "baguette",
+          "quantite": 120
+        },
+        {
+          "id": "comte",
+          "quantite": 90
+        }
+      ],
+      "etapes": [
+        "Émincer les oignons et les faire blondir dans le beurre 25 minutes à feu moyen-doux, en remuant.",
+        "Saupoudrer de farine, mélanger 1 minute, verser le bouillon et laisser frémir 20 minutes.",
+        "Répartir dans des bols allant au four. Couvrir de tranches de baguette et de comté râpé, puis gratiner 3 à 4 minutes sous le gril."
+      ]
+    },
+    {
+      "nom": "Potage poireaux-pommes de terre",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "poireau",
+          "quantite": 400
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 450
+        },
+        {
+          "id": "beurre",
+          "quantite": 20
+        },
+        {
+          "id": "bouillon",
+          "quantite": 900
+        },
+        {
+          "id": "creme",
+          "quantite": 60
+        }
+      ],
+      "etapes": [
+        "Fendre et laver les poireaux, puis les émincer. Peler les pommes de terre et les couper en dés.",
+        "Faire suer les poireaux 5 minutes dans le beurre. Ajouter les dés et le bouillon, couvrir et laisser frémir 25 minutes.",
+        "Mixer avec la crème et ajuster la consistance avec un peu d’eau si besoin."
+      ]
+    },
+    {
+      "nom": "Velouté de potimarron",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "potimarron",
+          "quantite": 800
+        },
+        {
+          "id": "oignon",
+          "quantite": 100
+        },
+        {
+          "id": "beurre",
+          "quantite": 20
+        },
+        {
+          "id": "bouillon",
+          "quantite": 700
+        },
+        {
+          "id": "creme",
+          "quantite": 60
+        },
+        {
+          "id": "muscade",
+          "quantite": 0.5
+        }
+      ],
+      "etapes": [
+        "Laver le potimarron, retirer les graines et le couper en cubes avec la peau.",
+        "Faire revenir l’oignon émincé 5 minutes dans le beurre. Ajouter le potimarron et le bouillon. Couvrir et cuire 25 minutes.",
+        "Vérifier que la peau est tendre. Mixer finement avec la crème et la muscade."
+      ]
+    },
+    {
+      "nom": "Velouté de champignons de Paris",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "champignon",
+          "quantite": 500
+        },
+        {
+          "id": "echalote",
+          "quantite": 60
+        },
+        {
+          "id": "beurre",
+          "quantite": 25
+        },
+        {
+          "id": "bouillon",
+          "quantite": 650
+        },
+        {
+          "id": "creme",
+          "quantite": 100
+        }
+      ],
+      "etapes": [
+        "Émincer les champignons et les échalotes. Faire suer les échalotes dans le beurre 3 minutes.",
+        "Ajouter les champignons et les faire revenir 7 minutes. Verser le bouillon et laisser frémir 15 minutes.",
+        "Mixer avec la crème jusqu’à obtenir un velouté lisse."
+      ]
+    },
+    {
+      "nom": "Quiche lorraine",
+      "portions": 6,
+      "preparation_min": 15,
+      "cuisson_min": 45,
+      "ingredients": [
+        {
+          "id": "pate_brisee",
+          "quantite": 1
+        },
+        {
+          "id": "lardons",
+          "quantite": 180
+        },
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "creme",
+          "quantite": 250
+        },
+        {
+          "id": "lait",
+          "quantite": 80
+        },
+        {
+          "id": "poivre",
+          "quantite": 0.5
+        },
+        {
+          "id": "muscade",
+          "quantite": 0.5
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 180 °C. Foncer un moule de 26 cm avec la pâte et piquer le fond.",
+        "Faire dorer les lardons 5 minutes à la poêle, les égoutter et les répartir sur le fond.",
+        "Battre les œufs avec la crème, le lait, le poivre et la muscade. Verser dans le moule et cuire environ 40 minutes, jusqu’à ce que le centre soit pris."
+      ]
+    },
+    {
+      "nom": "Flamiche aux poireaux",
+      "portions": 6,
+      "preparation_min": 20,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "pate_brisee",
+          "quantite": 1
+        },
+        {
+          "id": "poireau",
+          "quantite": 600
+        },
+        {
+          "id": "beurre",
+          "quantite": 25
+        },
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "creme",
+          "quantite": 200
+        },
+        {
+          "id": "sel",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Laver et émincer les poireaux. Les faire fondre avec le beurre et le sel 15 minutes à couvert, puis faire évaporer l’excès de jus.",
+        "Garnir un moule de 26 cm de pâte. Répartir les poireaux dessus.",
+        "Fouetter les œufs avec la crème, verser sur les poireaux et enfourner 35 minutes à 180 °C."
+      ]
+    },
+    {
+      "nom": "Tarte fine à la tomate et à la moutarde",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "pate_feuilletee",
+          "quantite": 1
+        },
+        {
+          "id": "tomate",
+          "quantite": 450
+        },
+        {
+          "id": "moutarde",
+          "quantite": 25
+        },
+        {
+          "id": "comte",
+          "quantite": 60
+        },
+        {
+          "id": "thym",
+          "quantite": 1
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 200 °C. Couper les tomates en fines rondelles et les éponger.",
+        "Dérouler la pâte sur une plaque, piquer le centre et le tartiner de moutarde en laissant un bord libre. Parsemer de comté râpé.",
+        "Disposer les tomates en les chevauchant légèrement. Ajouter le thym et l’huile. Cuire environ 30 minutes, jusqu’à ce que la pâte soit dorée."
+      ]
+    },
+    {
+      "nom": "Croque-monsieur à la béchamel",
+      "portions": 2,
+      "preparation_min": 12,
+      "cuisson_min": 18,
+      "ingredients": [
+        {
+          "id": "pain_mie",
+          "quantite": 120
+        },
+        {
+          "id": "jambon",
+          "quantite": 80
+        },
+        {
+          "id": "comte",
+          "quantite": 70
+        },
+        {
+          "id": "beurre",
+          "quantite": 15
+        },
+        {
+          "id": "farine",
+          "quantite": 15
+        },
+        {
+          "id": "lait",
+          "quantite": 160
+        },
+        {
+          "id": "muscade",
+          "quantite": 0.3
+        }
+      ],
+      "etapes": [
+        "Faire fondre le beurre, y mélanger la farine 1 minute puis verser le lait en fouettant. Cuire 3 minutes jusqu’à épaississement et ajouter la muscade.",
+        "Répartir le jambon et la moitié du comté râpé entre quatre tranches de pain pour former deux sandwichs.",
+        "Napper de béchamel et du reste de comté. Cuire 12 à 14 minutes à 200 °C jusqu’à coloration."
+      ]
+    },
+    {
+      "nom": "Galettes bretonnes complètes",
+      "portions": 2,
+      "preparation_min": 8,
+      "cuisson_min": 8,
+      "ingredients": [
+        {
+          "id": "galette",
+          "quantite": 2
+        },
+        {
+          "id": "jambon",
+          "quantite": 80
+        },
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "comte",
+          "quantite": 60
+        },
+        {
+          "id": "beurre_sale",
+          "quantite": 12
+        }
+      ],
+      "etapes": [
+        "Faire fondre la moitié du beurre dans une grande poêle. Poser une galette et casser un œuf au centre. Étaler légèrement le blanc.",
+        "Entourer le jaune de la moitié du fromage râpé et du jambon en lanières. Cuire à feu moyen 3 à 4 minutes à couvert, jusqu’à ce que le blanc soit pris.",
+        "Replier les quatre côtés et servir. Répéter pour la seconde galette."
+      ]
+    },
+    {
+      "nom": "Ratatouille",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "aubergine",
+          "quantite": 300
+        },
+        {
+          "id": "courgette",
+          "quantite": 350
+        },
+        {
+          "id": "poivron",
+          "quantite": 200
+        },
+        {
+          "id": "tomate",
+          "quantite": 500
+        },
+        {
+          "id": "oignon",
+          "quantite": 150
+        },
+        {
+          "id": "ail",
+          "quantite": 10
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 50
+        },
+        {
+          "id": "thym",
+          "quantite": 2
+        },
+        {
+          "id": "sel",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Couper les légumes en dés et hacher l’ail. Faire dorer l’aubergine puis la courgette séparément dans une cocotte avec une partie de l’huile. Réserver.",
+        "Dans le reste d’huile, faire revenir l’oignon et le poivron 8 minutes. Ajouter l’ail, les tomates, le thym et le sel.",
+        "Remettre tous les légumes dans la cocotte et laisser mijoter 25 à 30 minutes à feu doux, en remuant de temps en temps."
+      ]
+    },
+    {
+      "nom": "Tian provençal",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 65,
+      "ingredients": [
+        {
+          "id": "tomate",
+          "quantite": 450
+        },
+        {
+          "id": "courgette",
+          "quantite": 400
+        },
+        {
+          "id": "aubergine",
+          "quantite": 300
+        },
+        {
+          "id": "oignon",
+          "quantite": 150
+        },
+        {
+          "id": "ail",
+          "quantite": 8
+        },
+        {
+          "id": "thym",
+          "quantite": 2
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 40
+        },
+        {
+          "id": "sel",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 180 °C. Émincer l’oignon, hacher l’ail et les étaler dans un plat huilé.",
+        "Tailler les autres légumes en rondelles fines. Les ranger sur la tranche en alternant les couleurs, bien serrés.",
+        "Ajouter sel, thym et huile restante. Couvrir et enfourner 40 minutes, puis découvrir et prolonger de 25 minutes."
+      ]
+    },
+    {
+      "nom": "Gratin dauphinois",
+      "portions": 6,
+      "preparation_min": 20,
+      "cuisson_min": 85,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 1200
+        },
+        {
+          "id": "creme",
+          "quantite": 400
+        },
+        {
+          "id": "lait",
+          "quantite": 300
+        },
+        {
+          "id": "ail",
+          "quantite": 8
+        },
+        {
+          "id": "beurre",
+          "quantite": 15
+        },
+        {
+          "id": "muscade",
+          "quantite": 1
+        },
+        {
+          "id": "sel",
+          "quantite": 6
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 160 °C. Beurrer un plat et le frotter avec une gousse d’ail coupée. Hacher l’ail restant.",
+        "Peler et trancher les pommes de terre en rondelles de 2 mm. Les disposer sans les rincer dans le plat.",
+        "Mélanger crème, lait, ail haché, sel et muscade. Verser sur les pommes de terre. Enfourner 80 à 90 minutes, jusqu’à ce qu’un couteau les traverse sans résistance."
+      ]
+    },
+    {
+      "nom": "Aligot",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 800
+        },
+        {
+          "id": "tome",
+          "quantite": 350
+        },
+        {
+          "id": "creme",
+          "quantite": 120
+        },
+        {
+          "id": "beurre",
+          "quantite": 40
+        },
+        {
+          "id": "ail",
+          "quantite": 6
+        },
+        {
+          "id": "sel",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Peler les pommes de terre, les couper en morceaux et les cuire 20 à 25 minutes dans l’eau salée. Émincer la tome en fines lamelles.",
+        "Égoutter et écraser les pommes de terre. Incorporer le beurre, l’ail écrasé et la crème chaude.",
+        "Sur feu très doux, ajouter progressivement la tome en travaillant avec une spatule jusqu’à ce que l’aligot forme un ruban continu."
+      ]
+    },
+    {
+      "nom": "Pommes de terre sarladaises",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 35,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 850
+        },
+        {
+          "id": "graisse_canard",
+          "quantite": 45
+        },
+        {
+          "id": "ail",
+          "quantite": 12
+        },
+        {
+          "id": "persil",
+          "quantite": 12
+        },
+        {
+          "id": "sel",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Peler les pommes de terre, les trancher en rondelles de 4 mm, les rincer et les sécher soigneusement.",
+        "Les saisir 10 minutes dans la graisse chaude en les retournant. Couvrir et cuire à feu moyen-doux environ 20 minutes.",
+        "Découvrir, ajouter l’ail haché et le sel. Faire dorer encore 5 minutes et parsemer de persil."
+      ]
+    },
+    {
+      "nom": "Carottes Vichy",
+      "portions": 4,
+      "preparation_min": 10,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "carotte",
+          "quantite": 700
+        },
+        {
+          "id": "beurre",
+          "quantite": 35
+        },
+        {
+          "id": "sucre",
+          "quantite": 8
+        },
+        {
+          "id": "eau",
+          "quantite": 300
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        },
+        {
+          "id": "persil",
+          "quantite": 6
+        }
+      ],
+      "etapes": [
+        "Peler les carottes et les couper en rondelles fines. Les placer dans une large sauteuse avec le beurre, le sucre, le sel et l’eau.",
+        "Cuire à petits bouillons environ 20 minutes. Remuer et poursuivre à découvert jusqu’à évaporation du liquide : les carottes doivent être tendres et brillantes.",
+        "Ajouter le persil ciselé au moment de servir."
+      ]
+    },
+    {
+      "nom": "Petits pois à la française",
+      "portions": 4,
+      "preparation_min": 10,
+      "cuisson_min": 20,
+      "ingredients": [
+        {
+          "id": "petits_pois",
+          "quantite": 550
+        },
+        {
+          "id": "laitue",
+          "quantite": 100
+        },
+        {
+          "id": "oignon",
+          "quantite": 100
+        },
+        {
+          "id": "beurre",
+          "quantite": 30
+        },
+        {
+          "id": "eau",
+          "quantite": 120
+        },
+        {
+          "id": "sucre",
+          "quantite": 4
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Émincer l’oignon et la laitue. Faire fondre l’oignon 5 minutes dans le beurre.",
+        "Ajouter la laitue, les petits pois, l’eau, le sucre et le sel. Couvrir et cuire à feu doux 12 à 15 minutes, jusqu’à tendreté."
+      ]
+    },
+    {
+      "nom": "Chou-fleur en gratin",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 40,
+      "ingredients": [
+        {
+          "id": "chou_fleur",
+          "quantite": 800
+        },
+        {
+          "id": "beurre",
+          "quantite": 35
+        },
+        {
+          "id": "farine",
+          "quantite": 35
+        },
+        {
+          "id": "lait",
+          "quantite": 450
+        },
+        {
+          "id": "comte",
+          "quantite": 80
+        },
+        {
+          "id": "muscade",
+          "quantite": 0.5
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Détailler le chou-fleur en bouquets, le cuire 12 minutes à la vapeur et le laisser égoutter.",
+        "Faire fondre le beurre, incorporer la farine puis le lait petit à petit en fouettant. Cuire 4 à 5 minutes, saler et ajouter la muscade.",
+        "Placer les bouquets dans un plat, napper de sauce et répartir le comté râpé. Gratiner 20 minutes à 200 °C."
+      ]
+    },
+    {
+      "nom": "Bœuf bourguignon",
+      "portions": 6,
+      "preparation_min": 25,
+      "cuisson_min": 185,
+      "ingredients": [
+        {
+          "id": "boeuf",
+          "quantite": 1200
+        },
+        {
+          "id": "vin_rouge",
+          "quantite": 650
+        },
+        {
+          "id": "bouillon",
+          "quantite": 300
+        },
+        {
+          "id": "carotte",
+          "quantite": 350
+        },
+        {
+          "id": "oignon",
+          "quantite": 180
+        },
+        {
+          "id": "lardons",
+          "quantite": 150
+        },
+        {
+          "id": "champignon",
+          "quantite": 250
+        },
+        {
+          "id": "farine",
+          "quantite": 25
+        },
+        {
+          "id": "huile",
+          "quantite": 30
+        },
+        {
+          "id": "thym",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Couper le bœuf en cubes de 4 cm. Dorer les lardons dans une cocotte et les réserver. Saisir le bœuf en plusieurs fois dans l’huile.",
+        "Ajouter oignons émincés et carottes en rondelles. Saupoudrer de farine, remuer puis verser le vin et le bouillon. Ajouter thym et lardons.",
+        "Couvrir et laisser frémir environ 2 h 45, jusqu’à ce que le bœuf se défasse à la fourchette. Ajouter les champignons en quartiers pour les 25 dernières minutes."
+      ]
+    },
+    {
+      "nom": "Poulet basquaise",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 60,
+      "ingredients": [
+        {
+          "id": "cuisse_poulet",
+          "quantite": 4
+        },
+        {
+          "id": "poivron",
+          "quantite": 500
+        },
+        {
+          "id": "tomate",
+          "quantite": 650
+        },
+        {
+          "id": "oignon",
+          "quantite": 180
+        },
+        {
+          "id": "ail",
+          "quantite": 10
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 25
+        },
+        {
+          "id": "piment",
+          "quantite": 1
+        },
+        {
+          "id": "sel",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Saler les cuisses, les faire dorer 10 minutes dans l’huile et les réserver.",
+        "Émincer les poivrons et l’oignon. Les faire revenir 10 minutes dans la cocotte. Ajouter l’ail haché, les tomates concassées et le piment.",
+        "Remettre le poulet et laisser mijoter à couvert environ 40 minutes, jusqu’à cuisson à cœur. Découvrir en fin de cuisson pour réduire la sauce."
+      ]
+    },
+    {
+      "nom": "Blanquette de veau à la crème",
+      "portions": 6,
+      "preparation_min": 25,
+      "cuisson_min": 105,
+      "ingredients": [
+        {
+          "id": "veau",
+          "quantite": 1000
+        },
+        {
+          "id": "carotte",
+          "quantite": 250
+        },
+        {
+          "id": "poireau",
+          "quantite": 200
+        },
+        {
+          "id": "oignon",
+          "quantite": 120
+        },
+        {
+          "id": "champignon",
+          "quantite": 250
+        },
+        {
+          "id": "beurre",
+          "quantite": 45
+        },
+        {
+          "id": "farine",
+          "quantite": 40
+        },
+        {
+          "id": "creme",
+          "quantite": 150
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 15
+        },
+        {
+          "id": "sel",
+          "quantite": 6
+        }
+      ],
+      "etapes": [
+        "Mettre le veau en cubes dans une cocotte et couvrir d’eau froide à hauteur. Porter à frémissement et écumer. Ajouter sel, carottes en tronçons, poireau lavé et oignon coupé en deux.",
+        "Cuire doucement à couvert environ 1 h 25, jusqu’à tendreté. Pendant ce temps, émincer les champignons et les faire revenir dans 10 g de beurre.",
+        "Égoutter viande et légumes en réservant le bouillon. Faire fondre le reste du beurre, ajouter la farine puis verser progressivement 600 ml de bouillon en fouettant.",
+        "Laisser épaissir 5 minutes. Ajouter crème et citron, puis réchauffer le veau, les légumes et les champignons dans la sauce."
+      ]
+    },
+    {
+      "nom": "Hachis parmentier",
+      "portions": 4,
+      "preparation_min": 25,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 800
+        },
+        {
+          "id": "boeuf_hache",
+          "quantite": 400
+        },
+        {
+          "id": "oignon",
+          "quantite": 150
+        },
+        {
+          "id": "carotte",
+          "quantite": 120
+        },
+        {
+          "id": "lait",
+          "quantite": 140
+        },
+        {
+          "id": "beurre",
+          "quantite": 40
+        },
+        {
+          "id": "chapelure",
+          "quantite": 25
+        },
+        {
+          "id": "sel",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Peler les pommes de terre, les couper et les cuire 25 minutes à l’eau salée. Égoutter et écraser avec le lait chaud et la moitié du beurre.",
+        "Pendant la cuisson, hacher l’oignon et la carotte. Les faire revenir 8 minutes dans le reste du beurre. Ajouter le bœuf et cuire 7 minutes en l’émiettant.",
+        "Répartir la viande dans un plat, couvrir de purée et de chapelure. Enfourner 20 à 25 minutes à 200 °C jusqu’à coloration."
+      ]
+    },
+    {
+      "nom": "Saucisses aux lentilles vertes",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 40,
+      "ingredients": [
+        {
+          "id": "saucisse",
+          "quantite": 4
+        },
+        {
+          "id": "lentilles",
+          "quantite": 300
+        },
+        {
+          "id": "carotte",
+          "quantite": 200
+        },
+        {
+          "id": "oignon",
+          "quantite": 120
+        },
+        {
+          "id": "thym",
+          "quantite": 2
+        },
+        {
+          "id": "huile",
+          "quantite": 15
+        },
+        {
+          "id": "eau",
+          "quantite": 1000
+        }
+      ],
+      "etapes": [
+        "Faire dorer les saucisses dans l’huile pendant 5 minutes et les réserver. Émincer l’oignon et couper les carottes en petits dés.",
+        "Faire suer les légumes 5 minutes dans la même cocotte. Ajouter les lentilles rincées, l’eau et le thym.",
+        "Remettre les saucisses et laisser frémir 25 à 30 minutes. Vérifier la cuisson des saucisses à cœur et la tendreté des lentilles."
+      ]
+    },
+    {
+      "nom": "Tartiflette",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 900
+        },
+        {
+          "id": "reblochon",
+          "quantite": 450
+        },
+        {
+          "id": "lardons",
+          "quantite": 180
+        },
+        {
+          "id": "oignon",
+          "quantite": 180
+        },
+        {
+          "id": "vin_blanc",
+          "quantite": 80
+        }
+      ],
+      "etapes": [
+        "Cuire les pommes de terre à l’eau 20 à 25 minutes, jusqu’à ce qu’elles soient juste tendres. Peler et trancher.",
+        "Pendant ce temps, dorer les lardons, ajouter les oignons émincés et les faire fondre. Verser le vin et réduire presque à sec.",
+        "Alterner pommes de terre et lardons aux oignons dans un plat. Couper le reblochon en deux disques et les poser croûte vers le haut. Enfourner 25 minutes à 200 °C."
+      ]
+    },
+    {
+      "nom": "Endives au jambon",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 55,
+      "ingredients": [
+        {
+          "id": "endive",
+          "quantite": 800
+        },
+        {
+          "id": "jambon",
+          "quantite": 200
+        },
+        {
+          "id": "beurre",
+          "quantite": 40
+        },
+        {
+          "id": "farine",
+          "quantite": 40
+        },
+        {
+          "id": "lait",
+          "quantite": 500
+        },
+        {
+          "id": "comte",
+          "quantite": 90
+        },
+        {
+          "id": "muscade",
+          "quantite": 0.5
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Cuire quatre grosses endives à la vapeur environ 25 minutes. Les laisser égoutter et les presser délicatement pour éliminer l’excès d’eau.",
+        "Faire fondre le beurre, incorporer la farine puis le lait en fouettant. Cuire 5 minutes et assaisonner de sel et de muscade.",
+        "Enrouler chaque endive dans une tranche de jambon. Les disposer dans un plat, couvrir de béchamel et de comté râpé. Gratiner 25 minutes à 200 °C."
+      ]
+    },
+    {
+      "nom": "Tomates farcies",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 55,
+      "ingredients": [
+        {
+          "id": "tomate",
+          "quantite": 1000
+        },
+        {
+          "id": "chair_saucisse",
+          "quantite": 400
+        },
+        {
+          "id": "pain_mie",
+          "quantite": 50
+        },
+        {
+          "id": "lait",
+          "quantite": 60
+        },
+        {
+          "id": "oignon",
+          "quantite": 100
+        },
+        {
+          "id": "ail",
+          "quantite": 6
+        },
+        {
+          "id": "persil",
+          "quantite": 12
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 15
+        }
+      ],
+      "etapes": [
+        "Découper un chapeau sur quatre grosses tomates et les évider. Hacher la pulpe et la répartir dans un plat huilé.",
+        "Faire tremper le pain dans le lait puis l’écraser. Mélanger avec la chair à saucisse, l’oignon, l’ail et le persil finement hachés.",
+        "Garnir les tomates, replacer les chapeaux et poser dans le plat. Enfourner 50 à 55 minutes à 180 °C, jusqu’à cuisson complète de la farce."
+      ]
+    },
+    {
+      "nom": "Poulet à la normande",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "cuisse_poulet",
+          "quantite": 4
+        },
+        {
+          "id": "pomme",
+          "quantite": 350
+        },
+        {
+          "id": "cidre",
+          "quantite": 300
+        },
+        {
+          "id": "creme",
+          "quantite": 150
+        },
+        {
+          "id": "echalote",
+          "quantite": 80
+        },
+        {
+          "id": "beurre",
+          "quantite": 30
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Saler et faire dorer les cuisses 8 minutes dans la moitié du beurre. Ajouter les échalotes hachées, puis le cidre.",
+        "Couvrir et laisser frémir 35 minutes environ, jusqu’à cuisson à cœur du poulet. Pendant ce temps, épépiner les pommes et dorer les quartiers dans le reste du beurre.",
+        "Réserver le poulet au chaud. Verser la crème dans la sauce et réduire quelques minutes. Servir avec les quartiers de pomme."
+      ]
+    },
+    {
+      "nom": "Sole meunière en filets",
+      "portions": 2,
+      "preparation_min": 10,
+      "cuisson_min": 8,
+      "ingredients": [
+        {
+          "id": "sole",
+          "quantite": 320
+        },
+        {
+          "id": "farine",
+          "quantite": 30
+        },
+        {
+          "id": "beurre",
+          "quantite": 50
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 20
+        },
+        {
+          "id": "persil",
+          "quantite": 6
+        },
+        {
+          "id": "sel",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Sécher les filets, les saler et les passer dans la farine. Tapoter pour retirer l’excédent.",
+        "Faire mousser la moitié du beurre à la poêle. Cuire les filets environ 2 minutes par face selon leur épaisseur, puis les déposer sur des assiettes chaudes.",
+        "Ajouter le reste du beurre dans la poêle. Dès qu’il sent la noisette, retirer du feu, ajouter le citron et le persil haché puis napper le poisson."
+      ]
+    },
+    {
+      "nom": "Cabillaud à la fondue de poireaux",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "cabillaud",
+          "quantite": 600
+        },
+        {
+          "id": "poireau",
+          "quantite": 650
+        },
+        {
+          "id": "beurre",
+          "quantite": 35
+        },
+        {
+          "id": "creme",
+          "quantite": 120
+        },
+        {
+          "id": "moutarde",
+          "quantite": 12
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Fendre, laver et émincer les poireaux. Les faire fondre dans le beurre à couvert 18 à 20 minutes en remuant.",
+        "Ajouter crème, moutarde et sel. Déposer les quatre pavés de poisson sur les poireaux.",
+        "Couvrir et cuire doucement 8 à 10 minutes selon l’épaisseur, jusqu’à ce que la chair soit opaque et se détache en lamelles."
+      ]
+    },
+    {
+      "nom": "Brandade de cabillaud frais",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 45,
+      "ingredients": [
+        {
+          "id": "cabillaud",
+          "quantite": 500
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 650
+        },
+        {
+          "id": "lait",
+          "quantite": 350
+        },
+        {
+          "id": "ail",
+          "quantite": 10
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 60
+        },
+        {
+          "id": "persil",
+          "quantite": 10
+        },
+        {
+          "id": "chapelure",
+          "quantite": 20
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Peler et couper les pommes de terre. Les cuire à l’eau salée 20 à 25 minutes puis les écraser.",
+        "Pendant ce temps, faire frémir le lait avec l’ail écrasé. Ajouter le poisson en morceaux et pocher doucement 6 à 8 minutes, jusqu’à ce qu’il s’effeuille.",
+        "Égoutter le poisson en réservant le lait. L’effeuiller, le mélanger à la purée avec l’huile et le persil haché. Détendre avec le lait réservé jusqu’à obtenir une texture souple.",
+        "Répartir dans un plat, parsemer de chapelure et gratiner 15 à 20 minutes à 200 °C."
+      ]
+    },
+    {
+      "nom": "Filet mignon de porc à la moutarde",
+      "portions": 4,
+      "preparation_min": 10,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "porc",
+          "quantite": 600
+        },
+        {
+          "id": "moutarde",
+          "quantite": 35
+        },
+        {
+          "id": "creme",
+          "quantite": 180
+        },
+        {
+          "id": "echalote",
+          "quantite": 70
+        },
+        {
+          "id": "vin_blanc",
+          "quantite": 120
+        },
+        {
+          "id": "huile",
+          "quantite": 15
+        }
+      ],
+      "etapes": [
+        "Couper le filet en médaillons de 3 cm. Les dorer par lots dans l’huile chaude, puis les réserver.",
+        "Faire revenir les échalotes hachées 3 minutes. Verser le vin et réduire de moitié. Incorporer la moutarde et la crème.",
+        "Remettre les médaillons et leur jus dans la sauce. Laisser frémir doucement 8 à 12 minutes selon l’épaisseur, jusqu’à cuisson à cœur."
+      ]
+    },
+    {
+      "nom": "Piperade aux œufs",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 35,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 6
+        },
+        {
+          "id": "poivron",
+          "quantite": 450
+        },
+        {
+          "id": "tomate",
+          "quantite": 550
+        },
+        {
+          "id": "oignon",
+          "quantite": 150
+        },
+        {
+          "id": "ail",
+          "quantite": 8
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 30
+        },
+        {
+          "id": "piment",
+          "quantite": 1
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Faire fondre 10 minutes l’oignon émincé et les poivrons en lanières dans l’huile.",
+        "Ajouter les tomates en dés, l’ail haché, le sel et le piment. Cuire à découvert environ 20 minutes, jusqu’à évaporation de l’excès de jus.",
+        "Battre les œufs et les verser sur les légumes. Remuer doucement à feu doux jusqu’à obtenir une texture crémeuse."
+      ]
+    },
+    {
+      "nom": "Truffade auvergnate",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 35,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 900
+        },
+        {
+          "id": "tome",
+          "quantite": 400
+        },
+        {
+          "id": "graisse_canard",
+          "quantite": 30
+        },
+        {
+          "id": "ail",
+          "quantite": 8
+        },
+        {
+          "id": "sel",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Peler les pommes de terre et les tailler en fines rondelles. Les faire dorer dans la graisse 10 minutes, puis couvrir et cuire à feu doux 15 à 20 minutes.",
+        "Lorsqu’elles sont tendres, les écraser grossièrement à la spatule et ajouter l’ail haché et le sel.",
+        "Répartir la tome en lamelles. Laisser fondre quelques minutes à feu doux puis soulever la préparation à la spatule pour faire filer le fromage."
+      ]
+    },
+    {
+      "nom": "Crêpes au sucre",
+      "portions": 4,
+      "preparation_min": 10,
+      "cuisson_min": 20,
+      "ingredients": [
+        {
+          "id": "farine",
+          "quantite": 250
+        },
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "lait",
+          "quantite": 500
+        },
+        {
+          "id": "beurre",
+          "quantite": 35
+        },
+        {
+          "id": "sucre",
+          "quantite": 40
+        },
+        {
+          "id": "sel",
+          "quantite": 1
+        }
+      ],
+      "etapes": [
+        "Réunir farine et sel. Creuser un puits, ajouter les œufs puis incorporer progressivement le lait en fouettant. Ajouter 25 g de beurre fondu.",
+        "Laisser reposer 30 minutes. Chauffer une poêle et la graisser légèrement avec le beurre restant.",
+        "Verser une petite louche, incliner la poêle et cuire jusqu’à ce que les bords se décollent. Retourner et cuire brièvement l’autre face. Saupoudrer de sucre."
+      ]
+    },
+    {
+      "nom": "Clafoutis aux cerises",
+      "portions": 6,
+      "preparation_min": 15,
+      "cuisson_min": 38,
+      "ingredients": [
+        {
+          "id": "cerise",
+          "quantite": 500
+        },
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "farine",
+          "quantite": 90
+        },
+        {
+          "id": "sucre",
+          "quantite": 85
+        },
+        {
+          "id": "lait",
+          "quantite": 250
+        },
+        {
+          "id": "beurre",
+          "quantite": 15
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 180 °C et beurrer un plat. Équeuter et dénoyauter les cerises puis les répartir dans le fond.",
+        "Fouetter les œufs avec le sucre, ajouter la farine puis délayer avec le lait. Verser sur les fruits.",
+        "Enfourner 35 à 40 minutes jusqu’à ce que le centre soit pris. Servir tiède ou froid."
+      ]
+    },
+    {
+      "nom": "Far breton aux pruneaux",
+      "portions": 6,
+      "preparation_min": 15,
+      "cuisson_min": 50,
+      "ingredients": [
+        {
+          "id": "pruneau",
+          "quantite": 200
+        },
+        {
+          "id": "farine",
+          "quantite": 130
+        },
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "lait",
+          "quantite": 500
+        },
+        {
+          "id": "sucre",
+          "quantite": 90
+        },
+        {
+          "id": "beurre_sale",
+          "quantite": 20
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 180 °C. Beurrer généreusement un plat et répartir les pruneaux dénoyautés au fond.",
+        "Mélanger farine et sucre, incorporer les œufs puis le lait petit à petit pour obtenir une pâte lisse.",
+        "Verser sur les pruneaux et cuire environ 50 minutes, jusqu’à ce que le far soit doré et pris au centre. Laisser refroidir avant de découper."
+      ]
+    },
+    {
+      "nom": "Tarte Tatin",
+      "portions": 6,
+      "preparation_min": 25,
+      "cuisson_min": 60,
+      "ingredients": [
+        {
+          "id": "pomme",
+          "quantite": 1200
+        },
+        {
+          "id": "sucre",
+          "quantite": 130
+        },
+        {
+          "id": "beurre",
+          "quantite": 65
+        },
+        {
+          "id": "pate_brisee",
+          "quantite": 1
+        }
+      ],
+      "etapes": [
+        "Peler et épépiner les pommes, puis les couper en quartiers. Chauffer le sucre à sec dans une poêle allant au four de 24 cm jusqu’à obtenir un caramel ambré.",
+        "Hors du feu, incorporer le beurre en morceaux avec précaution. Ranger les pommes bien serrées dans la poêle et cuire à feu doux 15 minutes.",
+        "Couvrir de pâte en rentrant les bords. Piquer et enfourner 35 à 40 minutes à 190 °C. Laisser tiédir 5 minutes avant de retourner sur un plat à rebord."
+      ]
+    },
+    {
+      "nom": "Gâteau au yaourt et au citron",
+      "portions": 8,
+      "preparation_min": 12,
+      "cuisson_min": 35,
+      "ingredients": [
+        {
+          "id": "yaourt",
+          "quantite": 125
+        },
+        {
+          "id": "farine",
+          "quantite": 210
+        },
+        {
+          "id": "sucre",
+          "quantite": 130
+        },
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "huile",
+          "quantite": 75
+        },
+        {
+          "id": "levure",
+          "quantite": 8
+        },
+        {
+          "id": "citron",
+          "quantite": 1
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 180 °C et chemiser un moule à cake de papier cuisson. Laver le citron puis râper son zeste.",
+        "Fouetter yaourt, sucre et œufs. Incorporer farine et levure, puis l’huile, le zeste et une cuillère à soupe de jus du citron.",
+        "Verser dans le moule et cuire environ 35 minutes. Vérifier qu’une lame ressort sèche avant de laisser tiédir."
+      ]
+    },
+    {
+      "nom": "Riz au lait à la vanille",
+      "portions": 6,
+      "preparation_min": 5,
+      "cuisson_min": 45,
+      "ingredients": [
+        {
+          "id": "riz",
+          "quantite": 150
+        },
+        {
+          "id": "lait",
+          "quantite": 1000
+        },
+        {
+          "id": "sucre",
+          "quantite": 75
+        },
+        {
+          "id": "vanille",
+          "quantite": 1
+        }
+      ],
+      "etapes": [
+        "Fendre la gousse de vanille et gratter les graines. Mettre gousse et graines dans le lait et porter au frémissement.",
+        "Verser le riz et cuire à feu très doux 35 minutes en remuant régulièrement, surtout en fin de cuisson.",
+        "Ajouter le sucre et poursuivre 5 à 10 minutes. Retirer la gousse et répartir le riz encore souple dans des ramequins."
+      ]
+    },
+    {
+      "nom": "Compote de pommes et de poires",
+      "portions": 4,
+      "preparation_min": 12,
+      "cuisson_min": 20,
+      "ingredients": [
+        {
+          "id": "pomme",
+          "quantite": 450
+        },
+        {
+          "id": "poire",
+          "quantite": 450
+        },
+        {
+          "id": "eau",
+          "quantite": 50
+        },
+        {
+          "id": "cannelle",
+          "quantite": 1
+        }
+      ],
+      "etapes": [
+        "Peler et épépiner les fruits, puis les couper en petits dés.",
+        "Mettre en casserole avec l’eau et la cannelle. Couvrir et cuire 20 minutes à feu doux, en remuant à mi-cuisson.",
+        "Écraser à la fourchette pour garder des morceaux ou mixer pour une compote lisse."
+      ]
+    },
+    {
+      "nom": "Poires Belle-Hélène",
+      "portions": 4,
+      "preparation_min": 15,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "poire",
+          "quantite": 720
+        },
+        {
+          "id": "sucre",
+          "quantite": 150
+        },
+        {
+          "id": "eau",
+          "quantite": 700
+        },
+        {
+          "id": "vanille",
+          "quantite": 1
+        },
+        {
+          "id": "chocolat",
+          "quantite": 120
+        },
+        {
+          "id": "creme",
+          "quantite": 100
+        },
+        {
+          "id": "glace",
+          "quantite": 200
+        }
+      ],
+      "etapes": [
+        "Peler les poires en gardant la queue. Porter à frémissement l’eau avec le sucre et la vanille fendue.",
+        "Pocher les poires 15 à 25 minutes selon leur maturité. Une pointe de couteau doit pénétrer facilement. Les laisser refroidir dans le sirop.",
+        "Faire chauffer la crème et la verser sur le chocolat haché. Remuer jusqu’à obtenir une sauce lisse. Servir chaque poire égouttée avec une boule de glace et la sauce tiède."
+      ]
+    },
+    {
+      "nom": "Quatre-quarts breton",
+      "portions": 6,
+      "preparation_min": 15,
+      "cuisson_min": 45,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "farine",
+          "quantite": 150
+        },
+        {
+          "id": "sucre",
+          "quantite": 150
+        },
+        {
+          "id": "beurre_sale",
+          "quantite": 150
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 170 °C et chemiser un petit moule à cake. Peser les œufs sans coquille : pour 150 g d’œufs, utiliser 150 g de chacun des trois autres ingrédients. Ajuster à poids égal si nécessaire.",
+        "Travailler le beurre ramolli avec le sucre. Incorporer les œufs un par un, puis la farine, juste assez pour homogénéiser.",
+        "Verser dans le moule et enfourner 40 à 45 minutes. Vérifier la cuisson avec une lame et laisser tiédir avant de démouler."
+      ]
+    },
+    {
+      "nom": "Financiers aux amandes",
+      "portions": 6,
+      "preparation_min": 15,
+      "cuisson_min": 20,
+      "ingredients": [
+        {
+          "id": "blanc_oeuf",
+          "quantite": 100
+        },
+        {
+          "id": "amande",
+          "quantite": 65
+        },
+        {
+          "id": "sucre_glace",
+          "quantite": 110
+        },
+        {
+          "id": "farine",
+          "quantite": 40
+        },
+        {
+          "id": "beurre",
+          "quantite": 100
+        }
+      ],
+      "etapes": [
+        "Chauffer le beurre jusqu’à ce qu’il prenne une teinte noisette. Le filtrer et le laisser tiédir. Préchauffer le four à 190 °C.",
+        "Mélanger poudre d’amandes, sucre glace et farine. Incorporer les blancs non montés puis le beurre noisette.",
+        "Répartir dans 12 petits moules en silicone. Cuire 12 à 15 minutes, jusqu’à ce que les bords soient dorés. Compter deux financiers par portion."
+      ]
+    },
+    {
+      "nom": "Pot-au-feu de paleron",
+      "portions": 4,
+      "preparation_min": 20,
+      "cuisson_min": 180,
+      "ingredients": [
+        {
+          "id": "boeuf",
+          "quantite": 800
+        },
+        {
+          "id": "carotte",
+          "quantite": 400
+        },
+        {
+          "id": "navet",
+          "quantite": 300
+        },
+        {
+          "id": "poireau",
+          "quantite": 300
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 600
+        },
+        {
+          "id": "oignon",
+          "quantite": 120
+        },
+        {
+          "id": "thym",
+          "quantite": 2
+        },
+        {
+          "id": "sel",
+          "quantite": 5
+        },
+        {
+          "id": "eau",
+          "quantite": 2200
+        }
+      ],
+      "etapes": [
+        "Placer le paleron entier dans une cocotte avec l’eau froide. Porter doucement à frémissement et écumer.",
+        "Ajouter l’oignon pelé, le thym et le sel. Couvrir partiellement et laisser frémir 2 heures.",
+        "Fendre et laver les poireaux. Peler les carottes, les navets et les pommes de terre. Couper les légumes en gros morceaux.",
+        "Ajouter carottes, navets et poireaux. Après 20 minutes, ajouter les pommes de terre et cuire encore 25 à 30 minutes. Vérifier que la viande se défait à la fourchette et servir avec le bouillon."
+      ]
+    },
+    {
+      "nom": "Salade niçoise au thon et aux œufs",
+      "portions": 2,
+      "preparation_min": 15,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "thon",
+          "quantite": 200
+        },
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "tomate",
+          "quantite": 300
+        },
+        {
+          "id": "poivron",
+          "quantite": 80
+        },
+        {
+          "id": "radis",
+          "quantite": 60
+        },
+        {
+          "id": "olive",
+          "quantite": 30
+        },
+        {
+          "id": "basilic",
+          "quantite": 6
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 20
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Cuire les œufs 10 minutes dans l’eau frémissante. Les refroidir, les écaler et les couper en quartiers.",
+        "Couper les tomates en quartiers, le poivron en fines lanières et les radis en rondelles. Répartir dans deux assiettes.",
+        "Ajouter le thon égoutté en morceaux, les œufs, les olives et le basilic déchiré. Arroser d’huile d’olive et de vinaigre juste avant de servir."
+      ]
+    },
+    {
+      "nom": "Truite aux amandes et pommes vapeur",
+      "portions": 2,
+      "preparation_min": 12,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "truite",
+          "quantite": 320
+        },
+        {
+          "id": "amandes_effilees",
+          "quantite": 25
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 400
+        },
+        {
+          "id": "beurre",
+          "quantite": 20
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 15
+        },
+        {
+          "id": "persil",
+          "quantite": 5
+        },
+        {
+          "id": "sel",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Peler les pommes de terre, les couper en cubes de 2 cm et les cuire à la vapeur 18 à 22 minutes.",
+        "Pendant ce temps, faire dorer les amandes à sec dans une poêle, puis les réserver. Éponger et saler les filets.",
+        "Faire mousser le beurre à feu moyen. Cuire les filets côté peau environ 4 minutes, retourner et terminer la cuisson 1 à 3 minutes selon leur épaisseur. La chair doit se détacher en lamelles.",
+        "Hors du feu, ajouter le citron, les amandes et le persil ciselé au beurre de cuisson. Napper la truite et servir avec les pommes vapeur."
+      ]
+    },
+    {
+      "nom": "Lentilles vertes aux œufs mollets et au comté",
+      "portions": 2,
+      "preparation_min": 12,
+      "cuisson_min": 30,
+      "ingredients": [
+        {
+          "id": "lentilles",
+          "quantite": 140
+        },
+        {
+          "id": "oeuf",
+          "quantite": 4
+        },
+        {
+          "id": "comte",
+          "quantite": 40
+        },
+        {
+          "id": "carotte",
+          "quantite": 120
+        },
+        {
+          "id": "echalote",
+          "quantite": 30
+        },
+        {
+          "id": "moutarde",
+          "quantite": 10
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 15
+        },
+        {
+          "id": "huile",
+          "quantite": 15
+        },
+        {
+          "id": "persil",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Rincer les lentilles et tailler la carotte en petits dés. Couvrir largement d’eau froide et laisser frémir 20 à 25 minutes, jusqu’à ce que les lentilles soient tendres. Égoutter.",
+        "Pendant ce temps, plonger les œufs dans une autre casserole d’eau frémissante pour 6 minutes 30. Les refroidir dans l’eau froide et les écaler délicatement.",
+        "Fouetter la moutarde, le vinaigre et l’huile. Ajouter l’échalote et le persil hachés, puis les lentilles tièdes.",
+        "Répartir dans deux assiettes, ajouter le comté en dés et déposer deux œufs coupés en deux sur chaque portion."
+      ]
+    }
+  ]
+}
