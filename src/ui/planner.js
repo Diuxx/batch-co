@@ -147,7 +147,7 @@ export function today(s, ui) {
   const d = ui.date,
     info = summary(s, d),
     target = info.goals.target,
-    closed = s.complete.includes(d);
+    closed = info.closed;
   const percent = (n) => Math.min(100, (n / target) * 100);
   const bar = target
     ? `<div class="track" role="progressbar" aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent(info.actual))}"><i style="width:${percent(info.forecast)}%"></i><b style="width:${percent(info.actual)}%"></b></div><p>Cible · ${kcal(target)}</p>`
@@ -160,7 +160,7 @@ export function today(s, ui) {
     : "";
   const overview =
     s.settings.nutrition || s.settings.weight
-      ? `<section class="nz-panel nz-panel-compact${s.settings.nutrition ? " accent" : ""}"><div class="between"><h2>${icon(s.settings.nutrition ? "Flame" : "Scale")} Bilan du jour</h2>${s.settings.weight ? `<small>${weight ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</small>` : ""}</div>${calories}<div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition ? button("complete", closed ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div></section>`
+      ? `<section class="nz-panel nz-panel-compact${s.settings.nutrition ? " accent" : ""}"><div class="between"><h2>${icon(s.settings.nutrition ? "Flame" : "Scale")} Bilan du jour</h2>${s.settings.weight ? `<small>${weight ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</small>` : ""}</div>${calories}<div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition ? button("complete", s.complete.includes(d) ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div></section>`
       : "";
   const meals = s.meals.filter((m) => m.date === d);
   const next = slots.flatMap((slot) =>

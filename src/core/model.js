@@ -174,22 +174,30 @@ export function energy(s, m) {
   const kcal = b.ready ? b.kcal : calories(s, b.lines);
   return kcal === null ? null : (kcal * m.mine) / b.count;
 }
-export function summary(s, date) {
+export function summary(s, date, today = dateKey()) {
+  // A day that has ended closes itself: meals still not served are cancelled
+  // and left out of every total.
+  const past = date < today;
   const meals = s.meals.filter((m) => m.date === date);
   const eaten = meals.filter((m) => m.done).map((m) => energy(s, m));
-  const planned = meals.filter((m) => !m.done).map((m) => energy(s, m));
+  const planned = past
+    ? []
+    : meals.filter((m) => !m.done).map((m) => energy(s, m));
   const goals =
     s.goals
       .filter((g) => g.date <= date)
       .sort((a, b) => b.date.localeCompare(a.date))[0] ?? {};
   const partial = eaten.includes(null);
+  const recorded = meals.some((m) => m.done && m.mine > 0);
+  const closed = s.complete.includes(date) || (past && recorded);
   return {
     goals,
+    closed,
     actual: sum(eaten),
     forecast: sum([...eaten, ...planned]),
     partial,
     forecastPartial: partial || planned.includes(null),
-    valid: s.complete.includes(date) && !partial && !planned.length,
+    valid: closed && !partial && !planned.length,
   };
 }
 export function shopping(s, week) {

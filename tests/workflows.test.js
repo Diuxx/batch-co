@@ -236,6 +236,23 @@ test("Combobox filtering ignores accents and requires every word", () => {
   assert.deepEqual(filterItems(items, "frais epi").map(([v]) => v), ["2"]);
   assert.equal(filterItems(items, "").length, 3);
 });
+test("Une journée passée se clôt seule et ignore les repas non servis", () => {
+  const s = initial();
+  for (const f of s.foods) f.kcal = 100;
+  const b = newBatch(s, s.recipes[0], day, 2);
+  const served = plan(s, day, "Midi", b, 2, 1);
+  plan(s, day, "Soir", null, 1, 1, "Dîner annulé", 800);
+  cook(s, b, true);
+  serve(s, served, 2, 1);
+  const before = summary(s, day, day);
+  assert.equal(before.valid, false);
+  assert.equal(before.forecast > before.actual, true);
+  const after = summary(s, day, next);
+  assert.equal(after.valid, true);
+  assert.equal(after.forecast, after.actual);
+  assert.equal(summary(s, next, next).closed, false);
+  assert.equal(summary(s, "2026-12-01", next).closed, false);
+});
 test("Une nouvelle cible ne modifie pas les journées précédentes", () => {
   const s = initial();
   s.goals = [
