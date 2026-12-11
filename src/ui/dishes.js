@@ -11,8 +11,8 @@ import {
 import {
   input,
   number,
+  stepper,
   select,
-  checkbox,
   row,
   esc,
   qty,
@@ -26,8 +26,10 @@ import {
   photo,
   icon,
   combo,
+  foodLine,
   badge,
   empty,
+  head,
 } from "./components.js";
 import { addOption } from "./combobox.js";
 import { importCatalog } from "../core/recipe-import.js";
@@ -55,23 +57,15 @@ function foodFields(s, f = {}, prefix = "") {
   );
 }
 export function lineEditor(s, lines) {
-  const line = (l) =>
-    '<div class="ingredient">' +
-    combo("Ingrédient", "food", foodOptions(s), l.food) +
-    number("Quantité", "qty", l.qty) +
-    select("Mesure", "factor", [
-      ["1", "Base"],
-      ["1000", "kg / L"],
-    ]) +
-    small("removeLine", "X", "", "Retirer") +
-    "</div>";
+  const entries = s.foods.map((f) => [f.id, f.name]);
+  const units = Object.fromEntries(s.foods.map((f) => [f.id, f.unit]));
   return (
     '<div id="lines">' +
-    lines.map(line).join("") +
+    lines.map((l) => foodLine(entries, units, l)).join("") +
     '</div><template id="line">' +
-    line({}) +
+    foodLine(entries, units) +
     "</template>" +
-    button("line", icon("Leaf") + " Ingrédient") +
+    button("line", icon("Leaf") + " Ajouter un ingrédient") +
     "<details><summary>Créer un ingrédient</summary>" +
     foodFields(s, {}, "new") +
     button("inlineFood", "Créer et ajouter") +
@@ -90,32 +84,58 @@ export function readLines(s, form) {
     !form.elements.newname.value.trim(),
     "Clique sur « Créer et ajouter » ou efface le nom du nouvel ingrédient.",
   );
-  return [...form.querySelectorAll(".ingredient")].map((el) => {
-    const food = find(s.foods, el.querySelector("[name=food]").value);
-    return {
-      food: food.id,
-      qty: measured(
-        food,
-        +el.querySelector("[name=qty]").value,
-        +el.querySelector("[name=factor]").value,
-      ),
-    };
-  });
+  return [...form.querySelectorAll(".ingredient")]
+    .filter((el) => el.querySelector("[name=food]").value)
+    .map((el) => {
+      const food = find(s.foods, el.querySelector("[name=food]").value);
+      const qty = +el.querySelector("[name=qty]").value;
+      requireThat(qty > 0, "Indique une quantité pour « " + food.name + " ».");
+      return { food: food.id, qty };
+    });
 }
-async function thumbnail(file) {
-  requireThat(
-    file.size <= 8e6 &&
-      ["image/jpeg", "image/png", "image/webp"].includes(file.type),
-    "Choisis une photo JPEG, PNG ou WebP de 8 Mo maximum.",
+export function recipeEditor(s, ui) {
+  const edit = ui.recipeEdit;
+  const r =
+    edit &&
+    (edit.key
+      ? s.recipes.find((x) => x.id === edit.key)
+      : {
+          count: 2,
+          prep: 0,
+          time: 0,
+          lines: [],
+        });
+  if (!r)
+    return (
+      head("Recette") +
+      empty("Retourne aux recettes pour créer ou modifier une recette.") +
+      button("go", "Recettes", "recettes")
+    );
+  return (
+    '<div class="food-page">' +
+    button("cancelRecipeEdit", icon("ChevronLeft") + " Recettes", "", "plain") +
+    head(edit.key ? "Modifier la recette" : "Créer une recette") +
+    '<form class="nz-form-panel" data-submit="saveRecipe">' +
+    '<div class="recipe-head">' +
+    input("Nom de la recette", "name", r.name) +
+    stepper("Portions", "count", r.count) +
+    "</div>" +
+    row(
+      number("Préparation (min)", "prep", r.prep),
+      number("Cuisson (min)", "time", r.time),
+    ) +
+    "<h2>Ingrédients</h2>" +
+    lineEditor(s, r.lines.length ? r.lines : [{}]) +
+    "<h2>Préparation</h2>" +
+    field(
+      "Une étape par ligne",
+      '<textarea name="steps">' + esc(r.steps) + "</textarea>",
+    ) +
+    '<div class="nz-alert nz-alert-error" role="alert"></div>' +
+    '<div class="nz-control-row">' +
+    (edit.key ? button("deleteRecipe", "Supprimer la recette", edit.key) : "") +
+    '<button class="nz-button nz-button-primary recipe-save" type="submit">Enregistrer la recette</button></div></form></div>'
   );
-  const img = await createImageBitmap(file),
-    canvas = document.createElement("canvas");
-  const ratio = Math.min(1, 400 / Math.max(img.width, img.height));
-  canvas.width = img.width * ratio;
-  canvas.height = img.height * ratio;
-  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-  img.close();
-  return canvas.toDataURL("image/webp", 0.8);
 }
 export function dishes(ctx) {
   const { state, modal, commit, ui, actions } = ctx;
@@ -137,12 +157,23 @@ export function dishes(ctx) {
         aisle: v.newaisle,
         kcal: optional(v.newkcal),
       };
-      await commit((s) => s.foods.push(f));
-      const label = f.name + " · " + f.unit;
+      // No re-render: the form may be a page whose typed values must survive.
+      const data = structuredClone(state());
+      data.foods.push(f);
+      ui.record = await ctx.write(ui.key, ui.record, { data });
+      const label = f.name;
+      const template = form.querySelector("template");
+      for (const lineEl of [
+        ...form.querySelectorAll(".food-line"),
+        ...(template?.content.querySelectorAll(".food-line") ?? []),
+      ]) {
+        const units = JSON.parse(lineEl.dataset.units);
+        units[f.id] = f.unit;
+        lineEl.dataset.units = JSON.stringify(units);
+      }
       for (const combo of [
         ...form.querySelectorAll(".combo"),
-        ...(form.querySelector("template")?.content.querySelectorAll(".combo") ??
-          []),
+        ...(template?.content.querySelectorAll(".combo") ?? []),
       ])
         addOption(combo, f.id, label);
       const target = form.querySelector("#lines")
@@ -216,7 +247,7 @@ export function dishes(ctx) {
           " min &nbsp; Cuisson · " +
           r.time +
           " min</p>" +
-          number("Portions", "count", count) +
+          stepper("Portions", "count", count) +
           (s.settings.nutrition
             ? "<p>" +
               kcal(energy) +
@@ -247,57 +278,32 @@ export function dishes(ctx) {
       };
     },
     editRecipe(key) {
-      const s = state(),
-        r = key
-          ? find(s.recipes, key)
-          : { count: 2, prep: 0, time: 0, lines: [] };
-      const html =
-        input("Nom de la recette", "name", r.name) +
-        row(
-          number("Portions", "count", r.count),
-          number("Préparation (min)", "prep", r.prep),
-          number("Cuisson (min)", "time", r.time),
-        ) +
-        lineEditor(s, r.lines) +
-        field(
-          "Étapes · une par ligne",
-          '<textarea name="steps">' + esc(r.steps) + "</textarea>",
-        ) +
-        input(
-          "Photo facultative",
-          "file",
-          "",
-          "file",
-          'accept="image/png,image/jpeg,image/webp"',
-        ) +
-        (key
-          ? checkbox("Retirer la photo", "remove") +
-            button("deleteRecipe", "Supprimer la recette", key)
-          : "");
-      modal(
-        key ? "Modifier la recette" : "Créer une recette",
-        html,
-        async (v, form) => {
-          const image = v.file.size
-            ? await thumbnail(v.file)
-            : v.remove
-              ? ""
-              : r.photo || "";
-          await commit((s) => {
-            const recipe = {
-              name: v.name,
-              photo: image,
-              steps: v.steps,
-              count: +v.count,
-              prep: +v.prep,
-              time: +v.time,
-              lines: readLines(s, form),
-            };
-            if (key) Object.assign(find(s.recipes, key), recipe);
-            else s.recipes.push({ ...recipe, id: id(), fav: false });
-          });
-        },
-      );
+      ui.recipeEdit = { key: key || null };
+      actions.go(key ? "editer-recette/" + key : "editer-recette");
+    },
+    cancelRecipeEdit() {
+      ui.recipeEdit = null;
+      actions.go("recettes");
+    },
+    async saveRecipe(v, form) {
+      const edit = ui.recipeEdit;
+      requireThat(edit, "Modification de recette indisponible.");
+      await commit((s) => {
+        const existing = edit.key ? find(s.recipes, edit.key) : null;
+        const recipe = {
+          name: v.name,
+          photo: existing?.photo ?? "",
+          steps: v.steps,
+          count: +v.count,
+          prep: +v.prep,
+          time: +v.time,
+          lines: readLines(s, form),
+        };
+        if (existing) Object.assign(existing, recipe);
+        else s.recipes.push({ ...recipe, id: id(), fav: false });
+      });
+      ui.recipeEdit = null;
+      actions.go("recettes");
     },
     importRecipes() {
       const picker = document.createElement("input");
@@ -334,13 +340,15 @@ export function dishes(ctx) {
       };
       picker.click();
     },
-    deleteRecipe: (key) =>
-      ctx.remove(
-        "Supprimer la recette ? Les préparations sont conservées.",
-        (s) => {
-          s.recipes = s.recipes.filter((r) => r.id !== key);
-        },
-      ),
+    async deleteRecipe(key) {
+      if (!confirm("Supprimer la recette ? Les préparations sont conservées."))
+        return;
+      ui.recipeEdit = null;
+      await commit((s) => {
+        s.recipes = s.recipes.filter((r) => r.id !== key);
+      });
+      actions.go("recettes");
+    },
     lot(key) {
       const s = state(),
         l = key ? find(s.lots, key) : {};

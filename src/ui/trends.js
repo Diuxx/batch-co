@@ -51,15 +51,25 @@ export function trends(s, ui) {
   const valid = rows.filter((r) => r.info.valid);
   const calorieLabel = rows
     .filter((r) => r.amount != null)
-    .map((r) => fmt(r.date) + " : " + kcal(r.amount) + (r.info.valid ? "" : " incomplet"))
+    .map(
+      (r) =>
+        fmt(r.date) +
+        " : " +
+        kcal(r.amount) +
+        (r.info.valid ? "" : " incomplet"),
+    )
     .join(" ; ");
   const weightLabel = weights
     .filter((r) => r.kg != null || r.average != null)
-    .map((r) => [
-      fmt(r.date),
-      r.kg != null ? "pesée " + num(r.kg) + " kg" : "",
-      r.average != null ? "moyenne " + num(r.average) + " kg" : "",
-    ].filter(Boolean).join(" : "))
+    .map((r) =>
+      [
+        fmt(r.date),
+        r.kg != null ? "pesée " + num(r.kg) + " kg" : "",
+        r.average != null ? "moyenne " + num(r.average) + " kg" : "",
+      ]
+        .filter(Boolean)
+        .join(" : "),
+    )
     .join(" ; ");
   const calories = nutrition
     ? `<section class="nz-panel nz-panel-compact"><div class="between nz-form-panel"><h2>Apports</h2><select id="metric" aria-label="Indicateur">${options(

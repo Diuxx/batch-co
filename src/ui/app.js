@@ -25,7 +25,7 @@ import {
 } from "./calorie-chart.js";
 import { settings, preferences } from "./settings.js";
 import { mealActions, mealSelection } from "./meals.js";
-import { dishes } from "./dishes.js";
+import { dishes, recipeEditor } from "./dishes.js";
 import { initCombobox } from "./combobox.js";
 import { profile } from "./profile.js";
 
@@ -34,6 +34,7 @@ const pages = {
   semaine: week,
   recettes: recipes,
   ingredients,
+  "editer-recette": recipeEditor,
   "choisir-repas": mealSelection,
   reserves,
   courses,
@@ -84,7 +85,7 @@ function toast(message, undo) {
   timer = setTimeout(() => (notice.hidden = true), 5500);
 }
 function report(error) {
-  const alert = dialog.open && dialog.querySelector("[role=alert]");
+  const alert = (dialog.open ? dialog : main).querySelector("[role=alert]");
   const message =
     error.code === "SYNC_CONFLICT"
       ? "Drive a changé. Relance la synchronisation."
@@ -143,7 +144,10 @@ function modal(title, body, save, label = "Enregistrer", extra = "") {
 }
 function current() {
   if (ui.offline) return "courses";
-  const route = location.hash.slice(1);
+  const [route, key] = location.hash.slice(1).split("/");
+  // The recipe editor lives in the URL so that a refresh keeps the same page.
+  if (route === "editer-recette" && ui.recipeEdit?.key !== (key || null))
+    ui.recipeEdit = { key: key || null };
   return Object.hasOwn(pages, route) ? route : "jour";
 }
 function renderStorageStatus() {
@@ -230,7 +234,8 @@ function render() {
         '<a class="nz-nav-link" href="#' +
         key +
         '" ' +
-        (view === key || (view === "ingredients" && key === "recettes")
+        (view === key ||
+        (["ingredients", "editer-recette"].includes(view) && key === "recettes")
           ? 'aria-current="page"'
           : "") +
         ">" +
@@ -348,6 +353,15 @@ function openCalendar(anchor) {
 const actions = {
   close,
   go,
+  step(direction, el) {
+    const input = el.closest(".stepper").querySelector("input");
+    const value =
+      Number(input.value) + Number(direction) * Number(input.dataset.step);
+    input.value =
+      Math.round(Math.max(Number(input.dataset.min), value) * 1000) / 1000;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  },
   shift: (n) => setDate(add(ui.date, +n)),
   date: (d) => openCalendar(d),
   calendarNav(key) {
@@ -426,6 +440,20 @@ document.addEventListener("click", (e) => {
   )
     return;
   run(() => actions[el.dataset.action](el.dataset.key, el));
+});
+document.addEventListener("change", (e) => {
+  const line = e.target.closest?.(".food-line");
+  if (!line || e.target.name !== "food") return;
+  line.querySelector(".food-unit").textContent =
+    JSON.parse(line.dataset.units)[e.target.value] ?? "";
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("form[data-submit]");
+  if (!form) return;
+  e.preventDefault();
+  run(() =>
+    actions[form.dataset.submit](Object.fromEntries(new FormData(form)), form),
+  );
 });
 window.addEventListener("hashchange", () => {
   ui.filter = "";

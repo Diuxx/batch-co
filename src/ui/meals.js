@@ -22,6 +22,7 @@ import {
   input,
   select,
   number,
+  stepper,
   checkbox,
   button,
   primary,
@@ -47,12 +48,7 @@ function mealChoices(s, { date, replace, includeCustom }, filter = "", count) {
       ]
     : [];
   const batches = s.batches
-    .filter(
-      (b) =>
-        free(s, b) > 0 &&
-        b.date <= date &&
-        b.id !== replacedBatch,
-    )
+    .filter((b) => free(s, b) > 0 && b.date <= date && b.id !== replacedBatch)
     .sort((a, b) => Number(b.ready) - Number(a.ready))
     .map((b) => [
       "batch/" + b.id,
@@ -66,11 +62,7 @@ function mealChoices(s, { date, replace, includeCustom }, filter = "", count) {
   let recipes = recipeEntries(s, filter, count).map(({ r }) => r);
   if (filter !== "suggest")
     recipes = recipes.toSorted((a, b) => a.name.localeCompare(b.name, "fr"));
-  return [
-    custom,
-    batches,
-    recipes.map((r) => ["recipe/" + r.id, r.name]),
-  ];
+  return [custom, batches, recipes.map((r) => ["recipe/" + r.id, r.name])];
 }
 
 export function mealSelection(s, ui) {
@@ -81,8 +73,12 @@ export function mealSelection(s, ui) {
       empty("Retourne au planning pour choisir un repas.") +
       button("go", "Ma semaine", "semaine")
     );
-  const groups = mealChoices(s, selection, ui.filter, ui.count || s.settings.people)
-    .map((entries) => filterItems(entries, ui.query ?? ""));
+  const groups = mealChoices(
+    s,
+    selection,
+    ui.filter,
+    ui.count || s.settings.people,
+  ).map((entries) => filterItems(entries, ui.query ?? ""));
   const results = groups
     .map((entries, i) => {
       if (!entries.length && i !== 2) return "";
@@ -108,8 +104,8 @@ export function mealSelection(s, ui) {
 }
 const parts = (total, mine) =>
   row(
-    number("Total à servir", "total", total),
-    number("Ma part", "mine", mine),
+    stepper("Total à servir", "total", total),
+    stepper("Ma part", "mine", mine, { min: 0, step: 0.5 }),
   );
 function linkSolo(form, solo) {
   if (!solo) return;
@@ -139,7 +135,7 @@ export function mealActions(ctx) {
     const count = recipe ? ui.count || people : batch ? free(s, batch) : people;
     const total = Math.min(people, count);
     const extra = recipe
-      ? number("Portions à préparer", "count", count) +
+      ? stepper("Portions à préparer", "count", count) +
         select("Portions supplémentaires", "reuse", [
           "Garder en réserve",
           "Demain midi",
@@ -160,10 +156,7 @@ export function mealActions(ctx) {
         : "";
     const form = modal(
       title,
-      when(date, slot) +
-        custom +
-        parts(total, Math.min(mine, total)) +
-        extra,
+      when(date, slot) + custom + parts(total, Math.min(mine, total)) + extra,
       async (v) => {
         await commit((s) => {
           if (replace) removeMeal(s, find(s.meals, replace));
@@ -239,7 +232,7 @@ export function mealActions(ctx) {
     const fields =
       row(
         day("Préparé le", b?.date ?? dateKey()),
-        number("Portions obtenues", "count", count),
+        stepper("Portions obtenues", "count", count),
       ) +
       row(
         number("Poids final en g · facultatif", "grams", "", true),
@@ -286,7 +279,9 @@ export function mealActions(ctx) {
       const selection = ui.mealSelection;
       requireThat(selection, "Sélection de repas indisponible.");
       requireThat(
-        mealChoices(state(), selection).flat().some(([value]) => value === choice),
+        mealChoices(state(), selection)
+          .flat()
+          .some(([value]) => value === choice),
         "Ce repas n’est plus disponible.",
       );
       schedule(
@@ -400,7 +395,7 @@ export function mealActions(ctx) {
         when(m.date, m.slot) +
           (m.done ? "" : parts(m.total, m.mine)) +
           (adjust
-            ? number("Portions à préparer en tout", "count", b.count)
+            ? stepper("Portions à préparer en tout", "count", b.count)
             : "") +
           "<p>" +
           esc(dependents(m)) +

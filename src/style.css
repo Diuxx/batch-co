@@ -11,6 +11,12 @@
 :root {
   --nz-layout-gap: calc((var(--space-2) + var(--space-3)) / 2);
 }
+/* Softer field borders: inputs share the border color of the buttons. */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  --color-control-border: var(--color-border);
+}
 /* Keep the decoration visible around opaque panels in dark mode. */
 :root[data-theme="dark"] .nz-app-decoration .nz-spectrum {
   top: 0;
@@ -111,7 +117,9 @@ small {
   padding-inline: var(--space-1) var(--space-6);
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-position: calc(100% - 13px) 50%, calc(100% - 5px) 50%;
+  background-position:
+    calc(100% - 13px) 50%,
+    calc(100% - 5px) 50%;
 }
 /* Date range picker pill: a single bordered capsule, so the chevron and
    caption buttons inside it stay borderless/transparent. */
@@ -248,7 +256,11 @@ form > button + button {
   margin-left: 0;
 }
 .accent {
-  background: linear-gradient(105deg, var(--color-surface-muted), var(--color-surface));
+  background: linear-gradient(
+    105deg,
+    var(--color-surface-muted),
+    var(--color-surface)
+  );
 }
 
 /* Photos and placeholders. */
@@ -478,12 +490,124 @@ form ol {
   display: grid;
   gap: var(--space-2);
 }
+.recipe-head {
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: var(--space-2);
+  align-items: end;
+}
+.recipe-save,
+.food-line ~ [data-action="line"],
+#lines ~ [data-action="line"] {
+  flex: 1 1 100%;
+  width: 100%;
+  justify-content: center;
+}
+.stepper-field {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+.stepper-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  min-height: var(--nz-control-min-height, var(--control-height));
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}
+.stepper input,
+.nz-form-panel .stepper input {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  background: transparent;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
 .ingredient {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr auto;
   gap: var(--space-2);
   align-items: end;
   margin-bottom: var(--space-3);
+}
+.food-line.ingredient {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.food-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--nz-control-min-height, var(--control-height));
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}
+.food-field .combo {
+  position: static;
+  flex: 1;
+}
+.food-qty {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: stretch;
+  padding-inline-start: var(--space-3);
+}
+/* Short, light divider rather than a full-height rule. */
+.food-qty::before {
+  content: "";
+  position: absolute;
+  inset-block: 30%;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--color-border);
+}
+.food-line .combo input.combo-input,
+.food-line .food-qty input {
+  min-height: 0;
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+  width: 100%;
+}
+.food-line .food-qty input {
+  width: 5ch;
+  text-align: right;
+}
+.food-unit {
+  min-width: 3ch;
+  color: var(--color-text-secondary);
+}
+.food-line .combo .combo-list {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 5;
 }
 .food-page > .app-ghost {
   padding-inline: 0;
@@ -676,6 +800,12 @@ wa-avatar {
   }
   .ingredient > :first-child {
     grid-column: 1/-1;
+  }
+  .food-line.ingredient {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .food-line.ingredient > :first-child {
+    grid-column: auto;
   }
   .fields {
     grid-auto-flow: row;

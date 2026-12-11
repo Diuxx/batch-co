@@ -39,6 +39,7 @@ export function profile(ctx) {
       filter: "",
       count: null,
       mealSelection: null,
+      recipeEdit: null,
       nicknameAsked: false,
       date:
         location.hash === "#courses" || offline

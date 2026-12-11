@@ -7,6 +7,7 @@ import {
   day,
   row,
   number,
+  stepper,
   optional,
   checkbox,
   field,
@@ -28,13 +29,16 @@ export function settings(s, ui) {
     buttons +
     "</div></section>";
   return (
-    head("Paramètres", "", "Personnalise tes repas, ton suivi et tes données.") +
+    head(
+      "Paramètres",
+      "",
+      "Personnalise tes repas, ton suivi et tes données.",
+    ) +
     '<div class="nz-settings-grid"><div class="nz-panel-stack">' +
     card(
       "UserRound",
       "Compte et apparence",
-      esc(ui.owner) +
-        " · le thème clair ou sombre se change dans l’en-tête.",
+      esc(ui.owner) + " · le thème clair ou sombre se change dans l’en-tête.",
       button("account", "Compte et Drive"),
     ) +
     card(
@@ -70,8 +74,7 @@ export function settings(s, ui) {
       "Database",
       "Sauvegarde et restauration",
       "L’export contient toutes les données de cet espace, journal et pesées compris. Conserve ce fichier dans un endroit privé.",
-      button("export", "Exporter") +
-        button("import", "Importer"),
+      button("export", "Exporter") + button("import", "Importer"),
     ) +
     card(
       "Trash2",
@@ -104,8 +107,8 @@ export function preferences(ctx) {
       modal(
         "Repas et suivi",
         row(
-          number("Portions par défaut", "people", t.people),
-          number("Ma part", "mine", t.mine),
+          stepper("Portions par défaut", "people", t.people),
+          stepper("Ma part", "mine", t.mine, { min: 0, step: 0.5 }),
         ) +
           checkbox(
             "Afficher le matin dans la semaine",

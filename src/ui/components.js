@@ -155,6 +155,14 @@ export const number = (label, name, value = "", optional = false) =>
     "number",
     'min="0" step="any" ' + (optional ? "" : "required"),
   );
+// Portion counter: [-] value [+]. The step buttons are handled by the `step` action.
+export const stepper = (label, name, value = "", { min = 1, step = 1 } = {}) =>
+  `<div class="stepper-field"><span class="stepper-label">${esc(label)}</span>` +
+  `<div class="stepper" role="group" aria-label="${esc(label)}">` +
+  button("step", "−", "-1", "append", "Diminuer") +
+  `<input type="number" name="${name}" value="${esc(value)}" min="${min}" step="any" data-min="${min}" data-step="${step}" inputmode="decimal" required>` +
+  button("step", "+", "1", "append", "Augmenter") +
+  "</div></div>";
 export const day = (
   label,
   value = dateKey(),
@@ -185,20 +193,34 @@ export const combo = (
   name,
   items,
   current = "",
-  { required = true, placeholder = "Rechercher…" } = {},
+  { required = true, placeholder = "Rechercher…", bare = false } = {},
 ) => {
   const entries = items.map((i) => (Array.isArray(i) ? i : [i, i]));
   const selected = entries.find(([v]) => v === current);
+  const text = (extra = "") =>
+    `<input type="text" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(selected?.[1])}" ${required ? "required" : ""} ${extra}>`;
   return (
     `<div class="combo" data-items="${esc(JSON.stringify(entries))}">` +
-    field(
-      label,
-      `<input type="text" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(selected?.[1])}" ${required ? "required" : ""}>`,
-    ) +
+    (bare ? text(`aria-label="${esc(label)}"`) : field(label, text())) +
     `<input type="hidden" name="${name}" value="${esc(selected?.[0])}">` +
     '<ul class="combo-list" role="listbox" hidden></ul></div>'
   );
 };
+// One ingredient row: searchable name, quantity and the unit of the chosen
+// food. `units` maps a food id to its unit and is kept on the row so the unit
+// follows the selection (see the change listener in app.js).
+export const foodLine = (entries, units, line = {}) =>
+  `<div class="ingredient food-line" data-units="${esc(JSON.stringify(units))}">` +
+  '<div class="food-field">' +
+  combo("Ingrédient", "food", entries, line.food, {
+    required: false,
+    bare: true,
+  }) +
+  '<span class="food-qty">' +
+  `<input type="number" name="qty" aria-label="Quantité" min="0" step="any" value="${esc(line.qty)}">` +
+  `<span class="food-unit">${esc(units[line.food])}</span></span></div>` +
+  small("removeLine", "X", "", "Retirer") +
+  "</div>";
 export const checkbox = (label, name, on = false) =>
   `<label class="nz-choice"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const row = (...fields) =>

@@ -4,7 +4,14 @@
 // `nz-button`/`nz-icon-button` controls. Pure rendering only; see
 // core/model.js (monthGrid, weekOf, addMonths) for the date math and
 // src/ui/app.js for the action wiring (date/calendarNav/calendarDay/now).
-import { monthGrid, weekOf, addMonths, add, dateKey, dateOf } from "../core/model.js";
+import {
+  monthGrid,
+  weekOf,
+  addMonths,
+  add,
+  dateKey,
+  dateOf,
+} from "../core/model.js";
 import { button, small, esc, fmt } from "./components.js";
 const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const monthLabel = (d) =>
@@ -70,7 +77,14 @@ export function calendar(anchor, selected, mode = "week") {
               (week) =>
                 '<div class="calendar-grid">' +
                 week
-                  .map((d) => dayButton(d, today, selected, dateOf(d).getMonth() !== grid.month))
+                  .map((d) =>
+                    dayButton(
+                      d,
+                      today,
+                      selected,
+                      dateOf(d).getMonth() !== grid.month,
+                    ),
+                  )
                   .join("") +
                 "</div>",
             )

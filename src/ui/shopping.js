@@ -70,7 +70,8 @@ export function courses(s, ui) {
   return (
     head(
       "Mes courses",
-      dates(week) + primary("extra", icon("ShoppingBasket") + " Ajouter un article"),
+      dates(week) +
+        primary("extra", icon("ShoppingBasket") + " Ajouter un article"),
     ) +
     '<div class="nz-panel-stack">' +
     (items.length

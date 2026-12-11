@@ -102,7 +102,9 @@ export function recipes(s, ui) {
 }
 const unitLabel = { g: "100 g", ml: "100 ml", unité: "unité", boîte: "boîte" };
 const foodEnergy = (f) =>
-  f.kcal === null ? "À compléter" : num(f.kcal) + " kcal / " + unitLabel[f.unit];
+  f.kcal === null
+    ? "À compléter"
+    : num(f.kcal) + " kcal / " + unitLabel[f.unit];
 function foodRow(f) {
   return button(
     "food",
