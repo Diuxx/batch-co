@@ -179,9 +179,11 @@ export function today(s, ui) {
           .join("")}</section>`,
     )
     .join("");
+  const nickname = esc(s.settings.nickname || "Invité");
+  const greeting = (title) => title + ", " + nickname;
   return (
     head(
-      d === dateKey() ? "Aujourd’hui" : "Ma journée",
+      greeting(d === dateKey() ? "Aujourd’hui" : "Ta journée"),
       dates(d, false),
     ) +
     '<div class="split"><aside class="nz-panel-stack">' +

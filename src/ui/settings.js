@@ -31,6 +31,13 @@ export function settings(s, ui) {
     head("Paramètres", "", "Personnalise tes repas, ton suivi et tes données.") +
     '<div class="nz-settings-grid"><div class="nz-panel-stack">' +
     card(
+      "UserRound",
+      "Compte et apparence",
+      esc(ui.owner) +
+        " · le thème clair ou sombre se change dans l’en-tête.",
+      button("account", "Compte et Drive"),
+    ) +
+    card(
       "Utensils",
       "Repas et suivi",
       s.settings.people +
@@ -60,24 +67,16 @@ export function settings(s, ui) {
     ) +
     '</div><div class="nz-panel-stack">' +
     card(
-      "UserRound",
-      "Compte et apparence",
-      esc(ui.owner) +
-        " · le thème clair ou sombre se change dans l’en-tête.",
-      button("account", "Compte et Drive"),
-    ) +
-    card(
       "Database",
       "Sauvegarde et restauration",
       "L’export contient toutes les données de cet espace, journal et pesées compris. Conserve ce fichier dans un endroit privé.",
       button("export", "Exporter") +
-        button("import", "Importer") +
-        button("backup", "Exporter la copie précédente"),
+        button("import", "Importer"),
     ) +
     card(
       "Trash2",
       "Réinitialiser cet espace",
-      "Efface les données et la copie précédente sur cet appareil, sans modifier Drive. Exporte tes données avant de continuer.",
+      "Efface les données sur cet appareil, sans modifier Drive. Exporte tes données avant de continuer.",
       button("reset", "Réinitialiser sur cet appareil"),
     ) +
     card(

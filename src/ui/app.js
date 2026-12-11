@@ -19,7 +19,10 @@ import { reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
 import { trends } from "./trends.js";
 import { createWeightChart, updateWeightChartTheme } from "./weight-chart.js";
-import { createCalorieChart, updateCalorieChartTheme } from "./calorie-chart.js";
+import {
+  createCalorieChart,
+  updateCalorieChartTheme,
+} from "./calorie-chart.js";
 import { settings, preferences } from "./settings.js";
 import { mealActions, mealSelection } from "./meals.js";
 import { dishes } from "./dishes.js";
@@ -166,7 +169,8 @@ function renderStorageStatus() {
   } else if (ui.key?.startsWith("user:")) {
     if (ui.driveConnected === null) {
       label = "Connexion à vérifier";
-      detail = "Données locales conservées ; la connexion Drive n’a pas pu être vérifiée.";
+      detail =
+        "Données locales conservées ; la connexion Drive n’a pas pu être vérifiée.";
     } else if (ui.driveConnected) {
       label = "Drive connecté";
       detail = "Drive autorisé ; la synchronisation est manuelle.";
@@ -191,9 +195,12 @@ function renderStorageStatus() {
     const messages = {
       checking: "Vérification de la protection du stockage local…",
       granted: "Stockage persistant activé. Conserve une sauvegarde externe.",
-      denied: "Stockage persistant non accordé. Exporte régulièrement tes données.",
-      unsupported: "Stockage persistant non disponible. Exporte régulièrement tes données.",
-      error: "Protection du stockage impossible à vérifier. Exporte régulièrement tes données.",
+      denied:
+        "Stockage persistant non accordé. Exporte régulièrement tes données.",
+      unsupported:
+        "Stockage persistant non disponible. Exporte régulièrement tes données.",
+      error:
+        "Protection du stockage impossible à vérifier. Exporte régulièrement tes données.",
     };
     persistence.textContent = messages[ui.persistence];
   }
@@ -290,9 +297,8 @@ function render() {
     const control = document.getElementById(key);
     if (!control) continue;
     control.addEventListener(key === "query" ? "input" : "change", () => {
-      ui[key] = key === "span"
-        ? Math.max(0.01, Number(control.value))
-        : control.value;
+      ui[key] =
+        key === "span" ? Math.max(0.01, Number(control.value)) : control.value;
       if (key !== "query") {
         render();
         return;
@@ -303,6 +309,15 @@ function render() {
         .querySelector("#results")
         .replaceWith(template.content.querySelector("#results"));
     });
+  }
+  if (
+    view === "jour" &&
+    !ui.offline &&
+    !ui.nicknameAsked &&
+    !state().settings.nickname
+  ) {
+    ui.nicknameAsked = true;
+    actions.nickname();
   }
 }
 async function commit(change, date) {

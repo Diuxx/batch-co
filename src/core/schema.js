@@ -38,6 +38,7 @@ const schema = obj({
     nutrition: z.boolean(),
     weight: z.boolean(),
     targetWeight: positive.nullable(),
+    nickname: z.string().trim().max(40).optional(),
     places: names,
     aisles: names,
   }),

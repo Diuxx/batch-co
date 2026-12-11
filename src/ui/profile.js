@@ -33,11 +33,13 @@ export function profile(ctx) {
       key,
       record,
       offline,
-      driveConnected: key.startsWith("user:") && !offline && session.driveConnected,
+      driveConnected:
+        key.startsWith("user:") && !offline && session.driveConnected,
       query: "",
       filter: "",
       count: null,
       mealSelection: null,
+      nicknameAsked: false,
       date:
         location.hash === "#courses" || offline
           ? sessionStorage.getItem("batch:date:" + key) || dateKey()
@@ -75,7 +77,7 @@ export function profile(ctx) {
     await open(key);
   }
   function download(data) {
-    requireThat(data, "Aucune copie précédente dans cet espace.");
+    requireThat(data, "Aucune donnée à exporter.");
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(data)], { type: "application/json" }),
     );
@@ -183,16 +185,28 @@ export function profile(ctx) {
         ) +
         button("adopt", "Copier les données invitées") +
         button("logout", "Déconnexion Google");
-    } else
-      body +=
-        primary("login", "Connexion Google") +
-        button("connect", "Reprendre une session Google") +
-        button(
-          ui.key === "demo" ? "guest" : "demo",
-          ui.key === "demo" ? "Revenir en invité" : "Essayer la démo",
-        );
-    modal("Mon espace", '<div class="stack">' + body + "</div>");
+    } else body += primary("login", "Connexion Google");
+    modal(
+      "Mon espace",
+      '<div class="stack">' +
+        (ui.offline ? "" : nicknameField()) +
+        body +
+        "</div>",
+      ui.offline ? undefined : saveNickname,
+    );
   }
+  const nicknameField = () =>
+    input(
+      "Pseudo",
+      "nickname",
+      ctx.state().settings.nickname ?? "",
+      "text",
+      'maxlength=40 placeholder="Invité"',
+    );
+  const saveNickname = (v) =>
+    ctx.commit((s) => {
+      s.settings.nickname = v.nickname.trim();
+    });
   return {
     async start() {
       const url = new URL(location.href),
@@ -202,8 +216,8 @@ export function profile(ctx) {
         history.replaceState(null, "", url);
       }
       const key = localStorage.getItem(active);
-      if (!callback && !key)
-        return open(sessionStorage.getItem("batch:demo") ? "demo" : "guest");
+      if (!callback && !key && sessionStorage.getItem("batch:demo"))
+        return open("demo");
       try {
         await connect();
       } catch (error) {
@@ -215,7 +229,7 @@ export function profile(ctx) {
           await open(key, true);
         else {
           await open("guest");
-          toast(error.message);
+          if (callback || key) toast(error.message);
         }
       }
     },
@@ -225,6 +239,21 @@ export function profile(ctx) {
       await verifySession();
     },
     account,
+    nickname() {
+      const dialog = document.querySelector("wa-dialog");
+      modal("Choisis ton pseudo", nicknameField(), saveNickname);
+      // Dismissing the prompt keeps the default name instead of asking again.
+      dialog.addEventListener(
+        "wa-after-hide",
+        (event) => {
+          if (event.target === dialog && !ctx.state().settings.nickname)
+            ctx.commit((s) => {
+              s.settings.nickname = "Invité";
+            });
+        },
+        { once: true },
+      );
+    },
     connect,
     login() {
       location.assign(api.loginUrl(location.href));
@@ -266,11 +295,16 @@ export function profile(ctx) {
     async demo() {
       detach();
       sessionStorage.setItem("batch:demo", "1");
+      // Opening the demo from settings restarts it from the current defaults.
+      await write("demo", await read("demo"), {
+        data: initial(true),
+        backup: null,
+        anchor: null,
+      });
       await open("demo");
       location.hash = "semaine";
     },
     export: () => download(ui.record.data),
-    backup: () => download(ui.record.backup),
     async adopt() {
       const guest = await read("guest");
       requireThat(guest, "Aucun espace invité.");
@@ -299,11 +333,7 @@ export function profile(ctx) {
             throw Error("Ce fichier n’est pas un JSON valide.");
           }
           const data = validate(json);
-          if (
-            confirm(
-              "Remplacer les données de cet espace ? Une copie précédente sera conservée.",
-            )
-          )
+          if (confirm("Remplacer les données de cet espace ?"))
             await replace(data);
         } catch (error) {
           toast("Import impossible · " + error.message);
@@ -314,16 +344,20 @@ export function profile(ctx) {
     reset() {
       modal(
         "Réinitialiser cet espace",
-        "<p>Les données et la copie précédente de cet espace seront retirées de cet appareil. Drive restera inchangé. Exporte tes données avant de continuer.</p>" +
+        "<p>Les données de cet espace seront retirées de cet appareil. Drive restera inchangé. Exporte tes données avant de continuer.</p>" +
           input("Saisis EFFACER", "confirm"),
         async (v) => {
           requireThat(v.confirm === "EFFACER", "Confirmation incorrecte.");
+          const leavingDemo = ui.key === "demo";
           ui.record = await write(ui.key, ui.record, {
-            data: initial(ui.key === "demo"),
+            data: initial(false),
             backup: null,
             anchor: null,
           });
-          render();
+          if (leavingDemo) {
+            sessionStorage.removeItem("batch:demo");
+            await open("guest");
+          } else render();
           toast("Espace local réinitialisé.");
         },
       );
