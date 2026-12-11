@@ -115,8 +115,8 @@ export function recipeEditor(s, ui) {
     '<div class="food-page">' +
     button("cancelRecipeEdit", icon("ChevronLeft") + " Recettes", "", "plain") +
     head(edit.key ? "Modifier la recette" : "Créer une recette") +
-    '<form class="nz-form-panel" data-submit="saveRecipe">' +
-    '<div class="recipe-head">' +
+    '<form class="nz-form-panel recipe-form" data-submit="saveRecipe">' +
+    '<section class="recipe-info"><div class="recipe-head">' +
     input("Nom de la recette", "name", r.name) +
     stepper("Portions", "count", r.count) +
     "</div>" +
@@ -124,17 +124,21 @@ export function recipeEditor(s, ui) {
       number("Préparation (min)", "prep", r.prep),
       number("Cuisson (min)", "time", r.time),
     ) +
-    "<h2>Ingrédients</h2>" +
+    "</section>" +
+    '<section class="recipe-ingredients"><h2>Ingrédients</h2>' +
     lineEditor(s, r.lines.length ? r.lines : [{}]) +
-    "<h2>Préparation</h2>" +
+    "</section>" +
+    '<section class="recipe-steps"><h2>Préparation</h2>' +
     field(
       "Une étape par ligne",
       '<textarea name="steps">' + esc(r.steps) + "</textarea>",
     ) +
+    "</section>" +
+    '<div class="recipe-actions">' +
     '<div class="nz-alert nz-alert-error" role="alert"></div>' +
     '<div class="nz-control-row">' +
     (edit.key ? button("deleteRecipe", "Supprimer la recette", edit.key) : "") +
-    '<button class="nz-button nz-button-primary recipe-save" type="submit">Enregistrer la recette</button></div></form></div>'
+    '<button class="nz-button nz-button-primary recipe-save" type="submit">Enregistrer la recette</button></div></div></form></div>'
   );
 }
 export function dishes(ctx) {
