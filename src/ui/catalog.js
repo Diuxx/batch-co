@@ -36,9 +36,18 @@ const soon = (d) => d && d <= add(dateKey(), 3);
 function filters(ui, choices) {
   return `<div class="filters catalog-filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select></div>`;
 }
-export function recipes(s, ui) {
-  const count = ui.count || s.settings.people;
-  let list = s.recipes
+export const recipeFilters = [
+  ["", "Toutes"],
+  ["fav", "Favoris"],
+  ["ready", "Réalisables maintenant"],
+  ["one", "Un ingrédient manquant"],
+  ["veryQuick", "Moins de 15 minutes"],
+  ["quick", "Moins de 30 minutes"],
+  ["suggest", "Selon mes réserves"],
+];
+
+export function recipeEntries(s, filter, count = s.settings.people) {
+  const list = s.recipes
     .map((r) => {
       const lines = scaled(r, count);
       const missing = lines.filter((l) => available(s, l.food) < l.qty).length;
@@ -52,21 +61,27 @@ export function recipes(s, ui) {
         fav: r.fav,
         ready: !missing,
         one: missing === 1,
+        veryQuick: r.prep + r.time < 15,
         quick: r.prep + r.time < 30,
         suggest: missing <= 1,
       };
-      return (
-        flags[ui.filter] !== false &&
-        matches(
-          [r.name, ...r.lines.map((l) => find(s.foods, l.food).name)].join(" "),
-          ui.query,
-        )
-      );
+      return flags[filter] !== false;
     });
-  if (ui.filter === "suggest")
+  if (filter === "suggest")
     list.sort(
       (a, b) => a.missing - b.missing || Number(b.urgent) - Number(a.urgent),
     );
+  return list;
+}
+
+export function recipes(s, ui) {
+  const count = ui.count || s.settings.people;
+  const list = recipeEntries(s, ui.filter, count).filter(({ r }) =>
+    matches(
+      [r.name, ...r.lines.map((l) => find(s.foods, l.food).name)].join(" "),
+      ui.query,
+    ),
+  );
   const cards = list
     .map(({ r, missing, urgent }) => {
       const total = calories(s, r.lines);
@@ -81,17 +96,7 @@ export function recipes(s, ui) {
         primary("editRecipe", icon("BookOpen") + " Créer une recette"),
       "Recettes de départ et calories indicatives · ajuste les valeurs dans Ingrédients.",
     ) +
-    filters(
-      ui,
-      [
-        ["", "Toutes"],
-        ["fav", "Favoris"],
-        ["ready", "Réalisables maintenant"],
-        ["one", "Un ingrédient manquant"],
-        ["quick", "Moins de 30 minutes"],
-        ["suggest", "Selon mes réserves"],
-      ],
-    ) +
+    filters(ui, recipeFilters) +
     `<div class="nz-collection-grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
   );
 }

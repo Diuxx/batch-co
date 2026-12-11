@@ -19,8 +19,9 @@ import { reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
 import { trends } from "./trends.js";
 import { createWeightChart, updateWeightChartTheme } from "./weight-chart.js";
+import { createCalorieChart, updateCalorieChartTheme } from "./calorie-chart.js";
 import { settings, preferences } from "./settings.js";
-import { mealActions } from "./meals.js";
+import { mealActions, mealSelection } from "./meals.js";
 import { dishes } from "./dishes.js";
 import { initCombobox } from "./combobox.js";
 import { profile } from "./profile.js";
@@ -30,6 +31,7 @@ const pages = {
   semaine: week,
   recettes: recipes,
   ingredients,
+  "choisir-repas": mealSelection,
   reserves,
   courses,
   tendances: trends,
@@ -55,7 +57,8 @@ const main = document.querySelector("main"),
   notice = document.querySelector("#notice");
 let busy = false,
   timer,
-  weightChart;
+  weightChart,
+  calorieChart;
 function toast(message, undo) {
   clearTimeout(timer);
   notice.hidden = false;
@@ -257,6 +260,10 @@ function render() {
     weightChart.destroy();
     weightChart = null;
   }
+  if (calorieChart) {
+    calorieChart.destroy();
+    calorieChart = null;
+  }
   main.innerHTML =
     (banner ? '<div class="banner">' + banner + "</div>" : "") +
     pages[view](state(), ui);
@@ -267,6 +274,16 @@ function render() {
       state().weights,
       ui.date,
       ui.span,
+      (date) => run(() => actions.openDay(date)),
+    );
+  const calorieCanvas = document.querySelector("#calorie-chart");
+  if (calorieCanvas)
+    calorieChart = createCalorieChart(
+      calorieCanvas,
+      state(),
+      ui.date,
+      ui.span,
+      ui.metric,
       (date) => run(() => actions.openDay(date)),
     );
   for (const key of ["query", "filter", "metric", "span"]) {
@@ -344,6 +361,7 @@ const ctx = {
   close,
   toast,
   render,
+  current,
   remove,
   actions,
   write: writeRecord,
@@ -414,6 +432,7 @@ window.addEventListener("focus", () => {
 window.addEventListener("offline", renderStorageStatus);
 window.addEventListener("nicolabz-theme-change", () => {
   if (weightChart) updateWeightChartTheme(weightChart);
+  if (calorieChart) updateCalorieChartTheme(calorieChart);
 });
 window.addEventListener("online", () => {
   renderStorageStatus();

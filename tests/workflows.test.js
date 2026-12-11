@@ -21,34 +21,38 @@ import {
   addMonths,
 } from "../src/core/model.js";
 import { direction, synchronize } from "../src/services/sync.js";
-import { weightSeries } from "../src/ui/trends.js";
+import { calorieSeries, weightSeries } from "../src/ui/trends.js";
 import { mealActions } from "../src/ui/meals.js";
+import { recipeEntries } from "../src/ui/catalog.js";
 import { importCatalog } from "../src/core/recipe-import.js";
 import { filterItems } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
-test("Day shortcuts plan custom meals in the selected slot", () => {
+test("Day shortcuts plan custom meals in the selected slot", async () => {
   const s = initial();
   let dialog;
+  const ui = { date: day };
+  const navigation = { go: () => {} };
   const actions = mealActions({
     state: () => s,
-    ui: { date: day },
+    ui,
+    current: () => "jour",
     modal: (title, body, save) => {
       dialog = { title, body, save };
       return {};
     },
     commit: (change) => change(s),
-    actions: {},
+    actions: navigation,
   });
   actions.addFreeMeal(day + "/Matin");
   assert.equal(dialog.title, "Repas libre");
-  dialog.save({
+  await dialog.save({
     date: day, slot: "Matin", name: "Petit-déjeuner", total: "2", mine: "1", kcal: "",
   });
   actions.addOutsideMeal(next + "/Soir");
   assert.equal(dialog.title, "Repas à l’extérieur");
   assert.match(dialog.body, /value="Repas à l’extérieur"/);
-  dialog.save({
+  await dialog.save({
     date: next, slot: "Soir", name: "Repas à l’extérieur", total: "2", mine: "1", kcal: "450",
   });
   assert.deepEqual(
@@ -61,14 +65,73 @@ test("Day shortcuts plan custom meals in the selected slot", () => {
     ],
   );
   actions.addDayMeal(day + "/Midi");
-  assert.doesNotMatch(dialog.body, /Repas libre|Repas à l’extérieur/);
+  assert.equal(ui.mealSelection.includeCustom, false);
   actions.addMeal(day + "/Midi");
-  assert.match(dialog.body, /Repas libre/);
-  assert.match(dialog.body, /Repas à l’extérieur/);
-  s.recipes = [];
-  actions.addDayMeal(day + "/Midi");
-  assert.match(dialog.body, /Aucune recette ou préparation disponible/);
-  assert.equal(dialog.save, undefined);
+  assert.equal(ui.mealSelection.includeCustom, true);
+});
+test("Meal selection preserves the planning context", async () => {
+  const s = initial();
+  const ui = { date: day };
+  let destination, save;
+  const actions = mealActions({
+    state: () => s,
+    ui,
+    current: () => "semaine",
+    modal: (_, __, submit) => {
+      save = submit;
+      return { elements: { reuse: {} } };
+    },
+    commit: (change) => change(s),
+    actions: { go: (view) => { destination = view; } },
+  });
+  actions.addMeal(next + "/Soir");
+  assert.equal(destination, "choisir-repas");
+  actions.selectMeal("recipe/" + s.recipes[0].id);
+  await save({ date: next, slot: "Soir", count: "2", total: "2", mine: "1", reuse: "Garder en réserve" });
+  assert.equal(s.meals[0].date, next);
+  assert.equal(s.meals[0].slot, "Soir");
+  assert.equal(s.batches[0].recipe, s.recipes[0].id);
+  assert.equal(destination, "semaine");
+  validate(s);
+});
+test("Replacing a meal through selection preserves its slot", async () => {
+  const s = initial();
+  const original = newBatch(s, s.recipes[0], day, 2);
+  const meal = plan(s, day, "Midi", original, 2, 1);
+  const ui = { date: day };
+  let destination, save;
+  const actions = mealActions({
+    state: () => s,
+    ui,
+    current: () => "jour",
+    modal: (_, __, submit) => {
+      save = submit;
+      return { elements: { reuse: {} } };
+    },
+    commit: (change) => change(s),
+    actions: { go: (view) => { destination = view; } },
+  });
+  actions.replace(meal.id);
+  assert.throws(() => actions.selectMeal("batch/" + original.id), /plus disponible/);
+  actions.selectMeal("recipe/" + s.recipes[1].id);
+  await save({ date: day, slot: "Midi", count: "2", total: "2", mine: "1", reuse: "Garder en réserve" });
+  assert.equal(s.meals.length, 1);
+  assert.equal(s.meals[0].slot, "Midi");
+  assert.equal(s.batches[0].recipe, s.recipes[1].id);
+  assert.equal(destination, "jour");
+  validate(s);
+});
+test("Recipe time filters include preparation and cooking and exclude the limit", () => {
+  const s = initial();
+  s.recipes = s.recipes.slice(0, 4);
+  const times = [[4, 10.9], [5, 10], [10, 19.9], [10, 20]];
+  s.recipes.forEach((recipe, i) => {
+    [recipe.prep, recipe.time] = times[i];
+  });
+  const names = (filter) => recipeEntries(s, filter).map(({ r }) => r.id);
+  assert.deepEqual(names("veryQuick"), [s.recipes[0].id]);
+  assert.deepEqual(names("quick"), s.recipes.slice(0, 3).map((r) => r.id));
+  assert.equal(names("").length, 4);
 });
 test("Planning a recipe can still schedule its extra portions", () => {
   const s = initial();
@@ -108,6 +171,25 @@ test("Weight trends use actual measurements and a trailing seven-day average", (
   assert.deepEqual(rows[6], { date: "2026-12-07", kg: null, average: 82 });
   const later = weightSeries([{ date: "2026-12-01", kg: 70 }], "2026-12-08", 1);
   assert.deepEqual(later[0], { date: "2026-12-08", kg: null, average: null });
+});
+test("Calorie trends distinguish incomplete, missing and complete days", () => {
+  const s = initial();
+  for (const [date, kcal, complete] of [
+    ["2190-12-01", 250, true],
+    ["2190-12-02", 200, false],
+    ["2190-12-03", 300, true],
+    ["2190-12-05", 0, true],
+  ]) {
+    const meal = plan(s, date, "Midi", null, 1, 1, "Repas", kcal);
+    serve(s, meal, 1, 1);
+    if (complete) s.complete.push(date);
+  }
+  s.goals.push({ date: "2190-12-02", target: 400, maintenance: 500 });
+  const series = (mode) => calorieSeries(s, "2190-12-05", 5, mode);
+  assert.deepEqual(series("actual").map((r) => r.amount), [250, 200, 300, null, 0]);
+  assert.deepEqual(series("actual").map((r) => r.info.valid), [true, false, true, false, true]);
+  assert.deepEqual(series("target").map((r) => r.amount), [null, null, -100, null, -400]);
+  assert.deepEqual(series("maintenance").map((r) => r.amount), [null, null, -200, null, -500]);
 });
 test("Un curry, deux repas, un achat réel et une part personnelle par jour", () => {
   const s = initial(),
@@ -226,7 +308,16 @@ test("Importing a catalogue reuses known foods and skips known recipes", () => {
   );
 });
 test("The default catalogue is a valid starting state", () => {
-  validate(initial());
+  const s = initial();
+  assert.ok(
+    s.recipes.some(
+      (r) => r.name === "Pâtes carbo express aux lardons et à la crème",
+    ),
+  );
+  assert.ok(
+    s.foods.some((f) => f.name === "Riz long déjà cuit (sachet ou reste)"),
+  );
+  validate(s);
   validate(initial(true));
 });
 test("Combobox filtering ignores accents and requires every word", () => {

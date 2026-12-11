@@ -37,6 +37,7 @@ export function profile(ctx) {
       query: "",
       filter: "",
       count: null,
+      mealSelection: null,
       date:
         location.hash === "#courses" || offline
           ? sessionStorage.getItem("batch:date:" + key) || dateKey()
@@ -283,26 +284,32 @@ export function profile(ctx) {
       }
     },
     import() {
-      modal(
-        "Importer un JSON",
-        input(
-          "Fichier Batch & Co v1",
-          "file",
-          "",
-          "file",
-          'required accept=".json"',
-        ),
-        async (v) => {
-          requireThat(v.file.size <= 5 * 1024 * 1024, "Limite de 5 Mio.");
-          const data = validate(JSON.parse(await v.file.text()));
+      const picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = ".json,application/json";
+      picker.onchange = async () => {
+        const file = picker.files[0];
+        if (!file) return;
+        try {
+          requireThat(file.size <= 5 * 1024 * 1024, "Limite de 5 Mio.");
+          let json;
+          try {
+            json = JSON.parse(await file.text());
+          } catch {
+            throw Error("Ce fichier n’est pas un JSON valide.");
+          }
+          const data = validate(json);
           if (
             confirm(
               "Remplacer les données de cet espace ? Une copie précédente sera conservée.",
             )
           )
             await replace(data);
-        },
-      );
+        } catch (error) {
+          toast("Import impossible · " + error.message);
+        }
+      };
+      picker.click();
     },
     reset() {
       modal(

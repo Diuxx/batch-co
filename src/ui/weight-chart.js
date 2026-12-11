@@ -78,7 +78,7 @@ export function createWeightChart(canvas, weights, date, span, openDay) {
       },
       onClick: (event, _elements, current) => {
         const index = Math.round(current.scales.x.getValueForPixel(event.x));
-        if (points[index]) openDay(points[index].date);
+        if (points[index]) queueMicrotask(() => openDay(points[index].date));
       },
     },
   });

@@ -1,0 +1,928 @@
+{
+  "ingredients": [
+    {
+      "id": "tomate",
+      "nom": "Tomate",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "laitue",
+      "nom": "Laitue",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "oeuf",
+      "nom": "Œuf",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "beurre",
+      "nom": "Beurre doux",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "comte",
+      "nom": "Comté",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "creme",
+      "nom": "Crème fraîche entière",
+      "unite": "ml",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lait",
+      "nom": "Lait",
+      "unite": "ml",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "galette",
+      "nom": "Galette de sarrasin cuite",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "yaourt",
+      "nom": "Yaourt nature",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "moutarde",
+      "nom": "Moutarde de Dijon",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "vinaigre",
+      "nom": "Vinaigre de vin",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "huile",
+      "nom": "Huile de tournesol",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "jus_citron",
+      "nom": "Jus de citron",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poivre",
+      "nom": "Poivre moulu",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "huile_olive",
+      "nom": "Huile d’olive",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "piment",
+      "nom": "Piment d’Espelette moulu",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "baguette",
+      "nom": "Baguette",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pain_mie",
+      "nom": "Pain de mie",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lardons",
+      "nom": "Lardons fumés",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "jambon",
+      "nom": "Jambon blanc en tranches",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "boeuf_hache",
+      "nom": "Bœuf haché",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "eau",
+      "nom": "Eau",
+      "unite": "ml",
+      "rayon": "Boissons",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "petits_pois",
+      "nom": "Petits pois surgelés",
+      "unite": "g",
+      "rayon": "Surgelés",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "chocolat",
+      "nom": "Chocolat noir pâtissier",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "thon",
+      "nom": "Thon au naturel égoutté",
+      "rayon": "Épicerie salée",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "spaghetti",
+      "nom": "Spaghetti secs",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "riz_cuit",
+      "nom": "Riz long déjà cuit (sachet ou reste)",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "crevettes",
+      "nom": "Crevettes cuites décortiquées",
+      "unite": "g",
+      "rayon": "Poissonnerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lait_coco",
+      "nom": "Lait de coco",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "curry",
+      "nom": "Curry en poudre",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "cereales",
+      "nom": "Céréales de petit-déjeuner",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "wrap",
+      "nom": "Tortilla de blé",
+      "unite": "unité",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poulet_cuit",
+      "nom": "Poulet rôti cuit désossé",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "semoule",
+      "nom": "Semoule de couscous précuite",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pois_chiches",
+      "nom": "Pois chiches en conserve égouttés",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sardines",
+      "nom": "Sardines à l’huile égouttées",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "skyr",
+      "nom": "Skyr nature",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "banane",
+      "nom": "Banane",
+      "unite": "unité",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "avoine",
+      "nom": "Flocons d’avoine",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sauce_tomate",
+      "nom": "Sauce tomate cuisinée",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "haricots",
+      "nom": "Haricots rouges en conserve égouttés",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "gnocchis",
+      "nom": "Gnocchis à poêler",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pesto",
+      "nom": "Pesto au basilic",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lentilles_cuites",
+      "nom": "Lentilles en conserve égouttées",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "mais",
+      "nom": "Maïs doux en conserve égoutté",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    }
+  ],
+  "recettes": [
+    {
+      "nom": "Pâtes carbo express aux lardons et à la crème",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 13,
+      "ingredients": [
+        {
+          "id": "spaghetti",
+          "quantite": 90
+        },
+        {
+          "id": "lardons",
+          "quantite": 60
+        },
+        {
+          "id": "creme",
+          "quantite": 40
+        },
+        {
+          "id": "poivre",
+          "quantite": 0.3
+        }
+      ],
+      "etapes": [
+        "Cuire les spaghetti selon le paquet. Pendant ce temps, faire dorer les lardons à la poêle 5 minutes.",
+        "Ajouter la crème et le poivre aux lardons, chauffer 1 minute puis mélanger avec les pâtes égouttées."
+      ]
+    },
+    {
+      "nom": "Riz au thon et à la tomate",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "riz_cuit",
+          "quantite": 180
+        },
+        {
+          "id": "thon",
+          "quantite": 100
+        },
+        {
+          "id": "sauce_tomate",
+          "quantite": 100
+        }
+      ],
+      "etapes": [
+        "Chauffer la sauce avec le thon émietté dans une poêle.",
+        "Ajouter le riz et une cuillère d’eau. Remuer jusqu’à ce que le tout soit bien chaud."
+      ]
+    },
+    {
+      "nom": "Riz aux crevettes et au lait de coco",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 7,
+      "ingredients": [
+        {
+          "id": "riz_cuit",
+          "quantite": 180
+        },
+        {
+          "id": "crevettes",
+          "quantite": 130
+        },
+        {
+          "id": "lait_coco",
+          "quantite": 100
+        },
+        {
+          "id": "curry",
+          "quantite": 2
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Faire frémir le lait de coco avec le curry pendant 2 minutes. Ajouter le riz et remuer jusqu’à ce qu’il soit chaud.",
+        "Ajouter les crevettes déjà cuites juste le temps de les réchauffer. Terminer avec le jus de citron."
+      ]
+    },
+    {
+      "nom": "Céréales au lait",
+      "portions": 1,
+      "preparation_min": 1,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "cereales",
+          "quantite": 45
+        },
+        {
+          "id": "lait",
+          "quantite": 200
+        }
+      ],
+      "etapes": [
+        "Verser les céréales dans un bol puis ajouter le lait frais juste avant de manger."
+      ]
+    },
+    {
+      "nom": "Wrap au poulet sauce yaourt",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "wrap",
+          "quantite": 1
+        },
+        {
+          "id": "poulet_cuit",
+          "quantite": 100
+        },
+        {
+          "id": "yaourt",
+          "quantite": 40
+        },
+        {
+          "id": "moutarde",
+          "quantite": 5
+        },
+        {
+          "id": "laitue",
+          "quantite": 20
+        }
+      ],
+      "etapes": [
+        "Mélanger le yaourt et la moutarde puis étaler sur la tortilla.",
+        "Ajouter la laitue lavée et le poulet effiloché. Replier les côtés et rouler."
+      ]
+    },
+    {
+      "nom": "Œufs brouillés sur tartines",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "pain_mie",
+          "quantite": 60
+        },
+        {
+          "id": "beurre",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Griller le pain. Battre les œufs et les verser dans une poêle beurrée à feu doux.",
+        "Ramener doucement les œufs vers le centre jusqu’à la consistance souhaitée, puis les déposer sur les tartines."
+      ]
+    },
+    {
+      "nom": "Semoule aux pois chiches et au citron",
+      "portions": 1,
+      "preparation_min": 4,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "semoule",
+          "quantite": 65
+        },
+        {
+          "id": "pois_chiches",
+          "quantite": 120
+        },
+        {
+          "id": "tomate",
+          "quantite": 100
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 10
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 10
+        },
+        {
+          "id": "eau",
+          "quantite": 75
+        }
+      ],
+      "etapes": [
+        "Verser l’eau bouillante sur la semoule et couvrir 5 minutes, en ajustant l’eau selon le paquet.",
+        "Égrainer à la fourchette. Mélanger avec les pois chiches rincés, la tomate en dés, le citron et l’huile."
+      ]
+    },
+    {
+      "nom": "Pâtes au pesto et au poulet",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "spaghetti",
+          "quantite": 90
+        },
+        {
+          "id": "poulet_cuit",
+          "quantite": 100
+        },
+        {
+          "id": "pesto",
+          "quantite": 25
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet. Réserver deux cuillères d’eau de cuisson avant de les égoutter.",
+        "Réchauffer le poulet en morceaux avec l’eau réservée dans la casserole. Ajouter les pâtes, puis mélanger avec le pesto hors du feu."
+      ]
+    },
+    {
+      "nom": "Quesadilla jambon-comté",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "wrap",
+          "quantite": 1
+        },
+        {
+          "id": "jambon",
+          "quantite": 60
+        },
+        {
+          "id": "comte",
+          "quantite": 40
+        }
+      ],
+      "etapes": [
+        "Répartir le jambon et le fromage râpé sur une moitié de tortilla et replier.",
+        "Faire dorer à sec dans une poêle à feu moyen environ 2 minutes par face, jusqu’à ce que le fromage fonde."
+      ]
+    },
+    {
+      "nom": "Riz sauté aux œufs et aux petits pois",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "riz_cuit",
+          "quantite": 180
+        },
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "petits_pois",
+          "quantite": 70
+        },
+        {
+          "id": "huile",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Cuire les petits pois selon le paquet et les égoutter. Faire sauter le riz et les petits pois dans l’huile jusqu’à ce qu’ils soient bien chauds.",
+        "Pousser le riz sur un côté. Verser les œufs battus dans l’espace libre, les brouiller puis mélanger le tout."
+      ]
+    },
+    {
+      "nom": "Tartines de sardines au citron",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "baguette",
+          "quantite": 90
+        },
+        {
+          "id": "sardines",
+          "quantite": 100
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 8
+        },
+        {
+          "id": "moutarde",
+          "quantite": 4
+        }
+      ],
+      "etapes": [
+        "Écraser les sardines avec le citron et la moutarde.",
+        "Ouvrir la baguette en deux et répartir les sardines sur le pain."
+      ]
+    },
+    {
+      "nom": "Gnocchis poêlés au jambon",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 8,
+      "ingredients": [
+        {
+          "id": "gnocchis",
+          "quantite": 200
+        },
+        {
+          "id": "jambon",
+          "quantite": 70
+        },
+        {
+          "id": "creme",
+          "quantite": 30
+        },
+        {
+          "id": "beurre",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Faire dorer les gnocchis dans le beurre selon les indications du paquet.",
+        "Ajouter le jambon en lanières et la crème. Mélanger 1 minute à feu doux."
+      ]
+    },
+    {
+      "nom": "Chili express au bœuf",
+      "portions": 1,
+      "preparation_min": 4,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "boeuf_hache",
+          "quantite": 100
+        },
+        {
+          "id": "haricots",
+          "quantite": 130
+        },
+        {
+          "id": "sauce_tomate",
+          "quantite": 140
+        },
+        {
+          "id": "piment",
+          "quantite": 0.5
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Émietter le bœuf dans une poêle huilée et cuire à cœur en remuant.",
+        "Ajouter les haricots rincés, la sauce tomate et le piment. Laisser mijoter 5 minutes."
+      ]
+    },
+    {
+      "nom": "Bol de lentilles au thon",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "lentilles_cuites",
+          "quantite": 160
+        },
+        {
+          "id": "thon",
+          "quantite": 90
+        },
+        {
+          "id": "tomate",
+          "quantite": 100
+        },
+        {
+          "id": "moutarde",
+          "quantite": 5
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 8
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Rincer et égoutter les lentilles. Couper la tomate en dés et émietter le thon.",
+        "Mélanger moutarde, vinaigre et huile dans un bol. Ajouter les autres ingrédients et remuer."
+      ]
+    },
+    {
+      "nom": "Omelette jambon-fromage",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 6,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "jambon",
+          "quantite": 60
+        },
+        {
+          "id": "comte",
+          "quantite": 25
+        },
+        {
+          "id": "beurre",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Battre les œufs et couper le jambon en lanières. Verser les œufs dans une poêle beurrée.",
+        "Dès que les bords prennent, ajouter le jambon et le comté râpé. Laisser fondre et replier."
+      ]
+    },
+    {
+      "nom": "Œufs à la tomate minute",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "sauce_tomate",
+          "quantite": 180
+        },
+        {
+          "id": "baguette",
+          "quantite": 60
+        },
+        {
+          "id": "piment",
+          "quantite": 0.5
+        }
+      ],
+      "etapes": [
+        "Chauffer la sauce et le piment dans une petite poêle. Former deux creux et y casser les œufs.",
+        "Couvrir et cuire à feu doux 5 à 7 minutes, jusqu’à ce que les blancs soient pris. Servir avec le pain."
+      ]
+    },
+    {
+      "nom": "Skyr à la banane et aux flocons d’avoine",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "skyr",
+          "quantite": 200
+        },
+        {
+          "id": "banane",
+          "quantite": 1
+        },
+        {
+          "id": "avoine",
+          "quantite": 35
+        }
+      ],
+      "etapes": [
+        "Verser le skyr dans un bol. Couper la banane en rondelles, ajouter les flocons et mélanger."
+      ]
+    },
+    {
+      "nom": "Porridge au chocolat",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "avoine",
+          "quantite": 45
+        },
+        {
+          "id": "lait",
+          "quantite": 220
+        },
+        {
+          "id": "chocolat",
+          "quantite": 15
+        }
+      ],
+      "etapes": [
+        "Faire frémir le lait et les flocons 4 à 5 minutes à feu doux en remuant.",
+        "Hors du feu, ajouter le chocolat en morceaux et remuer pour le faire fondre."
+      ]
+    },
+    {
+      "nom": "Galette de sarrasin à l’œuf et au comté",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "galette",
+          "quantite": 1
+        },
+        {
+          "id": "oeuf",
+          "quantite": 1
+        },
+        {
+          "id": "comte",
+          "quantite": 35
+        },
+        {
+          "id": "beurre",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Réchauffer la galette à la poêle dans le beurre. Casser l’œuf au centre et étaler légèrement le blanc.",
+        "Parsemer de comté râpé. Couvrir quelques minutes jusqu’à ce que le blanc soit pris, puis replier les bords."
+      ]
+    },
+    {
+      "nom": "Salade de riz au poulet et au maïs doux",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "riz_cuit",
+          "quantite": 160
+        },
+        {
+          "id": "poulet_cuit",
+          "quantite": 100
+        },
+        {
+          "id": "mais",
+          "quantite": 60
+        },
+        {
+          "id": "tomate",
+          "quantite": 80
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 6
+        }
+      ],
+      "etapes": [
+        "Réunir le riz cuit froid, le poulet en dés, le maïs égoutté et la tomate en morceaux.",
+        "Assaisonner avec l’huile et le vinaigre puis mélanger."
+      ]
+    }
+  ]
+}

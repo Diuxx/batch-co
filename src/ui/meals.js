@@ -21,7 +21,6 @@ import {
   day,
   input,
   select,
-  combo,
   number,
   checkbox,
   button,
@@ -30,8 +29,83 @@ import {
   optional,
   fmt,
   num,
+  head,
+  icon,
+  empty,
+  options,
 } from "./components.js";
 import { lineEditor, readLines } from "./dishes.js";
+import { filterItems } from "./combobox.js";
+import { recipeEntries, recipeFilters } from "./catalog.js";
+
+function mealChoices(s, { date, replace, includeCustom }, filter = "", count) {
+  const replacedBatch = s.meals.find((m) => m.id === replace)?.batch;
+  const custom = includeCustom
+    ? [
+        ["Repas libre", "Repas libre"],
+        ["Repas à l’extérieur", "Repas à l’extérieur"],
+      ]
+    : [];
+  const batches = s.batches
+    .filter(
+      (b) =>
+        free(s, b) > 0 &&
+        b.date <= date &&
+        b.id !== replacedBatch,
+    )
+    .sort((a, b) => Number(b.ready) - Number(a.ready))
+    .map((b) => [
+      "batch/" + b.id,
+      (b.ready ? "Prêt" : "Prévu") +
+        " · " +
+        b.name +
+        " · " +
+        num(free(s, b)) +
+        " portions",
+    ]);
+  let recipes = recipeEntries(s, filter, count).map(({ r }) => r);
+  if (filter !== "suggest")
+    recipes = recipes.toSorted((a, b) => a.name.localeCompare(b.name, "fr"));
+  return [
+    custom,
+    batches,
+    recipes.map((r) => ["recipe/" + r.id, r.name]),
+  ];
+}
+
+export function mealSelection(s, ui) {
+  const selection = ui.mealSelection;
+  if (!selection)
+    return (
+      head("Choisir un repas") +
+      empty("Retourne au planning pour choisir un repas.") +
+      button("go", "Ma semaine", "semaine")
+    );
+  const groups = mealChoices(s, selection, ui.filter, ui.count || s.settings.people)
+    .map((entries) => filterItems(entries, ui.query ?? ""));
+  const results = groups
+    .map((entries, i) => {
+      if (!entries.length && i !== 2) return "";
+      const rows = entries
+        .map(([value, label]) =>
+          button(
+            "selectMeal",
+            `<strong>${esc(label)}</strong>${icon("ChevronRight")}`,
+            value,
+            "plain app-row food-row",
+          ),
+        )
+        .join("");
+      return `<section class="food-group"><h2>${["Autres repas", "Préparations disponibles", "Recettes"][i]}</h2>${rows || empty("Aucune recette trouvée.")}</section>`;
+    })
+    .join("");
+  return (
+    `<div class="food-page">${button("cancelMealSelection", icon("ChevronLeft") + " Retour", "", "plain")}` +
+    head("Choisir un repas", "", selection.slot + " · " + fmt(selection.date)) +
+    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un repas" placeholder="Rechercher un repas" autocomplete="off" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer les recettes">${options(recipeFilters, ui.filter)}</select></div>` +
+    `<div id="results">${results}</div></div>`
+  );
+}
 const parts = (total, mine) =>
   row(
     number("Total à servir", "total", total),
@@ -56,7 +130,7 @@ function linkSolo(form, solo) {
 }
 export function mealActions(ctx) {
   const { state, ui, modal, commit, actions } = ctx;
-  function schedule(date, slot, choice, replace = "") {
+  function schedule(date, slot, choice, replace = "", origin = "") {
     const s = state(),
       { people, mine } = s.settings;
     const [type, key] = choice.split("/");
@@ -90,8 +164,8 @@ export function mealActions(ctx) {
         custom +
         parts(total, Math.min(mine, total)) +
         extra,
-      (v) =>
-        commit((s) => {
+      async (v) => {
+        await commit((s) => {
           if (replace) removeMeal(s, find(s.meals, replace));
           const b = recipe
             ? newBatch(s, recipe, v.date, +v.count)
@@ -120,7 +194,12 @@ export function mealActions(ctx) {
             rest,
             Math.min(rest, m.mine),
           );
-        }, v.date),
+        }, v.date);
+        if (origin) {
+          ui.mealSelection = null;
+          actions.go(origin);
+        }
+      },
       "Planifier",
     );
     if (recipe)
@@ -130,41 +209,16 @@ export function mealActions(ctx) {
     linkSolo(form, people === 1 && total === 1);
   }
   function pick(date, slot, replace = "", includeCustom = true) {
-    const s = state();
-    const choices = s.batches
-      .filter(
-        (b) =>
-          free(s, b) > 0 &&
-          b.date <= date &&
-          b.id !== (replace ? find(s.meals, replace).batch : ""),
-      )
-      .sort((a, b) => Number(b.ready) - Number(a.ready))
-      .map((b) => [
-        "batch/" + b.id,
-        (b.ready ? "Prêt" : "Prévu") +
-          " · " +
-          b.name +
-          " · " +
-          num(free(s, b)) +
-          " portions",
-      ]);
-    choices.push(
-      ...s.recipes.map((r) => ["recipe/" + r.id, "Recette · " + r.name]),
-    );
-    if (includeCustom) choices.push("Repas libre", "Repas à l’extérieur");
-    if (!choices.length) {
-      modal(
-        slot + " · " + fmt(date),
-        "<p>Aucune recette ou préparation disponible.</p>",
-      );
-      return;
-    }
-    modal(
-      slot + " · " + fmt(date),
-      combo("Choisir un repas", "choice", choices, [choices[0]].flat()[0]),
-      (v) => schedule(date, slot, v.choice, replace),
-      "Continuer",
-    );
+    ui.mealSelection = {
+      date,
+      slot,
+      replace,
+      includeCustom,
+      origin: ctx.current(),
+    };
+    ui.query = "";
+    ui.filter = "";
+    actions.go("choisir-repas");
   }
   function dependents(m) {
     if (!m.batch) return "";
@@ -223,6 +277,26 @@ export function mealActions(ctx) {
   return {
     addMeal: (key) => pick(...key.split("/")),
     addDayMeal: (key) => pick(...key.split("/"), "", false),
+    cancelMealSelection() {
+      const origin = ui.mealSelection?.origin ?? "semaine";
+      ui.mealSelection = null;
+      actions.go(origin);
+    },
+    selectMeal(choice) {
+      const selection = ui.mealSelection;
+      requireThat(selection, "Sélection de repas indisponible.");
+      requireThat(
+        mealChoices(state(), selection).flat().some(([value]) => value === choice),
+        "Ce repas n’est plus disponible.",
+      );
+      schedule(
+        selection.date,
+        selection.slot,
+        choice,
+        selection.replace,
+        selection.origin,
+      );
+    },
     addFreeMeal: (key) => schedule(...key.split("/"), "Repas libre"),
     addOutsideMeal: (key) => schedule(...key.split("/"), "Repas à l’extérieur"),
     planBatch: (key) => schedule(ui.date, "Midi", "batch/" + key),

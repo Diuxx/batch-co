@@ -365,6 +365,9 @@ form > button + button {
 .split > * {
   min-width: 0;
 }
+.split > aside {
+  align-self: start;
+}
 
 /* Recipe cards (collection grid). */
 .recipe {
@@ -424,13 +427,7 @@ progress {
 }
 
 /* Trends chart. */
-.chart {
-  color: var(--color-accent);
-  width: 100%;
-  height: 170px;
-  cursor: pointer;
-}
-.weight-chart {
+.trend-chart {
   position: relative;
   height: 170px;
   cursor: pointer;
