@@ -600,7 +600,7 @@ form ol {
   text-align: right;
 }
 .food-unit {
-  min-width: 3ch;
+  width: 6ch;
   color: var(--color-text-secondary);
 }
 .food-line .combo .combo-list {
