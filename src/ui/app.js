@@ -253,7 +253,7 @@ function render() {
     (ui.offline
       ? ""
       : button("go", icon("Settings") + " Paramètres", "parametres")) +
-    (!ui.offline && !ui.key.startsWith("user:")
+    (!ui.offline && !ui.logoutPending && !ui.key.startsWith("user:")
       ? button("login", icon("UserRound") + " Connexion Google")
       : "") +
     (ui.offline
@@ -265,9 +265,11 @@ function render() {
   avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
   if (ui.picture) avatar.setAttribute("image", ui.picture);
   else avatar.removeAttribute("image");
-  const banner = ui.offline
-    ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
-    : "";
+  const banner = ui.logoutPending
+    ? "Déconnexion Google non confirmée. " + button("logout", "Réessayer")
+    : ui.offline
+      ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
+      : "";
   if (weightChart) {
     weightChart.destroy();
     weightChart = null;
@@ -340,8 +342,8 @@ async function remove(message, change) {
 }
 function go(view) {
   close();
-  location.hash = view;
-  render();
+  if (location.hash === "#" + view) render();
+  else location.hash = view;
 }
 function setDate(date) {
   ui.date = date;
@@ -457,7 +459,33 @@ document.addEventListener("submit", (e) => {
     actions[form.dataset.submit](Object.fromEntries(new FormData(form)), form),
   );
 });
-window.addEventListener("hashchange", () => {
+function dirtyRecipe() {
+  return main.querySelector(".recipe-form[data-dirty]");
+}
+function markRecipeDirty(event) {
+  const form = event.target.closest(".recipe-form");
+  if (form) form.dataset.dirty = "true";
+}
+main.addEventListener("input", markRecipeDirty);
+main.addEventListener("change", markRecipeDirty);
+main.addEventListener(
+  "click",
+  (event) => {
+    if (event.target.closest('[data-action="removeLine"]'))
+      markRecipeDirty(event);
+  },
+  true,
+);
+window.addEventListener("beforeunload", (event) => {
+  if (!dirtyRecipe()) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+window.addEventListener("hashchange", (event) => {
+  if (dirtyRecipe() && !confirm("Quitter sans enregistrer la recette ?")) {
+    history.replaceState(null, "", event.oldURL);
+    return;
+  }
   ui.filter = "";
   ui.query = "";
   close();
@@ -466,13 +494,14 @@ window.addEventListener("hashchange", () => {
 });
 window.addEventListener("storage", (e) => {
   if (
-    ["batch:google", "batch:offline"].includes(e.key) &&
-    ui.key?.startsWith("user:")
+    (e.key === "batch:pending-logout" && ui.logoutPending) ||
+    (["batch:google", "batch:offline"].includes(e.key) &&
+      ui.key?.startsWith("user:"))
   )
     location.reload();
 });
 window.addEventListener("focus", () => {
-  if (!busy) account.refresh().catch(report);
+  if (!busy && !ui.offline) account.refresh().catch(report);
 });
 window.addEventListener("offline", renderStorageStatus);
 window.addEventListener("nicolabz-theme-change", () => {
@@ -481,7 +510,7 @@ window.addEventListener("nicolabz-theme-change", () => {
 });
 window.addEventListener("online", () => {
   renderStorageStatus();
-  if (!busy) account.refresh().catch(report);
+  if (!busy) run(account.refresh);
 });
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();

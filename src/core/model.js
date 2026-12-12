@@ -31,7 +31,7 @@ export function monthGrid(d) {
   const start = monday(firstKey),
     end = add(monday(lastKey), 6);
   const weeks = [];
-  for (let cursor = start; cursor <= end; ) {
+  for (let cursor = start; cursor <= end;) {
     const week = [];
     for (let i = 0; i < 7; i++, cursor = add(cursor, 1)) week.push(cursor);
     weeks.push(week);
@@ -66,10 +66,12 @@ export const isPending = (meal, today = dateKey()) =>
 // Keep the original plan for corrections, even when its first slot has passed.
 export function preparationDate(s, batch, today = dateKey()) {
   if (batch.ready || batch.date >= today) return batch.date;
-  return mealsFor(s, batch)
-    .filter((meal) => isPending(meal, today))
-    .map((meal) => meal.date)
-    .sort()[0] ?? null;
+  return (
+    mealsFor(s, batch)
+      .filter((meal) => isPending(meal, today))
+      .map((meal) => meal.date)
+      .sort()[0] ?? null
+  );
 }
 
 export const free = (s, b, today = dateKey()) =>
@@ -81,11 +83,16 @@ export const free = (s, b, today = dateKey()) =>
           .map((m) => m.total),
       ),
   );
-export const stock = (s, key) =>
+export function expired(item, date = dateKey()) {
+  return Boolean(item.until && item.until < date);
+}
+
+export const stock = (s, key, date = dateKey()) =>
   s.lots
-    .filter((l) => l.food === key)
+    .filter((l) => l.food === key && !expired(l, date))
     .sort((a, b) => (a.until || "9999").localeCompare(b.until || "9999"));
-export const available = (s, key) => sum(stock(s, key).map((l) => l.qty ?? 0));
+export const available = (s, key, date = dateKey()) =>
+  sum(stock(s, key, date).map((l) => l.qty ?? 0));
 export const scaled = (recipe, count) =>
   recipe.lines.map((l) => ({
     ...l,
@@ -105,7 +112,6 @@ export function newBatch(s, r, date, count) {
     id: id(),
     recipe: r.id,
     name: r.name,
-    photo: r.photo,
     date,
     count,
     ready: false,
@@ -150,11 +156,11 @@ export function removeMeal(s, m) {
       .map((x) => x.date)
       .sort()[0];
 }
-export function cook(s, b, allowMissing = false) {
+export function cook(s, b, allowMissing = false, today = dateKey()) {
   requireThat(!b.ready, "Plat déjà cuisiné.");
   for (const l of b.lines) {
     let needed = l.qty;
-    for (const lot of stock(s, l.food)) {
+    for (const lot of stock(s, l.food, b.date > today ? b.date : today)) {
       if (lot.qty === null) continue;
       const taken = Math.min(needed, lot.qty);
       lot.qty = round(lot.qty - taken);
@@ -187,9 +193,6 @@ export function energy(s, m) {
   return kcal === null ? null : (kcal * m.mine) / b.count;
 }
 export function summary(s, date, today = dateKey()) {
-  // A day that has ended closes itself: meals still not served are cancelled
-  // and left out of every total.
-  const past = date < today;
   const meals = s.meals.filter((m) => m.date === date);
   const eaten = meals.filter((m) => m.done).map((m) => energy(s, m));
   const planned = meals
@@ -200,8 +203,7 @@ export function summary(s, date, today = dateKey()) {
       .filter((g) => g.date <= date)
       .sort((a, b) => b.date.localeCompare(a.date))[0] ?? {};
   const partial = eaten.includes(null);
-  const recorded = meals.some((m) => m.done && m.mine > 0);
-  const closed = s.complete.includes(date) || (past && recorded);
+  const closed = s.complete.includes(date);
   return {
     goals,
     closed,
@@ -212,21 +214,41 @@ export function summary(s, date, today = dateKey()) {
     valid: closed && !partial && !planned.length,
   };
 }
+// Project consumption in cooking order without changing actual stock.
+function missingQuantity(needs, lots) {
+  const remaining = lots.map((lot) => lot.qty ?? 0);
+  let missing = 0;
+  for (const need of needs) {
+    let required = need.qty;
+    for (const [i, lot] of lots.entries()) {
+      if (!required) break;
+      if (expired(lot, need.date)) continue;
+      const used = Math.min(required, remaining[i]);
+      remaining[i] = round(remaining[i] - used);
+      required = round(required - used);
+    }
+    missing += required;
+  }
+  return round(missing);
+}
+
 export function shopping(s, week, today = dateKey()) {
-  const planned = s.batches.filter((batch) => {
-    if (batch.ready) return false;
-    const date = preparationDate(s, batch, today);
-    return date !== null && monday(date) === week;
-  });
+  const planned = s.batches
+    .filter((batch) => !batch.ready)
+    .map((batch) => ({ batch, date: preparationDate(s, batch, today) }))
+    .filter(({ date }) => date && monday(date) === week)
+    .sort((a, b) => a.date.localeCompare(b.date));
   const rows = [];
   for (const food of s.foods) {
-    const needs = planned.flatMap((b) =>
+    const needs = planned.flatMap(({ batch: b, date }) =>
       b.lines
         .filter((l) => l.food === food.id)
-        .map((l) => ({ name: b.name, qty: l.qty })),
+        .map((l) => ({ name: b.name, qty: l.qty, date })),
     );
-    const have = available(s, food.id);
-    const qty = round(sum(needs.map((n) => n.qty)) - have);
+    if (!needs.length) continue;
+    const lots = stock(s, food.id, needs[0].date);
+    const qty = missingQuantity(needs, lots);
+    const have = round(sum(needs.map((n) => n.qty)) - qty);
     if (qty > 0)
       rows.push({
         key: food.id,
@@ -235,9 +257,9 @@ export function shopping(s, week, today = dateKey()) {
         aisle: food.aisle,
         unit: food.unit,
         qty,
-        needs,
+        needs: needs.map(({ name, qty }) => ({ name, qty })),
         have,
-        verify: stock(s, food.id).some((l) => l.qty === null),
+        verify: lots.some((l) => l.qty === null),
       });
   }
   for (const extra of s.extras.filter((e) => e.week === week))

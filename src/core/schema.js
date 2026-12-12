@@ -1,5 +1,14 @@
 import { z } from "zod";
-import { dateKey, find, free, requireThat, slots, monday, mealsFor } from "./model.js";
+import {
+  dateKey,
+  find,
+  free,
+  isPending,
+  requireThat,
+  slots,
+  monday,
+  mealsFor,
+} from "./model.js";
 const id = z.uuid(),
   name = z.string().trim().min(1).max(160),
   date = z.iso.date().refine((d) => d >= "1900" && d < "2200"),
@@ -15,10 +24,6 @@ const dish = {
   id,
   name,
   count: positive,
-  photo: z
-    .string()
-    .max(200000)
-    .regex(/^(?:[0-7]|data:image\/webp;base64,[A-Za-z0-9+/=]+)?$/),
   lines: list(obj({ food: id, qty: positive })).min(1),
 };
 const item = {
@@ -114,7 +119,8 @@ export function validate(input, today = dateKey()) {
   for (const d of s.complete) {
     const meals = s.meals.filter((m) => m.date === d);
     requireThat(
-      meals.every((m) => m.done) && meals.some((m) => m.mine > 0),
+      !meals.some((m) => isPending(m, today)) &&
+        meals.some((m) => m.done && m.mine > 0),
       "Journée clôturée incohérente.",
     );
   }

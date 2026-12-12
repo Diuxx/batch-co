@@ -10,6 +10,7 @@ import { esc, button, primary, input } from "./components.js";
 const api = new IdentityApi({ baseUrl, appId });
 const trusted = "batch:offline";
 const active = "batch:google";
+const pendingLogout = "batch:pending-logout";
 function userKey(session) {
   const id = session?.user?.id;
   const validId =
@@ -41,7 +42,8 @@ export function profile(ctx) {
       count: null,
       mealSelection: null,
       recipeEdit: null,
-      nicknameAsked: false,
+      nicknameAsked: sessionStorage.getItem("batch:nickname:" + key) === "seen",
+      logoutPending: !!localStorage.getItem(pendingLogout),
       date:
         location.hash === "#courses" || offline
           ? sessionStorage.getItem("batch:date:" + key) || dateKey()
@@ -70,7 +72,7 @@ export function profile(ctx) {
     const key = userKey(session);
     if (!key) {
       detach();
-      await open("guest");
+      if (ui.offline) await open("guest");
       throw Error("Session Google absente ou expirée.");
     }
     if (localStorage.getItem(trusted) !== key) localStorage.removeItem(trusted);
@@ -186,7 +188,7 @@ export function profile(ctx) {
         ) +
         button("adopt", "Copier les données invitées") +
         button("logout", "Déconnexion Google");
-    } else body += primary("login", "Connexion Google");
+    } else if (!ui.logoutPending) body += primary("login", "Connexion Google");
     modal(
       "Mon espace",
       '<div class="stack">' +
@@ -206,7 +208,7 @@ export function profile(ctx) {
     );
   const saveNickname = (v) =>
     ctx.commit((s) => {
-      s.settings.nickname = v.nickname.trim();
+      s.settings.nickname = v.nickname.trim() || "Invité";
     });
   return {
     async start() {
@@ -216,6 +218,7 @@ export function profile(ctx) {
         url.searchParams.delete("auth");
         history.replaceState(null, "", url);
       }
+      if (localStorage.getItem(pendingLogout)) return open("guest");
       const key = localStorage.getItem(active);
       if (!callback && !key && sessionStorage.getItem("batch:demo"))
         return open("demo");
@@ -235,25 +238,22 @@ export function profile(ctx) {
       }
     },
     async refresh() {
-      if (!ui.key?.startsWith("user:") || ui.offline || !navigator.onLine)
-        return;
+      if (!ui.key?.startsWith("user:") || !navigator.onLine) return;
       await verifySession();
+      if (ui.offline) {
+        ui.offline = false;
+        ui.owner = session.user.name || session.user.email || "Compte Google";
+        ui.picture = /^https:\/\//.test(session.user.picture)
+          ? session.user.picture
+          : null;
+        render();
+      }
     },
     account,
     nickname() {
-      const dialog = document.querySelector("wa-dialog");
+      // Dismissal is a tab preference. Only submitting changes the profile.
+      sessionStorage.setItem("batch:nickname:" + ui.key, "seen");
       modal("Choisis ton pseudo", nicknameField(), saveNickname);
-      // Dismissing the prompt keeps the default name instead of asking again.
-      dialog.addEventListener(
-        "wa-after-hide",
-        (event) => {
-          if (event.target === dialog && !ctx.state().settings.nickname)
-            ctx.commit((s) => {
-              s.settings.nickname = "Invité";
-            });
-        },
-        { once: true },
-      );
     },
     connect,
     login() {
@@ -273,9 +273,17 @@ export function profile(ctx) {
       await connect();
     },
     async logout() {
+      localStorage.setItem(pendingLogout, "1");
       detach();
       await open("guest");
-      await api.logout();
+      try {
+        await api.logout();
+      } catch (error) {
+        if (error.status !== 401) throw error;
+      }
+      localStorage.removeItem(pendingLogout);
+      ui.logoutPending = false;
+      render();
       toast("Déconnexion confirmée.");
     },
     trust() {
@@ -320,7 +328,8 @@ export function profile(ctx) {
     import() {
       pickJson(ctx, async (json) => {
         const data = validate(json);
-        if (confirm("Remplacer les données de cet espace ?")) await replace(data);
+        if (confirm("Remplacer les données de cet espace ?"))
+          await replace(data);
       });
     },
     reset() {

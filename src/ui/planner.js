@@ -8,6 +8,7 @@ import {
   summary,
   mealsFor,
   preparationDate,
+  expired,
   isPending,
 } from "../core/model.js";
 import {
@@ -16,7 +17,7 @@ import {
   num,
   kcal,
   qty,
-  photo,
+  dishIcon,
   button,
   primary,
   badge,
@@ -40,6 +41,9 @@ function mealCard(s, m, daily) {
     style = "mint";
   } else if (!isPending(m)) {
     note = "Non servi";
+  } else if (b?.ready && expired(b, m.date)) {
+    note = "Date dépassée · à remplacer";
+    style = "gold";
   } else if (b?.ready) {
     note = "Réchauffer " + qty(m.total, "portion") + " · " + fmt(b.date);
     style = "mint";
@@ -52,7 +56,7 @@ function mealCard(s, m, daily) {
     detail += " " + badge(kcal(energy(s, m)));
   return button(
     "meal",
-    photo(b) +
+    dishIcon(b) +
       "<span><strong>" +
       esc(m.name) +
       "</strong>" +
@@ -72,7 +76,9 @@ export function week(s, ui) {
       (slot === "Matin" && s.settings.breakfast) ||
       meals.some((m) => m.slot === slot),
   );
-  const cooking = s.batches.filter((b) => days.includes(preparationDate(s, b))).length;
+  const cooking = s.batches.filter((b) =>
+    days.includes(preparationDate(s, b)),
+  ).length;
   const rows = days
     .map((d) => {
       const cells = shown
@@ -162,11 +168,11 @@ export function today(s, ui) {
     .filter((w) => w.date <= d)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   const calories = s.settings.nutrition
-    ? `<strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : ""}</p>`
+    ? `<strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : d < dateKey() ? "Journée non confirmée" : ""}</p>`
     : "";
   const overview =
     s.settings.nutrition || s.settings.weight
-      ? `<section class="nz-panel nz-panel-compact${s.settings.nutrition ? " accent" : ""}"><div class="between"><h2>${icon(s.settings.nutrition ? "Flame" : "Scale")} Bilan du jour</h2>${s.settings.weight ? `<small>${weight ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</small>` : ""}</div>${calories}<div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition && d >= dateKey() ? button("complete", s.complete.includes(d) ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div></section>`
+      ? `<section class="nz-panel nz-panel-compact${s.settings.nutrition ? " accent" : ""}"><div class="between"><h2>${icon(s.settings.nutrition ? "Flame" : "Scale")} Bilan du jour</h2>${s.settings.weight ? `<small>${weight ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</small>` : ""}</div>${calories}<div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition && d <= dateKey() ? button("complete", s.complete.includes(d) ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div></section>`
       : "";
   const meals = s.meals.filter((m) => m.date === d);
   const next = slots.flatMap((slot) =>

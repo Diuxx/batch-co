@@ -328,7 +328,7 @@ test("Combobox filtering ignores accents and requires every word", () => {
   assert.deepEqual(filterItems(items, "frais epi").map(([v]) => v), ["2"]);
   assert.equal(filterItems(items, "").length, 3);
 });
-test("Une journée passée se clôt seule et ignore les repas non servis", () => {
+test("Past days exclude missed meals and require explicit confirmation", () => {
   const s = initial();
   for (const f of s.foods) f.kcal = 100;
   const b = newBatch(s, s.recipes[0], day, 2);
@@ -340,7 +340,13 @@ test("Une journée passée se clôt seule et ignore les repas non servis", () =>
   assert.equal(before.valid, false);
   assert.equal(before.forecast > before.actual, true);
   const after = summary(s, day, next);
-  assert.equal(after.valid, true);
+  assert.equal(after.valid, false);
+  assert.equal(after.closed, false);
+  s.complete.push(day);
+  validate(s, next);
+  assert.equal(summary(s, day, next).valid, true);
+  serve(s, served, 1, 1);
+  assert.equal(summary(s, day, next).closed, false);
   assert.equal(after.forecast, after.actual);
   assert.equal(summary(s, next, next).closed, false);
   assert.equal(summary(s, "2026-12-01", next).closed, false);
@@ -481,4 +487,37 @@ test("A remaining half portion can be scheduled and served without rounding up",
   serve(s, s.meals.at(-1), 0.5, 0.5);
   validate(s, next);
   assert.equal(remaining(s, batch), 0);
+});
+
+test("Only stock usable on each cooking date offsets shopping needs", () => {
+  const s = initial();
+  const recipe = s.recipes[0];
+  const food = recipe.lines[0].food;
+  recipe.lines = [{ food, qty: 100 }];
+  for (const date of [day, next]) {
+    const batch = newBatch(s, recipe, date, recipe.count);
+    plan(s, date, "Midi", batch, 1, 1);
+  }
+  for (const [qty, until] of [[300, "2026-12-06"], [150, day], [25, ""]]) {
+    s.lots.push({ id: id(), food, qty, until, place: "Frigo" });
+  }
+  assert.equal(available(s, food, day), 175);
+  assert.equal(available(s, food, next), 25);
+  assert.equal(shopping(s, day, day)[0].qty, 75);
+  cook(s, s.batches[0], false, day);
+  assert.equal(s.lots[0].qty, 300);
+  assert.equal(s.lots[1].qty, 50);
+  assert.equal(shopping(s, day, next)[0].qty, 75);
+});
+
+test("Recipe searches combine name and ingredient terms with the active filter", () => {
+  const s = initial();
+  const recipe = s.recipes[0];
+  recipe.name = "Bol maison";
+  recipe.fav = true;
+  s.foods.find((food) => food.id === recipe.lines[0].food).name = "Épinards";
+  const results = () => recipeEntries(s, "fav", 2, "epinards BOL");
+  assert.deepEqual(results().map(({ r }) => r.id), [recipe.id]);
+  recipe.fav = false;
+  assert.deepEqual(results(), []);
 });

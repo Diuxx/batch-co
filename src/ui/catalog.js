@@ -1,5 +1,6 @@
 import {
   available,
+  expired,
   scaled,
   calories,
   stock,
@@ -15,7 +16,7 @@ import {
   small,
   head,
   badge,
-  photo,
+  dishIcon,
   empty,
   esc,
   icon,
@@ -25,7 +26,7 @@ import {
   qty,
   options,
 } from "./components.js";
-import { filterItems } from "./combobox.js";
+import { filterItems, searchMatcher } from "./combobox.js";
 const norm = (v) =>
   v
     .normalize("NFD")
@@ -37,7 +38,7 @@ function filters(ui, choices) {
   return `<div class="filters catalog-filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select></div>`;
 }
 export const recipeFilters = [
-  ["", "Toutes"],
+  ["", "Toutes les recettes"],
   ["fav", "Favoris"],
   ["ready", "Réalisables maintenant"],
   ["one", "Un ingrédient manquant"],
@@ -46,7 +47,19 @@ export const recipeFilters = [
   ["suggest", "Selon mes réserves"],
 ];
 
-export function recipeEntries(s, filter, count = s.settings.people) {
+export function dishSearchText(s, dish) {
+  return [
+    dish.name,
+    ...dish.lines.map((line) => find(s.foods, line.food).name),
+  ].join(" ");
+}
+
+export function recipeEntries(
+  s,
+  filter,
+  count = s.settings.people,
+  query = "",
+) {
   const list = s.recipes
     .map((r) => {
       const lines = scaled(r, count);
@@ -71,21 +84,18 @@ export function recipeEntries(s, filter, count = s.settings.people) {
     list.sort(
       (a, b) => a.missing - b.missing || Number(b.urgent) - Number(a.urgent),
     );
-  return list;
+  if (!query.trim()) return list;
+  const matchesQuery = searchMatcher(query);
+  return list.filter(({ r }) => matchesQuery(dishSearchText(s, r)));
 }
 
 export function recipes(s, ui) {
   const count = ui.count || s.settings.people;
-  const list = recipeEntries(s, ui.filter, count).filter(({ r }) =>
-    matches(
-      [r.name, ...r.lines.map((l) => find(s.foods, l.food).name)].join(" "),
-      ui.query,
-    ),
-  );
+  const list = recipeEntries(s, ui.filter, count, ui.query);
   const cards = list
     .map(({ r, missing, urgent }) => {
       const total = calories(s, r.lines);
-      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${photo(r)}${button("favorite", icon("Heart"), r.id, r.fav ? "selected square" : "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
+      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${dishIcon(r)}${button("favorite", icon("Heart"), r.id, r.fav ? "selected square" : "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
     })
     .join("");
   return (
@@ -156,9 +166,14 @@ export function reserves(s, ui) {
         : qty(remaining(s, item), "portion");
       const detail = food
         ? ""
-        : ` · ${num(remaining(s, item) - free(s, item))} prévues · ${num(free(s, item))} disponibles · préparé le ${fmt(item.date)}`;
+        : expired(item)
+          ? " · indisponible"
+          : ` · ${num(remaining(s, item) - free(s, item))} prévues · ${num(free(s, item))} disponibles · préparé le ${fmt(item.date)}`;
       const date = item.until
-        ? badge(fmt(item.until), soon(item.until) ? "gold" : "")
+        ? badge(
+            (expired(item) ? "Date dépassée · " : "") + fmt(item.until),
+            soon(item.until) ? "gold" : "",
+          )
         : "";
       const body = `<span><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small></span>${date}${icon("ChevronRight")}`;
       return {

@@ -1,9 +1,8 @@
 import { build } from "esbuild";
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 export default function (config) {
   for (const file of [
-    "photos",
     "manifest.json",
     "icon-192.png",
     "icon-512.png",
@@ -30,7 +29,6 @@ export default function (config) {
       "icon-192.png",
       "icon-512.png",
       "icon-maskable-512.png",
-      ...(await readdir("src/photos")).map((f) => "photos/" + f),
     ];
     const template = await readFile("src/worker.js", "utf8");
     const hash = createHash("sha256").update(template);

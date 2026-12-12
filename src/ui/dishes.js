@@ -4,6 +4,7 @@ import {
   scaled,
   calories,
   available,
+  expired,
   free,
   requireThat,
   round,
@@ -23,7 +24,7 @@ import {
   day,
   optional,
   field,
-  photo,
+  dishIcon,
   icon,
   combo,
   foodLine,
@@ -34,8 +35,8 @@ import {
 import { addOption } from "./combobox.js";
 import { importCatalog } from "../core/recipe-import.js";
 import { pickJson } from "./json-import.js";
-export const foodOptions = (s) =>
-  s.foods.map((f) => [f.id, f.name + " · " + f.unit]);
+const foodLabel = (f) => f.name + " · " + f.unit;
+export const foodOptions = (s) => s.foods.map((f) => [f.id, foodLabel(f)]);
 function foodFields(s, f = {}, prefix = "") {
   return (
     input("Nom", prefix + "name", f.name, "text", prefix ? "" : "required") +
@@ -57,7 +58,7 @@ function foodFields(s, f = {}, prefix = "") {
   );
 }
 export function lineEditor(s, lines) {
-  const entries = s.foods.map((f) => [f.id, f.name]);
+  const entries = foodOptions(s);
   const units = Object.fromEntries(s.foods.map((f) => [f.id, f.unit]));
   return (
     '<div id="lines">' +
@@ -85,7 +86,15 @@ export function readLines(s, form) {
     "Clique sur « Créer et ajouter » ou efface le nom du nouvel ingrédient.",
   );
   return [...form.querySelectorAll(".ingredient")]
-    .filter((el) => el.querySelector("[name=food]").value)
+    .filter((el) => {
+      if (el.querySelector("[name=food]").value) return true;
+      requireThat(
+        !el.querySelector(".combo-input").value.trim() &&
+          el.querySelector("[name=qty]").value === "",
+        "Sélectionne un ingrédient ou retire la ligne incomplète.",
+      );
+      return false;
+    })
     .map((el) => {
       const food = find(s.foods, el.querySelector("[name=food]").value);
       const qty = +el.querySelector("[name=qty]").value;
@@ -165,7 +174,7 @@ export function dishes(ctx) {
       const data = structuredClone(state());
       data.foods.push(f);
       ui.record = await ctx.write(ui.key, ui.record, { data });
-      const label = f.name;
+      const label = foodLabel(f);
       const template = form.querySelector("template");
       for (const lineEl of [
         ...form.querySelectorAll(".food-line"),
@@ -245,7 +254,7 @@ export function dishes(ctx) {
         .join("");
       const form = modal(
         r.name,
-        photo(r) +
+        dishIcon(r) +
           "<p>Préparation · " +
           r.prep +
           " min &nbsp; Cuisson · " +
@@ -286,7 +295,6 @@ export function dishes(ctx) {
       actions.go(key ? "editer-recette/" + key : "editer-recette");
     },
     cancelRecipeEdit() {
-      ui.recipeEdit = null;
       actions.go("recettes");
     },
     async saveRecipe(v, form) {
@@ -296,7 +304,6 @@ export function dishes(ctx) {
         const existing = edit.key ? find(s.recipes, edit.key) : null;
         const recipe = {
           name: v.name,
-          photo: existing?.photo ?? "",
           steps: v.steps,
           count: +v.count,
           prep: +v.prep,
@@ -329,7 +336,6 @@ export function dishes(ctx) {
     async deleteRecipe(key) {
       if (!confirm("Supprimer la recette ? Les préparations sont conservées."))
         return;
-      ui.recipeEdit = null;
       await commit((s) => {
         s.recipes = s.recipes.filter((r) => r.id !== key);
       });
@@ -415,7 +421,9 @@ export function dishes(ctx) {
             "waste",
             0,
           ) +
-          (free(s, b) ? button("planBatch", "Prévoir un repas", key) : ""),
+          (!expired(b) && free(s, b)
+            ? button("planBatch", "Prévoir un repas", key)
+            : ""),
         (v) =>
           commit((s) =>
             Object.assign(find(s.batches, key), {

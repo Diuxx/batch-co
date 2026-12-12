@@ -115,10 +115,8 @@ const badgeStyles = { mint: "nz-badge-success", gold: "app-badge-warning" };
 export const badge = (label, style = "") =>
   `<span class="nz-badge ${badgeStyles[style] ?? ""}">${esc(label)}</span>`;
 export const empty = (message) => `<p class="empty">${message}</p>`;
-export const photo = (d) =>
-  d?.photo
-    ? `<img class="photo" alt="" src="${d.photo.length === 1 ? "photos/" + d.photo + ".webp" : esc(d.photo)}">`
-    : `<span class="photo placeholder">${icon(d ? "CookingPot" : "Utensils")}</span>`;
+export const dishIcon = (dish) =>
+  `<span class="dish-icon">${icon(dish ? "CookingPot" : "Utensils")}</span>`;
 export const head = (title, tools = "", sub = "") =>
   `<div class="nz-page-header"><div><h1>${title}</h1>${sub ? "<p>" + sub + "</p>" : ""}</div><div class="nz-page-actions nz-form-panel">${tools}</div></div>`;
 export function dates(d, weekly = true) {

@@ -1,7 +1,7 @@
 /* Batch & Co application-specific styles.
    Colors, radii, spacing and controls reuse the Nicolabz Design System
    tokens and components (src/nz/). Only business-specific layout (weekly
-   calendar, shopping checklist, charts, photos) is defined here. */
+   calendar, shopping checklist, charts, dish icons) is defined here. */
 * {
   box-sizing: border-box;
 }
@@ -263,15 +263,11 @@ form > button + button {
   );
 }
 
-/* Photos and placeholders. */
-.photo {
-  object-fit: cover;
+.dish-icon {
   width: 96px;
   height: 58px;
   border-radius: var(--radius-sm);
   flex-shrink: 0;
-}
-.placeholder {
   display: inline-grid;
   place-items: center;
   color: var(--color-accent);
@@ -394,8 +390,8 @@ form > button + button {
 .recipe > button {
   margin-top: auto;
 }
-.recipe .photo,
-form > .photo {
+.recipe .dish-icon,
+form > .dish-icon {
   width: 130px;
   height: 74px;
 }
@@ -769,7 +765,7 @@ wa-avatar {
   }
 }
 @media (max-width: 590px) {
-  .slot .photo {
+  .slot .dish-icon {
     width: 56px;
   }
   .slot .meal {
@@ -825,8 +821,8 @@ wa-avatar {
     font-size: 0.82rem;
     margin-bottom: var(--space-1);
   }
-  .slot .photo,
-  .meal .photo {
+  .slot .dish-icon,
+  .meal .dish-icon {
     width: 68px;
   }
   .dashed {

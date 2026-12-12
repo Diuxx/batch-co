@@ -21,7 +21,7 @@ export async function write(key, previous, changes) {
     new TextEncoder().encode(JSON.stringify(next.data)).length >
     5 * 1024 * 1024
   )
-    throw Error("Document trop volumineux (5 Mio maximum). Retire des photos.");
+    throw Error("Document trop volumineux (5 Mio maximum).");
   const db = await database;
   return new Promise((resolve, reject) => {
     const tx = db.transaction("profiles", "readwrite");

@@ -6,14 +6,13 @@ const types = {
   css: "text/css",
   js: "text/javascript",
   png: "image/png",
-  webp: "image/webp",
   json: "application/manifest+json",
 };
 createServer(async (req, res) => {
   try {
     const path = new URL(req.url, "http://localhost").pathname;
     const file = path === "/" ? "index.html" : path.slice(1);
-    if (!/^(photos\/)?[\w-]+\.(js|css|html|png|webp|json)$/.test(file))
+    if (!/^[\w-]+\.(js|css|html|png|json)$/.test(file))
       throw Error();
     const content = await readFile(new URL("./dist/" + file, import.meta.url));
     res.writeHead(200, {

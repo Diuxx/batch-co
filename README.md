@@ -12,7 +12,7 @@ npm start
 
 Ouvrir [localhost:8082](http://localhost:8082). Garder le terminal ouvert. Ctrl+C arrête le serveur. Le dossier dist est déjà compilé. Ouvrir directement index.html avec file:// ne suffit pas.
 
-Dans Paramètres, **Ouvrir la démo** ouvre une semaine d’exemple dans un espace indépendant. **Quitter la démo** ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 8 recettes modifiables, sans repas, pesée ni cible. Les valeurs nutritionnelles initiales sont illustratives.
+Dans Paramètres, **Ouvrir la démo** ouvre une semaine d’exemple dans un espace indépendant. **Quitter la démo** ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 74 recettes modifiables, sans repas, pesée ni cible. Les valeurs nutritionnelles initiales sont illustratives.
 
 [Planning sur ordinateur](docs/semaine.png) · [Courses sur mobile](docs/courses.png) · [Spécification de départ](docs/V1.md)
 
@@ -23,7 +23,7 @@ Dans Paramètres, **Ouvrir la démo** ouvre une semaine d’exemple dans un espa
 3. Dans Courses, toucher la flèche pour voir le calcul. Cocher en magasin et utiliser **Ranger mes achats** au retour. Saisir la quantité achetée en unité de base, par exemple 1 000 g pour un paquet de riz.
 4. Ouvrir le repas et choisir **Cuisiné et servi**. Corriger les ingrédients, le rendement et, si utile, le poids du plat cuit. Confirmer les éventuels compléments hors inventaire.
 5. Confirmer le service du lendemain. Une correction remplace le service existant. Annuler un service restitue les portions. Les ingrédients d’une préparation confirmée restent déduits.
-6. Dans Paramètres, définir les repères datés. Dans Jour, enregistrer les extras et la pesée. Confirmer ou passer les repas avant **Journée complète**. Une correction rouvre la journée. Les données partielles ne produisent aucun bilan de déficit ou de surplus.
+6. Dans Paramètres, définir les repères datés. Dans Jour, enregistrer les extras et la pesée. Confirmer ou passer les repas avant **Journée complète**. Une journée passée reste incomplète tant que tu ne la confirmes pas. Une correction rouvre la journée. Les données partielles ne produisent aucun bilan de déficit ou de surplus.
 
 ## Développer et publier
 
@@ -59,7 +59,7 @@ Après une première visite en ligne et l’installation du service worker, l’
 | src/worker.js | Cache limité aux fichiers publics du build. Aucun appel d’identité ou de synchronisation mis en cache |
 | tests | Scénarios métier et de synchronisation avec node:test |
 
-La structure, le client HTTP et le thème s’inspirent de [Pécule](https://github.com/Diuxx/budget-nicolabz/tree/e5ab997330c218ed48622f81fcdf593e74998eb9). Les miniatures de départ sont issues de la maquette. Aucun CDN n’est requis pour lancer l’application.
+La structure, le client HTTP et le thème s’inspirent de [Pécule](https://github.com/Diuxx/budget-nicolabz/tree/e5ab997330c218ed48622f81fcdf593e74998eb9). Aucun CDN n’est requis pour lancer l’application.
 
 ### Nicolabz Design System
 
@@ -109,9 +109,9 @@ L’identifiant batch-and-co est volontairement distinct de batch et de pecule. 
 
 ## Limites de la V1
 
-- Document local et import limités à 5 Mio. Le corps d’envoi à Drive est limité à 1 Mio. Les photos sont réduites et incluses dans le document. Elles peuvent être dupliquées dans les préparations. Au-delà de la limite Drive, utiliser l’export local.
+- Document local et import limités à 5 Mio. Le corps d’envoi à Drive est limité à 1 Mio. Au-delà de la limite Drive, utiliser l’export local.
 - Le stock connu est déduit une seule fois dans la semaine affichée. Deux semaines futures sont calculées indépendamment. Les articles libres hors catalogue ne créent pas de réserve. Un achat de catalogue ajouté manuellement s’ajoute aux besoins calculés.
-- La cuisson utilise en priorité les lots datés. Les dates sont indicatives. Les quantités inconnues ne sont jamais déduites automatiquement. Une recette utilise une unité de base par ingrédient. kg et L sont convertis en g et ml. Créer une entrée distincte pour une boîte sans équivalence.
+- La cuisson utilise en priorité les lots datés. Les lots dont la date est dépassée restent visibles mais sont exclus du stock utilisable. La date indiquée est incluse. Les quantités inconnues ne sont jamais déduites automatiquement. Une recette utilise une unité de base par ingrédient. kg et L sont convertis en g et ml. Créer une entrée distincte pour une boîte sans équivalence.
 - Une préparation conserve ses ingrédients, son rendement et ses calories à la cuisson. Elle ne suit pas les modifications ultérieures du catalogue. Une estimation par poids suppose que le plat est homogène.
 - Les calories et le maintien sont indicatifs. Le maintien et la cible sont saisis manuellement. La période de trois mois couvre 90 jours. Une pesée par date. Aucun partage entre comptes ni connexion à une montre.
 

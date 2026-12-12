@@ -5,16 +5,24 @@ const normalize = (v) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+export function searchMatcher(query) {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  return (value) => {
+    const label = normalize(value);
+    return words.every((word) => label.includes(word));
+  };
+}
+
 /**
  * Keeps the [value, label] entries containing every word of the query,
  * accent- and case-insensitively. Labels starting with the query come first.
  */
 export function filterItems(entries, query) {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const matches = searchMatcher(query);
   const text = normalize(query).trim();
   return entries
+    .filter((entry) => matches(entry[1]))
     .map((entry) => ({ entry, label: normalize(entry[1]) }))
-    .filter(({ label }) => words.every((w) => label.includes(w)))
     .sort(
       (a, b) =>
         Number(b.label.startsWith(text)) - Number(a.label.startsWith(text)),
@@ -36,11 +44,6 @@ function setValue(combo, value) {
   control.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-function labelOf(combo) {
-  const { items, value } = parts(combo);
-  return items.find(([v]) => v === value.value)?.[1] ?? "";
-}
-
 function close(combo) {
   const { list, text } = parts(combo);
   list.hidden = true;
@@ -51,6 +54,7 @@ function choose(combo, option) {
   const { text } = parts(combo);
   setValue(combo, option.dataset.value);
   text.value = option.dataset.label;
+  text.setCustomValidity("");
   close(combo);
 }
 
@@ -96,8 +100,7 @@ function move(combo, step) {
 function settle(combo) {
   const { text } = parts(combo);
   close(combo);
-  if (!text.value.trim()) setValue(combo, "");
-  text.value = labelOf(combo);
+  if (!text.value.trim()) text.value = "";
 }
 
 function onKeydown(e) {
@@ -124,8 +127,14 @@ export function initCombobox(root = document) {
   root.addEventListener("keydown", onKeydown, true);
   root.addEventListener("input", (e) => {
     const combo = e.target.closest?.(".combo");
-    if (combo && e.target.classList.contains("combo-input"))
-      open(combo, e.target.value);
+    if (!combo || !e.target.classList.contains("combo-input")) return;
+    setValue(combo, "");
+    e.target.setCustomValidity(
+      e.target.value.trim()
+        ? "Sélectionne un ingrédient dans la liste ou efface la saisie."
+        : "",
+    );
+    open(combo, e.target.value);
   });
   root.addEventListener("focusin", (e) => {
     const combo = e.target.closest?.(".combo");
@@ -156,4 +165,5 @@ export function addOption(combo, value, label, select = false) {
   if (!select) return;
   setValue(combo, value);
   parts(combo).text.value = label;
+  parts(combo).text.setCustomValidity("");
 }

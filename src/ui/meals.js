@@ -6,6 +6,8 @@ import {
   free,
   mealsFor,
   preparationDate,
+  isPending,
+  expired,
   newBatch,
   plan,
   cook,
@@ -37,22 +39,37 @@ import {
   options,
 } from "./components.js";
 import { lineEditor, readLines } from "./dishes.js";
-import { filterItems } from "./combobox.js";
-import { recipeEntries, recipeFilters } from "./catalog.js";
+import { filterItems, searchMatcher } from "./combobox.js";
+import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
 
-function mealChoices(s, { date, replace, includeCustom }, filter = "", count) {
+function mealChoices(
+  s,
+  { date, replace, includeCustom },
+  filter = "",
+  count,
+  query = "",
+) {
   const replacedBatch = s.meals.find((m) => m.id === replace)?.batch;
-  const custom = includeCustom
-    ? [
-        ["Repas libre", "Repas libre"],
-        ["Repas à l’extérieur", "Repas à l’extérieur"],
-      ]
-    : [];
-  const batches = s.batches
+  const custom =
+    includeCustom && !filter
+      ? [
+          ["Repas libre", "Repas libre"],
+          ["Repas à l’extérieur", "Repas à l’extérieur"],
+        ]
+      : [];
+  const matchesQuery = searchMatcher(query);
+  const batches = (filter ? [] : s.batches)
     .filter((b) => {
       const start = preparationDate(s, b);
-      return start && start <= date && b.id !== replacedBatch && free(s, b) > 0;
+      return (
+        start &&
+        start <= date &&
+        !expired(b, date) &&
+        b.id !== replacedBatch &&
+        free(s, b) > 0
+      );
     })
+    .filter((b) => !query || matchesQuery(dishSearchText(s, b)))
     .sort((a, b) => Number(b.ready) - Number(a.ready))
     .map((b) => [
       "batch/" + b.id,
@@ -63,10 +80,14 @@ function mealChoices(s, { date, replace, includeCustom }, filter = "", count) {
         num(free(s, b)) +
         " portions",
     ]);
-  let recipes = recipeEntries(s, filter, count).map(({ r }) => r);
+  let recipes = recipeEntries(s, filter, count, query).map(({ r }) => r);
   if (filter !== "suggest")
     recipes = recipes.toSorted((a, b) => a.name.localeCompare(b.name, "fr"));
-  return [custom, batches, recipes.map((r) => ["recipe/" + r.id, r.name])];
+  return [
+    filterItems(custom, query),
+    batches,
+    recipes.map((r) => ["recipe/" + r.id, r.name]),
+  ];
 }
 
 export function mealSelection(s, ui) {
@@ -82,7 +103,8 @@ export function mealSelection(s, ui) {
     selection,
     ui.filter,
     ui.count || s.settings.people,
-  ).map((entries) => filterItems(entries, ui.query ?? ""));
+    ui.query,
+  );
   const results = groups
     .map((entries, i) => {
       if (!entries.length && i !== 2) return "";
@@ -102,7 +124,7 @@ export function mealSelection(s, ui) {
   return (
     `<div class="food-page">${button("cancelMealSelection", icon("ChevronLeft") + " Retour", "", "plain")}` +
     head("Choisir un repas", "", selection.slot + " · " + fmt(selection.date)) +
-    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un repas" placeholder="Rechercher un repas" autocomplete="off" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer les recettes">${options(recipeFilters, ui.filter)}</select></div>` +
+    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un repas" placeholder="Repas ou ingrédient" autocomplete="off" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer les recettes">${options([["", "Tous les repas"], ...recipeFilters.slice(1)], ui.filter)}</select></div>` +
     `<div id="results">${results}</div></div>`
   );
 }
@@ -163,6 +185,10 @@ export function mealActions(ctx) {
       when(date, slot) + custom + parts(total, Math.min(mine, total)) + extra,
       async (v) => {
         await commit((s) => {
+          requireThat(
+            !batch || !expired(batch, v.date),
+            "Date du plat dépassée.",
+          );
           if (replace) removeMeal(s, find(s.meals, replace));
           const b = recipe
             ? newBatch(s, recipe, v.date, +v.count)
@@ -234,7 +260,11 @@ export function mealActions(ctx) {
       dish = b || recipe;
     const count = b ? b.count : ui.count || s.settings.people;
     const today = dateKey();
-    const preparedOn = !b ? today : m.date < today ? m.date : preparationDate(s, b, today);
+    const preparedOn = !b
+      ? today
+      : m.date < today
+        ? m.date
+        : preparationDate(s, b, today);
     const fields =
       row(
         day("Préparé le", preparedOn),
@@ -369,6 +399,10 @@ export function mealActions(ctx) {
         (v) =>
           commit((s) => {
             const meal = find(s.meals, key);
+            requireThat(
+              !b || m.done || !expired(b, m.date),
+              "Date du plat dépassée. Vérifie tes réserves.",
+            );
             const factor = v.measure === "Grammes" ? b.count / b.grams : 1;
             if (!b) meal.kcal = optional(v.kcal);
             serve(s, meal, round(+v.total * factor), round(+v.mine * factor));
@@ -381,8 +415,7 @@ export function mealActions(ctx) {
             const input = form.elements[field];
             input.dataset.step = grams ? "1" : "0.5";
             input.value = round(
-              +input.value *
-                (grams ? b.grams / b.count : b.count / b.grams),
+              +input.value * (grams ? b.grams / b.count : b.count / b.grams),
             );
           }
           form.querySelector("#shortcuts").hidden = grams;
@@ -411,6 +444,10 @@ export function mealActions(ctx) {
           "</p>",
         (v) =>
           commit((s) => {
+            requireThat(
+              !b?.ready || m.done || !expired(b, v.date),
+              "Date du plat dépassée.",
+            );
             const current = find(s.meals, key);
             reopen(s, m.date);
             reopen(s, v.date);
@@ -450,11 +487,11 @@ export function mealActions(ctx) {
           return;
         }
         requireThat(
-          !s.meals.some((m) => m.date === d && !m.done),
+          !s.meals.some((m) => m.date === d && isPending(m)),
           "Confirme ou passe les repas encore prévus.",
         );
         requireThat(
-          s.meals.some((m) => m.date === d && m.mine > 0),
+          s.meals.some((m) => m.date === d && m.done && m.mine > 0),
           "Enregistre un repas avant de clôturer la journée.",
         );
         s.complete.push(d);

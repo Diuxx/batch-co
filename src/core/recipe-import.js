@@ -108,7 +108,6 @@ export function importCatalog(s, input) {
       time: r.cuisson_min,
       steps: r.etapes.join("\n"),
       count: r.portions,
-      photo: "",
       fav: false,
       lines: mergedLines(r, foodIds),
     });
