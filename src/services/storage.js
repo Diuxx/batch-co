@@ -15,8 +15,8 @@ export async function read(key) {
 }
 // Compare and write inside the same transaction to reject stale tabs.
 export async function write(key, previous, changes) {
-  const next = { ...previous, ...changes, revision: crypto.randomUUID() };
-  next.data = validate(next.data);
+  const { data, anchor = previous?.anchor ?? null } = changes;
+  const next = { data: validate(data), anchor, revision: crypto.randomUUID() };
   if (
     new TextEncoder().encode(JSON.stringify(next.data)).length >
     5 * 1024 * 1024

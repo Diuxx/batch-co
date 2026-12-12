@@ -57,7 +57,6 @@ export async function synchronize({ api, owner, record, verify, choose }) {
   const pulled = action === "pull";
   return {
     data: pulled ? incoming : record.data,
-    backup: pulled ? record.data : record.backup,
     anchor: {
       version: confirmed,
       digest: pulled ? remoteHash : localHash,

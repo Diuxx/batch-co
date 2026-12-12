@@ -92,7 +92,6 @@ export function profile(ctx) {
     ui.record = await write(ui.key, ui.record, {
       data,
       anchor: null,
-      backup: ui.record.data,
     });
     render();
     toast("Import local terminé. Drive est inchangé.");
@@ -299,7 +298,6 @@ export function profile(ctx) {
       // Opening the demo from settings restarts it from the current defaults.
       await write("demo", await read("demo"), {
         data: initial(true),
-        backup: null,
         anchor: null,
       });
       await open("demo");
@@ -352,7 +350,6 @@ export function profile(ctx) {
           const leavingDemo = ui.key === "demo";
           ui.record = await write(ui.key, ui.record, {
             data: initial(false),
-            backup: null,
             anchor: null,
           });
           if (leavingDemo) {

@@ -75,7 +75,7 @@ Puis vérifier le diff, mettre à jour le commentaire d’en-tête « Vendored f
 
 ## Stockage et confidentialité
 
-IndexedDB conserve un document complet par espace invité, démo ou identifiant utilisateur. Le code clone le document, applique le changement, le valide et vérifie sa révision dans la transaction. Un onglet périmé doit recharger la page. Les données restent dans le navigateur. La copie précédente est conservée lors d’un import, d’une adoption ou d’une restauration Drive. Elle est exportable dans Paramètres.
+IndexedDB conserve un document complet par espace invité, démo ou identifiant utilisateur. Le code clone le document, applique le changement, le valide et vérifie sa révision dans la transaction. Un onglet périmé doit recharger la page. Les données restent dans le navigateur. Avant de remplacer les données locales par un import, une copie de l’espace invité ou une restauration Drive, exporte-les depuis Paramètres. L’application ne conserve pas de copie précédente.
 
 The app automatically requests persistent browser storage when available; the browser may prompt or refuse. The account menu reports whether it was granted. Manual deletion and other data loss remain possible, so keep external backups. Drive synchronization remains manual.
 
