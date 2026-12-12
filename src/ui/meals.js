@@ -109,7 +109,7 @@ export function mealSelection(s, ui) {
 const parts = (total, mine) =>
   row(
     stepper("Total à servir", "total", total),
-    stepper("Ma part", "mine", mine, { min: 0, step: 0.5 }),
+    stepper("Ma part", "mine", mine, { min: 0 }),
   );
 function linkSolo(form, solo) {
   if (!solo) return;
@@ -377,11 +377,14 @@ export function mealActions(ctx) {
       if (measure)
         form.elements.measure.onchange = (e) => {
           const grams = e.target.value === "Grammes";
-          for (const field of ["total", "mine"])
-            form.elements[field].value = round(
-              +form.elements[field].value *
+          for (const field of ["total", "mine"]) {
+            const input = form.elements[field];
+            input.dataset.step = grams ? "1" : "0.5";
+            input.value = round(
+              +input.value *
                 (grams ? b.grams / b.count : b.count / b.grams),
             );
+          }
           form.querySelector("#shortcuts").hidden = grams;
         };
       linkSolo(form, s.settings.people === 1 && m.total === m.mine);

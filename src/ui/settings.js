@@ -108,7 +108,7 @@ export function preferences(ctx) {
         "Repas et suivi",
         row(
           stepper("Portions par défaut", "people", t.people),
-          stepper("Ma part", "mine", t.mine, { min: 0, step: 0.5 }),
+          stepper("Ma part", "mine", t.mine, { min: 0 }),
         ) +
           checkbox(
             "Afficher le matin dans la semaine",

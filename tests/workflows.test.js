@@ -454,3 +454,31 @@ test("An uncooked shared batch follows its next meal across weeks", () => {
   assert.equal(free(s, batch, monday), 2);
   assert.deepEqual(shopping(s, monday, monday), []);
 });
+
+test("A remaining half portion can be scheduled and served without rounding up", async () => {
+  const s = initial();
+  const batch = newBatch(s, s.recipes[0], day, 1);
+  cook(s, batch, true);
+  const first = plan(s, day, "Midi", batch, 0.5, 0.5);
+  serve(s, first, 0.5, 0.5);
+  let save;
+  const actions = mealActions({
+    state: () => s,
+    ui: { date: next },
+    modal: (_, body, submit) => {
+      save = submit;
+      const total = body.match(/<input [^>]*name="total"[^>]*>/)[0];
+      assert.equal(Number(total.match(/value="([^"]+)"/)[1]), 0.5);
+      const min = Number(total.match(/min="([^"]+)"/)[1]);
+      assert.ok(min > 0 && min <= 0.5);
+      return {};
+    },
+    commit: (change) => change(s),
+  });
+  actions.planBatch(batch.id);
+  await save({ date: next, slot: "Midi", total: "0.5", mine: "0.5" });
+  assert.equal(free(s, batch, next), 0);
+  serve(s, s.meals.at(-1), 0.5, 0.5);
+  validate(s, next);
+  assert.equal(remaining(s, batch), 0);
+});

@@ -23,7 +23,7 @@ and emits input and change events. Recipes, meals and preferences use this contr
 Share the labelled input, increment and decrement controls, configurable bounds
 and step. Verify keyboard entry, fractional values and disabled states. Keep
 portion limits, gram conversion and linked personal shares in [meals.js](src/ui/meals.js).
-The current default minimum of 1 blocks some valid half portions.
+Buttons adjust servings by half a portion or one gram. Manual entry allows finer quantities.
 
 ## Calendar picker
 

@@ -1,3 +1,4 @@
+import { pickJson } from "./json-import.js";
 import { IdentityApi } from "../services/api.js";
 import { baseUrl, appId } from "../services/config.js";
 import { synchronize } from "../services/sync.js";
@@ -317,28 +318,10 @@ export function profile(ctx) {
       }
     },
     import() {
-      const picker = document.createElement("input");
-      picker.type = "file";
-      picker.accept = ".json,application/json";
-      picker.onchange = async () => {
-        const file = picker.files[0];
-        if (!file) return;
-        try {
-          requireThat(file.size <= 5 * 1024 * 1024, "Limite de 5 Mio.");
-          let json;
-          try {
-            json = JSON.parse(await file.text());
-          } catch {
-            throw Error("Ce fichier n’est pas un JSON valide.");
-          }
-          const data = validate(json);
-          if (confirm("Remplacer les données de cet espace ?"))
-            await replace(data);
-        } catch (error) {
-          toast("Import impossible · " + error.message);
-        }
-      };
-      picker.click();
+      pickJson(ctx, async (json) => {
+        const data = validate(json);
+        if (confirm("Remplacer les données de cet espace ?")) await replace(data);
+      });
     },
     reset() {
       modal(

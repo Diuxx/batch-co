@@ -33,7 +33,7 @@ import {
 } from "./components.js";
 import { addOption } from "./combobox.js";
 import { importCatalog } from "../core/recipe-import.js";
-const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+import { pickJson } from "./json-import.js";
 export const foodOptions = (s) =>
   s.foods.map((f) => [f.id, f.name + " · " + f.unit]);
 function foodFields(s, f = {}, prefix = "") {
@@ -310,39 +310,21 @@ export function dishes(ctx) {
       actions.go("recettes");
     },
     importRecipes() {
-      const picker = document.createElement("input");
-      picker.type = "file";
-      picker.accept = ".json,application/json";
-      picker.onchange = async () => {
-        const file = picker.files[0];
-        if (!file) return;
-        ctx.toast("Import de « " + file.name + " » en cours…");
-        try {
-          requireThat(file.size <= MAX_IMPORT_BYTES, "Limite de 5 Mio.");
-          let data;
-          try {
-            data = JSON.parse(await file.text());
-          } catch {
-            throw Error("Ce fichier n’est pas un JSON valide.");
-          }
-          let result;
-          await commit((s) => {
-            result = importCatalog(s, data);
-          });
-          ctx.toast(
-            "Import terminé · " +
-              result.addedRecipes +
-              " recette(s) ajoutée(s)" +
-              (result.skippedRecipes
-                ? ", " + result.skippedRecipes + " déjà présente(s)"
-                : "") +
-              ".",
-          );
-        } catch (error) {
-          ctx.toast("Import impossible · " + error.message);
-        }
-      };
-      picker.click();
+      pickJson(ctx, async (data) => {
+        let result;
+        await commit((s) => {
+          result = importCatalog(s, data);
+        });
+        ctx.toast(
+          "Import terminé · " +
+            result.addedRecipes +
+            " recette(s) ajoutée(s)" +
+            (result.skippedRecipes
+              ? ", " + result.skippedRecipes + " déjà présente(s)"
+              : "") +
+            ".",
+        );
+      });
     },
     async deleteRecipe(key) {
       if (!confirm("Supprimer la recette ? Les préparations sont conservées."))

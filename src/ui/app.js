@@ -11,7 +11,7 @@ import "../nz/components.js";
 import "../style.css";
 import { write } from "../services/storage.js";
 import { requestPersistentStorage } from "../services/persistence.js";
-import { dateKey, add, requireThat } from "../core/model.js";
+import { dateKey, add, requireThat, round } from "../core/model.js";
 import { button, icon, esc } from "./components.js";
 import { calendar } from "./calendar.js";
 import { today, week } from "./planner.js";
@@ -355,10 +355,11 @@ const actions = {
   go,
   step(direction, el) {
     const input = el.closest(".stepper").querySelector("input");
-    const value =
-      Number(input.value) + Number(direction) * Number(input.dataset.step);
-    input.value =
-      Math.round(Math.max(Number(input.dataset.min), value) * 1000) / 1000;
+    const step = Number(input.dataset.step);
+    const value = round(Number(input.value) + Number(direction) * step);
+    // A decrement must not turn a positive serving into a tiny placeholder.
+    if (value <= 0 && Number(input.min) > 0) return;
+    input.value = Math.max(Number(input.min), value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.dispatchEvent(new Event("change", { bubbles: true }));
   },
@@ -383,6 +384,7 @@ const actions = {
   },
 };
 const ctx = {
+  run,
   ui,
   state,
   modal,

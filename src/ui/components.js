@@ -156,11 +156,16 @@ export const number = (label, name, value = "", optional = false) =>
     'min="0" step="any" ' + (optional ? "" : "required"),
   );
 // Portion counter: [-] value [+]. The step buttons are handled by the `step` action.
-export const stepper = (label, name, value = "", { min = 1, step = 1 } = {}) =>
+export const stepper = (
+  label,
+  name,
+  value = "",
+  { min = 0.000001 } = {},
+) =>
   `<div class="stepper-field"><span class="stepper-label">${esc(label)}</span>` +
   `<div class="stepper" role="group" aria-label="${esc(label)}">` +
   button("step", "−", "-1", "append", "Diminuer") +
-  `<input type="number" name="${name}" value="${esc(value)}" min="${min}" step="any" data-min="${min}" data-step="${step}" inputmode="decimal" required>` +
+  `<input type="number" name="${name}" value="${esc(value)}" min="${min}" step="any" data-step="0.5" inputmode="decimal" required>` +
   button("step", "+", "1", "append", "Augmenter") +
   "</div></div>";
 export const day = (
