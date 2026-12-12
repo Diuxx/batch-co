@@ -5,6 +5,7 @@ import {
   find,
   free,
   mealsFor,
+  preparationDate,
   newBatch,
   plan,
   cook,
@@ -48,7 +49,10 @@ function mealChoices(s, { date, replace, includeCustom }, filter = "", count) {
       ]
     : [];
   const batches = s.batches
-    .filter((b) => free(s, b) > 0 && b.date <= date && b.id !== replacedBatch)
+    .filter((b) => {
+      const start = preparationDate(s, b);
+      return start && start <= date && b.id !== replacedBatch && free(s, b) > 0;
+    })
     .sort((a, b) => Number(b.ready) - Number(a.ready))
     .map((b) => [
       "batch/" + b.id,
@@ -177,7 +181,7 @@ export function mealActions(ctx) {
           );
           if (!recipe || v.reuse === "Garder en réserve") return;
           const tomorrow = v.reuse === "Demain midi",
-            rest = free(s, b);
+            rest = free(s, b, v.date);
           requireThat(rest > 0, "Prévois plus de portions que tu en sers.");
           plan(
             s,
@@ -229,9 +233,11 @@ export function mealActions(ctx) {
       b = m && find(s.batches, m.batch),
       dish = b || recipe;
     const count = b ? b.count : ui.count || s.settings.people;
+    const today = dateKey();
+    const preparedOn = !b ? today : m.date < today ? m.date : preparationDate(s, b, today);
     const fields =
       row(
-        day("Préparé le", b?.date ?? dateKey()),
+        day("Préparé le", preparedOn),
         stepper("Portions obtenues", "count", count),
       ) +
       row(

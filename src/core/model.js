@@ -60,12 +60,24 @@ export const remaining = (s, b) =>
           .map((m) => m.total),
       ),
   );
-export const free = (s, b) =>
+export const isPending = (meal, today = dateKey()) =>
+  !meal.done && meal.date >= today;
+
+// Keep the original plan for corrections, even when its first slot has passed.
+export function preparationDate(s, batch, today = dateKey()) {
+  if (batch.ready || batch.date >= today) return batch.date;
+  return mealsFor(s, batch)
+    .filter((meal) => isPending(meal, today))
+    .map((meal) => meal.date)
+    .sort()[0] ?? null;
+}
+
+export const free = (s, b, today = dateKey()) =>
   round(
     remaining(s, b) -
       sum(
         mealsFor(s, b)
-          .filter((m) => !m.done)
+          .filter((m) => isPending(m, today))
           .map((m) => m.total),
       ),
   );
@@ -180,9 +192,9 @@ export function summary(s, date, today = dateKey()) {
   const past = date < today;
   const meals = s.meals.filter((m) => m.date === date);
   const eaten = meals.filter((m) => m.done).map((m) => energy(s, m));
-  const planned = past
-    ? []
-    : meals.filter((m) => !m.done).map((m) => energy(s, m));
+  const planned = meals
+    .filter((m) => isPending(m, today))
+    .map((m) => energy(s, m));
   const goals =
     s.goals
       .filter((g) => g.date <= date)
@@ -200,16 +212,19 @@ export function summary(s, date, today = dateKey()) {
     valid: closed && !partial && !planned.length,
   };
 }
-export function shopping(s, week) {
+export function shopping(s, week, today = dateKey()) {
+  const planned = s.batches.filter((batch) => {
+    if (batch.ready) return false;
+    const date = preparationDate(s, batch, today);
+    return date !== null && monday(date) === week;
+  });
   const rows = [];
   for (const food of s.foods) {
-    const needs = s.batches
-      .filter((b) => !b.ready && monday(b.date) === week)
-      .flatMap((b) =>
-        b.lines
-          .filter((l) => l.food === food.id)
-          .map((l) => ({ name: b.name, qty: l.qty })),
-      );
+    const needs = planned.flatMap((b) =>
+      b.lines
+        .filter((l) => l.food === food.id)
+        .map((l) => ({ name: b.name, qty: l.qty })),
+    );
     const have = available(s, food.id);
     const qty = round(sum(needs.map((n) => n.qty)) - have);
     if (qty > 0)

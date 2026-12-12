@@ -4,6 +4,7 @@ import { initial } from "../src/core/seed.js";
 import { validate } from "../src/core/schema.js";
 import {
   newBatch,
+  preparationDate,
   plan,
   cook,
   serve,
@@ -200,7 +201,7 @@ test("Un curry, deux repas, un achat réel et une part personnelle par jour", ()
   const first = plan(s, day, "Soir", b, 2, 1);
   const second = plan(s, next, "Midi", b, 2, 1);
   s.lots.push({ id: id(), food: leek, qty: 150, place: "Placard", until: "" });
-  const rows = shopping(s, day);
+  const rows = shopping(s, day, day);
   assert.equal(rows.find((i) => i.food === leek).qty, 450);
   for (const row of rows) checkItem(s, day, row);
   assert.equal(available(s, leek), 150);
@@ -219,18 +220,18 @@ test("Un curry, deux repas, un achat réel et une part personnelle par jour", ()
   assert.equal(summary(s, day).actual, 0);
   serve(s, first, 2, 1);
   assert.equal(remaining(s, b), 2);
-  assert.equal(free(s, b), 0);
+  assert.equal(free(s, b, day), 0);
   const actual = summary(s, day).actual;
   assert.equal(actual, b.kcal / 4);
   r.lines[0].qty = 500;
   serve(s, second, 2, 1);
   assert.equal(summary(s, next).actual, actual);
-  assert.deepEqual(shopping(s, day), []);
+  assert.deepEqual(shopping(s, day, day), []);
   serve(s, first, 1, 0.5);
   assert.equal(summary(s, day).actual, actual / 2);
   assert.equal(remaining(s, b), 1);
   removeMeal(s, second);
-  assert.equal(free(s, b), 3);
+  assert.equal(free(s, b, day), 3);
   validate(s);
 });
 test("Un ingrédient inconnu déclenche une vérification et un bilan partiel", () => {
@@ -245,7 +246,7 @@ test("Un ingrédient inconnu déclenche une vérification et un bilan partiel", 
     qty: null,
     until: "",
   });
-  assert.ok(shopping(s, day).some((i) => i.verify));
+  assert.ok(shopping(s, day, day).some((i) => i.verify));
   cook(s, b, true);
   serve(s, m, 2, 1);
   s.complete.push(day);
@@ -256,7 +257,7 @@ test("Portions affectées, liens et format contrôlés avant import ou écriture
   const s = initial(true);
   validate(s);
   s.meals[0].total = 999;
-  assert.throws(() => validate(s), /insuffisantes/);
+  assert.throws(() => validate(s, s.meals[0].date), /insuffisantes/);
   s.meals[0].batch = id();
   assert.throws(() => validate(s), /introuvable/);
   s.version = 2;
@@ -400,4 +401,56 @@ test("La semaine du calendrier commence le lundi et couvre 7 jours", () => {
     "2026-12-12",
     "2026-12-13",
   ]);
+});
+
+test("Missed servings release only their own portions and keep the original plan", () => {
+  const s = initial();
+  const batch = newBatch(s, s.recipes[0], day, 4);
+  const served = plan(s, day, "Midi", batch, 1, 1);
+  const missed = plan(s, day, "Soir", batch, 1, 1);
+  plan(s, next, "Midi", batch, 2, 1);
+  cook(s, batch, true);
+  serve(s, served, 1, 1);
+
+  assert.equal(free(s, batch, day), 0);
+  assert.equal(free(s, batch, next), 1);
+  assert.equal(remaining(s, batch), 3);
+  assert.ok(s.meals.includes(missed));
+  plan(s, next, "Soir", batch, 1, 1);
+  validate(s, next);
+  serve(s, missed, 1, 1);
+  assert.throws(() => validate(s, next), /insuffisantes/);
+});
+
+test("Missed preparations drop off the shopping list without removing checked purchases", () => {
+  const s = initial();
+  const batch = newBatch(s, s.recipes[0], day, 2);
+  plan(s, day, "Midi", batch, 2, 1);
+  const [purchase] = shopping(s, day, day);
+  assert.deepEqual(shopping(s, day, next), []);
+  assert.equal(preparationDate(s, batch, next), null);
+  checkItem(s, day, purchase);
+  const rows = shopping(s, day, next);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].key, purchase.key);
+  assert.equal(rows[0].checked, true);
+});
+
+test("An uncooked shared batch follows its next meal across weeks", () => {
+  const s = initial();
+  const sunday = "2026-12-13";
+  const monday = "2026-12-14";
+  const batch = newBatch(s, s.recipes[0], sunday, 4);
+  plan(s, sunday, "Soir", batch, 2, 1);
+  plan(s, monday, "Midi", batch, 2, 1);
+  const needs = shopping(s, day, sunday);
+  assert.ok(needs.length > 0);
+  assert.deepEqual(shopping(s, day, monday), []);
+  assert.deepEqual(shopping(s, monday, monday), needs);
+  assert.equal(preparationDate(s, batch, monday), monday);
+  batch.date = monday;
+  cook(s, batch, true);
+  validate(s, monday);
+  assert.equal(free(s, batch, monday), 2);
+  assert.deepEqual(shopping(s, monday, monday), []);
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { find, free, requireThat, slots, monday, mealsFor } from "./model.js";
+import { dateKey, find, free, requireThat, slots, monday, mealsFor } from "./model.js";
 const id = z.uuid(),
   name = z.string().trim().min(1).max(160),
   date = z.iso.date().refine((d) => d >= "1900" && d < "2200"),
@@ -99,7 +99,7 @@ function unique(values) {
     "Doublon dans les données.",
   );
 }
-export function validate(input) {
+export function validate(input, today = dateKey()) {
   const result = schema.safeParse(input);
   if (!result.success)
     throw Error(
@@ -141,6 +141,8 @@ export function validate(input) {
     requireThat(m.mine <= m.total, "Ta part dépasse le total servi.");
     if (!m.batch) continue;
     const b = find(s.batches, m.batch);
+    // A missed slot can precede the actual cooking date of a shared batch.
+    if (b.ready && !m.done && m.date < today) continue;
     requireThat(
       m.date >= b.date && (!m.done || b.ready),
       "Le repas doit suivre la préparation.",
@@ -148,7 +150,7 @@ export function validate(input) {
   }
   for (const b of s.batches) {
     requireThat(
-      free(s, b) >= 0,
+      free(s, b, today) >= 0,
       "Portions insuffisantes. Vérifie aussi les repas déjà prévus.",
     );
     requireThat(
