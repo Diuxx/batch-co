@@ -259,6 +259,12 @@ function observeCovers() {
 function render() {
   if (!ui.record) return;
   const view = current();
+  const parentOf = {
+    ingredients: "recettes",
+    "editer-recette": "recettes",
+    "choisir-repas": ui.mealSelection?.origin ?? "semaine",
+  };
+  const active = parentOf[view] ?? view;
   if (view === "courses")
     sessionStorage.setItem("batch:date:" + ui.key, ui.date);
   document.querySelector("nav").innerHTML = navigation
@@ -268,10 +274,7 @@ function render() {
         '<a class="nz-nav-link" href="#' +
         key +
         '" ' +
-        (view === key ||
-        (["ingredients", "editer-recette"].includes(view) && key === "recettes")
-          ? 'aria-current="page"'
-          : "") +
+        (active === key ? 'aria-current="page"' : "") +
         ">" +
         icon(symbol) +
         "<span>" +

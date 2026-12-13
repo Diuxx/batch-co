@@ -66,9 +66,14 @@ const symbols = {
   Store,
   X,
 };
-export const icon = (name) =>
-  createElement(symbols[name], { class: "nz-icon", "aria-hidden": "true" })
-    .outerHTML;
+export const icon = (name) => {
+  const filled = name.endsWith("Filled");
+  const svg = createElement(symbols[filled ? name.slice(0, -6) : name], {
+    class: filled ? "nz-icon nz-icon-filled" : "nz-icon",
+    "aria-hidden": "true",
+  });
+  return svg.outerHTML;
+};
 export const esc = (str) =>
   String(str ?? "").replace(
     /[&<>"']/g,

@@ -21,7 +21,6 @@ import {
   kcal,
   button,
   primary,
-  small,
   day,
   optional,
   field,
@@ -280,7 +279,7 @@ export function dishes(ctx) {
           '</ol><div class="sticky">' +
           primary("planRecipe", "Planifier", key) +
           button("cookRecipe", "Cuisiner maintenant", key) +
-          small("editRecipe", "Pencil", key, "Modifier") +
+          button("editRecipe", icon("Pencil") + " Modifier", key) +
           "</div>",
       );
       loadCover(form.querySelector("[data-cover]"), ui.key).catch(() =>
