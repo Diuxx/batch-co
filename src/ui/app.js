@@ -1,3 +1,4 @@
+import { waterReminders } from "./water-reminders.js";
 import { waterActions } from "./hydration.js";
 import { initPhotoEditor, loadCover } from "./photos.js";
 import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
@@ -363,6 +364,7 @@ function render() {
     ui.nicknameAsked = true;
     actions.nickname();
   }
+  reminders.schedule();
 }
 async function commit(change, date, photo) {
   const data = structuredClone(state());
@@ -442,6 +444,7 @@ const ctx = {
   renderStorageStatus,
 };
 const account = profile(ctx);
+const reminders = waterReminders(ctx, dialog);
 initCombobox();
 Object.assign(
   actions,
@@ -450,6 +453,7 @@ Object.assign(
   shoppingActions(ctx),
   preferences(ctx),
   waterActions(ctx),
+  reminders.actions,
   account,
 );
 document.querySelector("#brand-mark").innerHTML = icon("CookingPot");
@@ -464,6 +468,7 @@ window.nicolabzComponents.initializeDropdown(
 // Serialize rapid taps inside the existing exclusive action runner.
 const glassQueue = [];
 function queueGlass(delta) {
+  if (reminders.rollDay()) render();
   const now = new Date();
   const entry = { profile: ui.key, date: ui.date, delta, now };
   if (glassQueue.length) {

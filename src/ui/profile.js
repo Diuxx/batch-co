@@ -1,3 +1,4 @@
+import { clearReminders } from "../services/water-reminders.js";
 import { pickJson } from "./json-import.js";
 import { IdentityApi } from "../services/api.js";
 import { baseUrl, appId } from "../services/config.js";
@@ -371,6 +372,7 @@ export function profile(ctx) {
             clearPhotos: true,
             anchor: null,
           });
+          clearReminders(ui.key);
           if (leavingDemo) {
             sessionStorage.removeItem("batch:demo");
             await open("guest");

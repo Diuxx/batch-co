@@ -1,4 +1,4 @@
-import { hydrationSummary } from "../core/hydration.js";
+import { glassMl, hydrationSummary } from "../core/hydration.js";
 import { dateKey, summary, requireThat } from "../core/model.js";
 import {
   head,
@@ -14,6 +14,7 @@ import {
   field,
   esc,
   kcal,
+  num,
   fmt,
   icon,
 } from "./components.js";
@@ -60,9 +61,10 @@ export function settings(s, ui) {
       "Droplet",
       "Hydratation",
       water.enabled
-        ? "Objectif quotidien · " + water.goal + " verre(s) de 25 cl"
+        ? `Objectif quotidien · ${num((water.goal * glassMl) / 1000)} L (${water.goal} verre${water.goal > 1 ? "s" : ""})`
         : "Suivi masqué · historique conservé",
-      button("waterGoal", "Suivi et objectif"),
+      button("waterGoal", "Suivi et objectif") +
+        button("waterSchedule", "Rappels sur cet appareil"),
     ) +
     card(
       "Flame",
