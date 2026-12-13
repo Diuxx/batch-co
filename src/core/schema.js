@@ -1,3 +1,4 @@
+import { glassMl } from "./hydration.js";
 import { z } from "zod";
 import {
   dateKey,
@@ -36,6 +37,21 @@ const item = {
 };
 const schema = obj({
   version: z.literal(1),
+  hydration: obj({
+    enabled: z.boolean(),
+    goals: list(
+      obj({
+        from: date,
+        glasses: z
+          .int()
+          .positive()
+          .max(Math.floor(Number.MAX_SAFE_INTEGER / glassMl)),
+      }),
+    ),
+    days: list(
+      obj({ date, entries: list(z.int().min(0).max(1439).nullable()).min(1) }),
+    ),
+  }).optional(),
   settings: obj({
     people: positive,
     mine: num,
@@ -111,6 +127,10 @@ export function validate(input, today = dateKey()) {
       "Valeur absente ou invalide · " + result.error.issues[0].path.join("."),
     );
   const s = result.data;
+  if (s.hydration) {
+    unique(s.hydration.goals.map((goal) => goal.from));
+    unique(s.hydration.days.map((day) => day.date));
+  }
   unique(
     [s.batches, s.recipes, s.meals, s.foods, s.lots, s.extras]
       .flat()
