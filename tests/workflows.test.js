@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initial } from "../src/core/seed.js";
+import { extractLegacyPhotos } from "../src/services/legacy-photos.js";
 import { validate } from "../src/core/schema.js";
 import {
   newBatch,
@@ -520,4 +521,17 @@ test("Recipe searches combine name and ingredient terms with the active filter",
   assert.deepEqual(results().map(({ r }) => r.id), [recipe.id]);
   recipe.fav = false;
   assert.deepEqual(results(), []);
+});
+
+test("Local profiles retain recipes and batch history when upgrading legacy photos", () => {
+  const data = initial(true);
+  const original = structuredClone(data);
+  for (const recipe of data.recipes) recipe.photo = "";
+  for (const batch of data.batches) batch.photo = "0";
+  data.recipes[0].photo = "data:image/webp;base64,UklGRg==";
+  const photos = extractLegacyPhotos(data);
+  assert.deepEqual(data, original);
+  assert.equal(photos.size, 1);
+  assert.equal(photos.get(data.recipes[0].id).size, 4);
+  assert.equal(extractLegacyPhotos(data), undefined);
 });

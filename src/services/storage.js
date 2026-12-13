@@ -1,16 +1,14 @@
+import { extractLegacyPhotos } from "./legacy-photos.js";
 import { validate } from "../core/schema.js";
 let connection;
-function database() {
+function database(onBlocked) {
   return (connection ??= new Promise((resolve, reject) => {
     const request = indexedDB.open("batch-and-co", 2);
     request.onupgradeneeded = ({ oldVersion }) => {
       if (oldVersion < 1) request.result.createObjectStore("profiles");
       request.result.createObjectStore("photos");
     };
-    request.onblocked = () =>
-      reject(
-        Error("Ferme les autres onglets de Batch & Co puis recharge la page."),
-      );
+    request.onblocked = () => onBlocked?.();
     request.onsuccess = () => {
       request.result.onversionchange = () => request.result.close();
       resolve(request.result);
@@ -18,12 +16,18 @@ function database() {
     request.onerror = () => reject(request.error);
   }));
 }
-export const read = (key) => lookup("profiles", key);
+export async function read(key, onBlocked) {
+  const record = await lookup("profiles", key, onBlocked);
+  // Some devices already upgraded the stores to v2 before opening this profile.
+  const legacyPhotos = extractLegacyPhotos(record?.data);
+  if (!legacyPhotos) return record;
+  return write(key, record, { data: record.data, legacyPhotos });
+}
 export const readPhoto = (profile, recipe) =>
   lookup("photos", [profile, recipe]);
 
-async function lookup(store, key) {
-  const db = await database();
+async function lookup(store, key, onBlocked) {
+  const db = await database(onBlocked);
   return new Promise((resolve, reject) => {
     const r = db.transaction(store).objectStore(store).get(key);
     r.onerror = () => reject(r.error);
@@ -56,6 +60,8 @@ export async function write(key, previous, changes) {
         if (changes.clearPhotos || !ids.has(recipe.id))
           photos.delete([key, recipe.id]);
       }
+      for (const [id, blob] of changes.legacyPhotos ?? [])
+        photos.add(blob, [key, id]);
       const photo = changes.photo;
       if (photo && ids.has(photo.id)) {
         if (photo.blob) photos.put(photo.blob, [key, photo.id]);

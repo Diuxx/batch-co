@@ -423,6 +423,9 @@ const actions = {
   },
 };
 const ctx = {
+  startupStatus(message) {
+    if (!ui.record) main.textContent = message;
+  },
   run,
   ui,
   state,

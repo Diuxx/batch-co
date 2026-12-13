@@ -83,8 +83,8 @@ export class IdentityApi {
     return body;
   }
 
-  getSession() {
-    return this.request("/api/session");
+  getSession(signal) {
+    return this.request("/api/session", signal ? { signal } : {});
   }
   logout() {
     return this.request("/api/logout", { method: "POST" });

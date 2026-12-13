@@ -27,9 +27,13 @@ export function profile(ctx) {
   }
   async function open(key, offline = false) {
     ctx.close();
+    ctx.startupStatus("Ouverture de l’espace local…");
     const record =
-      (await read(key)) ??
-      (await write(key, undefined, { data: initial(key === "demo") }));
+      (await read(key, () =>
+        ctx.startupStatus(
+          "Ferme les autres onglets et fenêtres de Batch & Co. L’ouverture reprendra automatiquement.",
+        ),
+      )) ?? (await write(key, undefined, { data: initial(key === "demo") }));
     validate(record.data);
     Object.assign(ui, {
       key,
@@ -66,8 +70,8 @@ export function profile(ctx) {
     if (offline) location.hash = "courses";
     render();
   }
-  async function connect() {
-    session = await api.getSession();
+  async function sessionKey(signal) {
+    session = await api.getSession(signal);
     session.driveConnected = session.driveConnected === true;
     const key = userKey(session);
     if (!key) {
@@ -78,7 +82,10 @@ export function profile(ctx) {
     if (localStorage.getItem(trusted) !== key) localStorage.removeItem(trusted);
     sessionStorage.removeItem("batch:demo");
     localStorage.setItem(active, key);
-    await open(key);
+    return key;
+  }
+  async function connect() {
+    await open(await sessionKey());
   }
   function download(data) {
     requireThat(data, "Aucune donnée à exporter.");
@@ -231,8 +238,10 @@ export function profile(ctx) {
       const key = localStorage.getItem(active);
       if (!callback && !key && sessionStorage.getItem("batch:demo"))
         return open("demo");
+      ctx.startupStatus("Vérification de la session…");
+      let accountKey;
       try {
-        await connect();
+        accountKey = await sessionKey(AbortSignal.timeout(5000));
       } catch (error) {
         if (
           key &&
@@ -244,7 +253,10 @@ export function profile(ctx) {
           await open("guest");
           if (callback || key) toast(error.message);
         }
+        return;
       }
+      // A local storage failure must not silently switch a signed-in user to guest.
+      await open(accountKey);
     },
     async refresh() {
       if (!ui.key?.startsWith("user:") || !navigator.onLine) return;
