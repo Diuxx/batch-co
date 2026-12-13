@@ -882,3 +882,92 @@ wa-avatar {
   height: 74px;
   object-fit: cover;
 }
+
+.split:has(> aside:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.split > aside:empty {
+  display: none;
+}
+.water {
+  --water-ink: #126c91;
+  --water-fill: #70c8e8;
+  display: grid;
+  gap: var(--space-2);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .water {
+  --water-ink: #8ddbf7;
+  --water-fill: #3997bd;
+}
+.water h2 svg,
+.water .nz-kpi-value,
+.water .filled {
+  color: var(--water-ink);
+}
+.water .nz-badge {
+  background: color-mix(in srgb, var(--water-fill) 18%, var(--color-surface));
+  color: var(--water-ink);
+}
+.water progress {
+  width: 100%;
+  accent-color: var(--water-ink);
+}
+.water-glasses {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(42px, calc(100% / var(--columns))), 1fr)
+  );
+}
+.water .water-glass {
+  padding: 0;
+  min-width: 0;
+  height: var(--control-height-lg);
+}
+.water-glass svg {
+  width: 30px;
+  height: 38px;
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  fill: none;
+}
+.water-glass.filled svg {
+  stroke: var(--water-ink);
+}
+.water-glass .water-level {
+  stroke: none;
+}
+.filled .water-level {
+  fill: var(--water-fill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .poured .water-level {
+    transform-origin: bottom;
+    animation: pour 220ms ease-out;
+  }
+}
+@keyframes pour {
+  from {
+    transform: scaleY(0);
+  }
+}
+.water-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.water-actions button {
+  min-height: var(--control-touch-height);
+}
+.water-actions .nz-button-primary {
+  flex: 1;
+  white-space: normal;
+  padding-inline: var(--space-2);
+}
+@container (max-width: 335px) {
+  .water-glasses {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

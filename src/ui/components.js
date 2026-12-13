@@ -1,6 +1,10 @@
 import {
   createElement,
   CookingPot,
+  Droplet,
+  Settings2,
+  Plus,
+  Minus,
   Sun,
   CalendarDays,
   BookOpen,
@@ -31,6 +35,10 @@ import {
 import { dateOf, add, dateKey, slots } from "../core/model.js";
 const symbols = {
   CookingPot,
+  Droplet,
+  Settings2,
+  Plus,
+  Minus,
   Sun,
   CalendarDays,
   BookOpen,
@@ -158,12 +166,12 @@ export const stepper = (
   label,
   name,
   value = "",
-  { min = 0.000001 } = {},
+  { min = 0.000001, step = null } = {},
 ) =>
   `<div class="stepper-field"><span class="stepper-label">${esc(label)}</span>` +
   `<div class="stepper" role="group" aria-label="${esc(label)}">` +
   button("step", "−", "-1", "append", "Diminuer") +
-  `<input type="number" name="${name}" value="${esc(value)}" min="${min}" step="any" data-step="0.5" inputmode="decimal" required>` +
+  `<input type="number" name="${name}" value="${esc(value)}" min="${min}" step="${step ?? "any"}" data-step="${step ?? 0.5}" inputmode="${step === 1 ? "numeric" : "decimal"}" required>` +
   button("step", "+", "1", "append", "Augmenter") +
   "</div></div>";
 export const day = (

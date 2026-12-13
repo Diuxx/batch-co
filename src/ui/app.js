@@ -1,3 +1,4 @@
+import { waterActions } from "./hydration.js";
 import { initPhotoEditor, loadCover } from "./photos.js";
 import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
 import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
@@ -156,9 +157,8 @@ function current() {
 function restoreMealSelection() {
   const parts = location.hash.slice(1).split("/").slice(1);
   if (parts.length !== 5) return;
-  const [date, slot, replace, includeCustom, origin] = parts.map(
-    decodeURIComponent,
-  );
+  const [date, slot, replace, includeCustom, origin] =
+    parts.map(decodeURIComponent);
   if (!date || !slot) return;
   ui.mealSelection = {
     date,
@@ -449,6 +449,7 @@ Object.assign(
   mealActions(ctx),
   shoppingActions(ctx),
   preferences(ctx),
+  waterActions(ctx),
   account,
 );
 document.querySelector("#brand-mark").innerHTML = icon("CookingPot");
@@ -460,6 +461,29 @@ window.nicolabzTheme.initializeToggle(
 window.nicolabzComponents.initializeDropdown(
   document.querySelector("#account-menu"),
 );
+// Serialize rapid taps inside the existing exclusive action runner.
+const glassQueue = [];
+function queueGlass(delta) {
+  const now = new Date();
+  const entry = { profile: ui.key, date: ui.date, delta, now };
+  if (glassQueue.length) {
+    glassQueue.push(entry);
+    return;
+  }
+  run(async () => {
+    glassQueue.push(entry);
+    try {
+      while (glassQueue.length) {
+        const item = glassQueue[0];
+        requireThat(item.profile === ui.key && !ui.offline, "Profil modifié.");
+        await actions.water(item.delta, item.date, item.now);
+        glassQueue.shift();
+      }
+    } finally {
+      glassQueue.length = 0;
+    }
+  });
+}
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
@@ -483,6 +507,7 @@ document.addEventListener("click", (e) => {
     ].includes(el.dataset.action)
   )
     return;
+  if (el.dataset.action === "water") return queueGlass(+el.dataset.key);
   run(() => actions[el.dataset.action](el.dataset.key, el));
 });
 document.addEventListener("change", (e) => {

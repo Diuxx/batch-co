@@ -14,12 +14,13 @@ already covers some local additions. The actions below are proposals.
 | [Button variants and warning badge](#button-variants-and-warning-badge) | Adopt shared variants and review row buttons |
 | [Toast](#toast) | Review action support in the existing shared toast |
 | [Photo picker](#photo-picker) | Keep local storage separate from the picker |
+| [Glass tracker](#glass-tracker) | Keep the hydration rules local |
 
 ## Stepper
 
 [stepper()](src/ui/components.js) renders a decimal input between two compact
 icon buttons. [The step action](src/ui/app.js) clamps to the configured minimum
-and emits input and change events. Recipes, meals and preferences use this control.
+and emits input and change events. Recipes, meals, hydration and preferences use this control.
 
 Share the labelled input, increment and decrement controls, configurable bounds
 and step. Verify keyboard entry, fractional values and disabled states. Keep
@@ -98,3 +99,11 @@ or retire the entry in the same change. Keep local additions outside `src/nz/`.
 with native file and camera inputs, a preview, removal and status feedback.
 A shared picker could expose file selection and clearing while leaving
 compression, local persistence and save semantics to the application.
+
+## Glass tracker
+
+[Hydration](src/ui/hydration.js) composes a compact panel, buttons, a badge
+and the shared local stepper with an integer increment. The interactive
+SVG glasses show filled units and collapse to a progress bar for large
+targets. Consider a reusable unit tracker with accessible labels, keyboard
+controls, reduced motion and a compact layout. Keep volumes and dates local.

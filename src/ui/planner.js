@@ -1,3 +1,4 @@
+import { hydrationPanel } from "./hydration.js";
 import {
   slots,
   dateKey,
@@ -200,6 +201,7 @@ export function today(s, ui) {
     ) +
     '<div class="split"><aside class="nz-panel-stack">' +
     overview +
+    hydrationPanel(s, d) +
     '</aside><div class="nz-panel-stack">' +
     sections +
     "</div></div>"

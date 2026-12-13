@@ -1,3 +1,4 @@
+import { hydrationSummary } from "../core/hydration.js";
 import { dateKey, summary, requireThat } from "../core/model.js";
 import {
   head,
@@ -18,6 +19,7 @@ import {
 } from "./components.js";
 export function settings(s, ui) {
   const goals = summary(s, dateKey()).goals;
+  const water = hydrationSummary(s, dateKey());
   const card = (symbol, title, detail, buttons) =>
     '<section class="nz-panel nz-panel-compact"><div class="nz-panel-header">' +
     icon(symbol) +
@@ -53,6 +55,14 @@ export function settings(s, ui) {
         (s.settings.weight ? "activé" : "désactivé"),
       button("preferences", "Modifier les préférences") +
         button("go", "Historique et tendances", "tendances"),
+    ) +
+    card(
+      "Droplet",
+      "Hydratation",
+      water.enabled
+        ? "Objectif quotidien · " + water.goal + " verre(s) de 25 cl"
+        : "Suivi masqué · historique conservé",
+      button("waterGoal", "Suivi et objectif"),
     ) +
     card(
       "Flame",
