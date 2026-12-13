@@ -2,6 +2,7 @@ import { id, add, monday, dateKey, newBatch, plan } from "./model.js";
 import { importCatalog } from "./recipe-import.js";
 import catalog from "./catalogue-recettes.json" with { type: "json" };
 import dailyCatalog from "./catalogue-repas-quotidiens.json" with { type: "json" };
+import ingredientCatalog from "./catalogue-ingredients.json" with { type: "json" };
 
 const demoMeals = [
   ["Omelette aux épinards", 0, "Midi", 2],
@@ -47,6 +48,7 @@ export function initial(demo = false) {
   };
   const { foodIds } = importCatalog(s, catalog);
   importCatalog(s, dailyCatalog);
+  importCatalog(s, ingredientCatalog);
   s.settings.aisles.push("Autre");
   if (demo) addDemo(s, foodIds);
   return s;

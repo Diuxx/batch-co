@@ -1,0 +1,727 @@
+{
+    "ingredients":  [
+                        {
+                            "id":  "penne",
+                            "nom":  "Pâtes sèches (penne)",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "coquillettes",
+                            "nom":  "Pâtes sèches (coquillettes)",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "tagliatelles",
+                            "nom":  "Pâtes sèches (tagliatelles)",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "fusilli",
+                            "nom":  "Pâtes sèches (fusilli)",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "macaroni",
+                            "nom":  "Pâtes sèches (macaroni)",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "pates_completes",
+                            "nom":  "Pâtes complètes sèches",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "pates_fraiches",
+                            "nom":  "Pâtes fraîches",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "lasagnes",
+                            "nom":  "Feuilles de lasagne",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "riz_basmati",
+                            "nom":  "Riz basmati",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "riz_long",
+                            "nom":  "Riz long blanc",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "riz_complet",
+                            "nom":  "Riz complet",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "quinoa",
+                            "nom":  "Quinoa",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "boulgour",
+                            "nom":  "Boulgour",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "semoule_fine",
+                            "nom":  "Semoule fine",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "lentilles_corail",
+                            "nom":  "Lentilles corail",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "pois_chiches_secs",
+                            "nom":  "Pois chiches secs",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "haricots_blancs",
+                            "nom":  "Haricots blancs en conserve égouttés",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "tomates_pelees",
+                            "nom":  "Tomates pelées en conserve",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "concentre_tomate",
+                            "nom":  "Concentré de tomate",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "coulis_tomate",
+                            "nom":  "Coulis de tomate",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "bouillon_cube",
+                            "nom":  "Bouillon cube",
+                            "unite":  "unité",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "sauce_soja",
+                            "nom":  "Sauce soja",
+                            "unite":  "ml",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "huile_colza",
+                            "nom":  "Huile de colza",
+                            "unite":  "ml",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "vinaigre_balsamique",
+                            "nom":  "Vinaigre balsamique",
+                            "unite":  "ml",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "ketchup",
+                            "nom":  "Ketchup",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "herbes_provence",
+                            "nom":  "Herbes de Provence",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "paprika",
+                            "nom":  "Paprika",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "cumin",
+                            "nom":  "Cumin moulu",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "origan",
+                            "nom":  "Origan séché",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "laurier",
+                            "nom":  "Feuille de laurier",
+                            "unite":  "unité",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "gros_sel",
+                            "nom":  "Gros sel",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "maquereau",
+                            "nom":  "Maquereau au naturel égoutté",
+                            "unite":  "g",
+                            "rayon":  "Épicerie salée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "saumon",
+                            "nom":  "Pavé de saumon",
+                            "unite":  "g",
+                            "rayon":  "Poissonnerie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "saumon_fume",
+                            "nom":  "Saumon fumé",
+                            "unite":  "g",
+                            "rayon":  "Poissonnerie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "poulet_blanc",
+                            "nom":  "Blanc de poulet",
+                            "unite":  "g",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "poulet_entier",
+                            "nom":  "Poulet entier",
+                            "unite":  "g",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "steak",
+                            "nom":  "Steak de bœuf",
+                            "unite":  "unité",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "saucisse_fume",
+                            "nom":  "Saucisse de Strasbourg",
+                            "unite":  "unité",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "dinde",
+                            "nom":  "Escalope de dinde",
+                            "unite":  "g",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "chorizo",
+                            "nom":  "Chorizo",
+                            "unite":  "g",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "jambon_cru",
+                            "nom":  "Jambon cru",
+                            "unite":  "g",
+                            "rayon":  "Boucherie et charcuterie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "emmental",
+                            "nom":  "Emmental râpé",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "mozzarella",
+                            "nom":  "Mozzarella",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "parmesan",
+                            "nom":  "Parmesan",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "chevre",
+                            "nom":  "Fromage de chèvre",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "feta",
+                            "nom":  "Feta",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "fromage_blanc",
+                            "nom":  "Fromage blanc",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "creme_legere",
+                            "nom":  "Crème fraîche légère",
+                            "unite":  "ml",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "creme_liquide",
+                            "nom":  "Crème liquide",
+                            "unite":  "ml",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "lait_vegetal",
+                            "nom":  "Lait d’avoine",
+                            "unite":  "ml",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "tofu",
+                            "nom":  "Tofu ferme",
+                            "unite":  "g",
+                            "rayon":  "Frais",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "patate_douce",
+                            "nom":  "Patate douce",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "brocoli",
+                            "nom":  "Brocoli",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "haricots_verts",
+                            "nom":  "Haricots verts",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "concombre",
+                            "nom":  "Concombre",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "shiitake",
+                            "nom":  "Champignon shiitake",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "avocat",
+                            "nom":  "Avocat",
+                            "unite":  "unité",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "citron_vert",
+                            "nom":  "Citron vert",
+                            "unite":  "unité",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "orange",
+                            "nom":  "Orange",
+                            "unite":  "unité",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "fraise",
+                            "nom":  "Fraise",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "raisin",
+                            "nom":  "Raisin",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "mangue",
+                            "nom":  "Mangue",
+                            "unite":  "unité",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "gingembre",
+                            "nom":  "Gingembre frais",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "coriandre",
+                            "nom":  "Coriandre fraîche",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "menthe",
+                            "nom":  "Menthe fraîche",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "mesclun",
+                            "nom":  "Mesclun",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "chou",
+                            "nom":  "Chou blanc",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "oignon_rouge",
+                            "nom":  "Oignon rouge",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "tomate_cerise",
+                            "nom":  "Tomate cerise",
+                            "unite":  "g",
+                            "rayon":  "Fruits et légumes",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "pain_burger",
+                            "nom":  "Pain à burger",
+                            "unite":  "unité",
+                            "rayon":  "Boulangerie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "pain_complet",
+                            "nom":  "Pain complet",
+                            "unite":  "g",
+                            "rayon":  "Boulangerie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "brioche",
+                            "nom":  "Brioche",
+                            "unite":  "g",
+                            "rayon":  "Boulangerie",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "legumes_surgeles",
+                            "nom":  "Mélange de légumes surgelés",
+                            "unite":  "g",
+                            "rayon":  "Surgelés",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "epinards_surgeles",
+                            "nom":  "Épinards surgelés",
+                            "unite":  "g",
+                            "rayon":  "Surgelés",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "frites",
+                            "nom":  "Frites surgelées",
+                            "unite":  "g",
+                            "rayon":  "Surgelés",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "fruits_rouges",
+                            "nom":  "Fruits rouges surgelés",
+                            "unite":  "g",
+                            "rayon":  "Surgelés",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "cafe",
+                            "nom":  "Café moulu",
+                            "unite":  "g",
+                            "rayon":  "Boissons",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "the",
+                            "nom":  "Thé",
+                            "unite":  "unité",
+                            "rayon":  "Boissons",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "jus_orange",
+                            "nom":  "Jus d’orange",
+                            "unite":  "ml",
+                            "rayon":  "Boissons",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "miel",
+                            "nom":  "Miel",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "confiture",
+                            "nom":  "Confiture",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "pate_tartiner",
+                            "nom":  "Pâte à tartiner",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "biscuits",
+                            "nom":  "Biscuits secs",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "cacao",
+                            "nom":  "Cacao en poudre non sucré",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "sucre_roux",
+                            "nom":  "Sucre roux",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "maizena",
+                            "nom":  "Fécule de maïs",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "compote",
+                            "nom":  "Compote de pommes",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "noix_cajou",
+                            "nom":  "Noix de cajou",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "cacahuetes",
+                            "nom":  "Cacahuètes",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        },
+                        {
+                            "id":  "raisins_secs",
+                            "nom":  "Raisins secs",
+                            "unite":  "g",
+                            "rayon":  "Épicerie sucrée",
+                            "kcal":  null,
+                            "source_kcal":  null
+                        }
+                    ],
+    "recettes":  [
+
+                 ]
+}
