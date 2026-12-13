@@ -85,7 +85,7 @@ test("Meal selection preserves the planning context", async () => {
     actions: { go: (view) => { destination = view; } },
   });
   actions.addMeal(next + "/Soir");
-  assert.equal(destination, "choisir-repas");
+  assert.match(destination, /^choisir-repas\/\d{4}-\d{2}-\d{2}\/Soir\/\/1\/semaine$/);
   actions.selectMeal("recipe/" + s.recipes[0].id);
   await save({ date: next, slot: "Soir", count: "2", total: "2", mine: "1", reuse: "Garder en réserve" });
   assert.equal(s.meals[0].date, next);

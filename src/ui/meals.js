@@ -211,7 +211,13 @@ export function mealActions(ctx) {
     };
     ui.query = "";
     ui.filter = "";
-    actions.go("choisir-repas");
+    const { origin, ...rest } = ui.mealSelection;
+    actions.go(
+      "choisir-repas/" +
+        [rest.date, rest.slot, rest.replace, rest.includeCustom ? 1 : 0, origin]
+          .map((part) => encodeURIComponent(part ?? ""))
+          .join("/"),
+    );
   }
   function dependents(m) {
     if (!m.batch) return "";
