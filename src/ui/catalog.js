@@ -1,3 +1,4 @@
+import { recipeCover } from "./photos.js";
 import {
   available,
   expired,
@@ -16,7 +17,6 @@ import {
   small,
   head,
   badge,
-  dishIcon,
   empty,
   esc,
   icon,
@@ -95,7 +95,7 @@ export function recipes(s, ui) {
   const cards = list
     .map(({ r, missing, urgent }) => {
       const total = calories(s, r.lines);
-      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${dishIcon(r)}${button("favorite", icon("Heart"), r.id, r.fav ? "selected square" : "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
+      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${recipeCover(r)}${button("favorite", icon("Heart"), r.id, r.fav ? "selected square" : "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
     })
     .join("");
   return (

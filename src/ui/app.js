@@ -1,3 +1,4 @@
+import { initPhotoEditor, loadCover } from "./photos.js";
 import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
 import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
 import "@awesome.me/webawesome/dist/styles/themes/default.css";
@@ -222,6 +223,21 @@ async function withSaving(kind, operation) {
 }
 const writeRecord = (key, previous, changes) =>
   withSaving("local", () => write(key, previous, changes));
+const coverObserver = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !target.isConnected) continue;
+      coverObserver.unobserve(target);
+      loadCover(target, ui.key).catch(() => toast("Photo indisponible."));
+    }
+  },
+  { rootMargin: "250px" },
+);
+function observeCovers() {
+  coverObserver.disconnect();
+  for (const cover of main.querySelectorAll("[data-cover]"))
+    coverObserver.observe(cover);
+}
 function render() {
   if (!ui.record) return;
   const view = current();
@@ -281,6 +297,9 @@ function render() {
   main.innerHTML =
     (banner ? '<div class="banner">' + banner + "</div>" : "") +
     pages[view](state(), ui);
+  observeCovers();
+  const editor = main.querySelector(".recipe-form");
+  if (editor) initPhotoEditor(editor, ui.key, ui.recipeEdit.key).catch(report);
   const canvas = document.querySelector("#weight-chart");
   if (canvas)
     weightChart = createWeightChart(
@@ -315,6 +334,7 @@ function render() {
       document
         .querySelector("#results")
         .replaceWith(template.content.querySelector("#results"));
+      observeCovers();
     });
   }
   if (
@@ -327,10 +347,10 @@ function render() {
     actions.nickname();
   }
 }
-async function commit(change, date) {
+async function commit(change, date, photo) {
   const data = structuredClone(state());
   change(data);
-  ui.record = await writeRecord(ui.key, ui.record, { data });
+  ui.record = await writeRecord(ui.key, ui.record, { data, photo });
   if (date) ui.date = date;
   render();
 }

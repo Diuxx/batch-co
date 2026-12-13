@@ -91,9 +91,10 @@ export function profile(ctx) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  async function replace(data) {
+  async function replace(data, clearPhotos = false) {
     ui.record = await write(ui.key, ui.record, {
       data,
+      clearPhotos,
       anchor: null,
     });
     render();
@@ -134,7 +135,7 @@ export function profile(ctx) {
     const choose = (exists) => {
       if (!exists)
         return confirm(
-          "Envoyer toutes les données de ce profil, pesées et journal inclus, à Drive ?",
+          "Envoyer ce profil à Drive, journal et pesées inclus, sans les photos locales ?",
         )
           ? "push"
           : null;
@@ -154,6 +155,14 @@ export function profile(ctx) {
       toast("Synchronisation annulée.");
       return;
     }
+    const incomingIds = new Set(result.data.recipes.map((recipe) => recipe.id));
+    if (
+      record.data.recipes.some((recipe) => !incomingIds.has(recipe.id)) &&
+      !confirm(
+        "Des recettes sont absentes de Drive. Supprimer ces recettes et leurs photos locales de cet appareil ?",
+      )
+    )
+      return;
     ui.record = await write(key, record, result);
     render();
     toast("Drive synchronisé · version " + result.anchor.version);
@@ -307,6 +316,7 @@ export function profile(ctx) {
       // Opening the demo from settings restarts it from the current defaults.
       await write("demo", await read("demo"), {
         data: initial(true),
+        clearPhotos: true,
         anchor: null,
       });
       await open("demo");
@@ -318,30 +328,35 @@ export function profile(ctx) {
       requireThat(guest, "Aucun espace invité.");
       if (
         confirm(
-          "Remplacer les données locales du compte par celles de l’invité, journal inclus ? La copie invitée reste accessible.",
+          "Remplacer les données locales du compte par celles de l’invité, journal inclus ? Les photos du compte seront effacées. Les photos invitées restent dans l’espace invité.",
         )
       ) {
-        await replace(guest.data);
+        await replace(guest.data, true);
         ctx.close();
       }
     },
     import() {
       pickJson(ctx, async (json) => {
         const data = validate(json);
-        if (confirm("Remplacer les données de cet espace ?"))
+        if (
+          confirm(
+            "Remplacer les données de cet espace ? Les photos des recettes absentes du fichier seront supprimées.",
+          )
+        )
           await replace(data);
       });
     },
     reset() {
       modal(
         "Réinitialiser cet espace",
-        "<p>Les données de cet espace seront retirées de cet appareil. Drive restera inchangé. Exporte tes données avant de continuer.</p>" +
+        "<p>Les données de cet espace seront retirées de cet appareil. Drive restera inchangé. Les photos locales seront perdues, même après un export JSON.</p>" +
           input("Saisis EFFACER", "confirm"),
         async (v) => {
           requireThat(v.confirm === "EFFACER", "Confirmation incorrecte.");
           const leavingDemo = ui.key === "demo";
           ui.record = await write(ui.key, ui.record, {
             data: initial(false),
+            clearPhotos: true,
             anchor: null,
           });
           if (leavingDemo) {

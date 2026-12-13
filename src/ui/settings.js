@@ -73,7 +73,7 @@ export function settings(s, ui) {
     card(
       "Database",
       "Sauvegarde et restauration",
-      "L’export contient toutes les données de cet espace, journal et pesées compris. Conserve ce fichier dans un endroit privé.",
+      "L’export inclut le journal et les pesées. Les photos restent sur cet appareil, hors JSON et Drive. Conserve ce fichier dans un endroit privé.",
       button("export", "Exporter") + button("import", "Importer"),
     ) +
     card(

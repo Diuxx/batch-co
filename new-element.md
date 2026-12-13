@@ -13,6 +13,7 @@ already covers some local additions. The actions below are proposals.
 | [Ingredient row](#ingredient-row) | Keep the recipe-specific composition local |
 | [Button variants and warning badge](#button-variants-and-warning-badge) | Adopt shared variants and review row buttons |
 | [Toast](#toast) | Review action support in the existing shared toast |
+| [Photo picker](#photo-picker) | Keep local storage separate from the picker |
 
 ## Stepper
 
@@ -90,3 +91,10 @@ Verify that a replaced message cannot undo a later purchase.
 When updating the pinned copy, compare each entry with the shared implementation.
 Remove local styles only after checking affected screens and both themes. Update
 or retire the entry in the same change. Keep local additions outside `src/nz/`.
+
+## Photo picker
+
+[Recipe photos](src/ui/photos.js) combine shared buttons and a control row
+with native file and camera inputs, a preview, removal and status feedback.
+A shared picker could expose file selection and clearing while leaving
+compression, local persistence and save semantics to the application.

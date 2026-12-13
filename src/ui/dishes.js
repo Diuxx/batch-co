@@ -1,3 +1,4 @@
+import { recipeCover, photoChange, photoEditor, loadCover } from "./photos.js";
 import {
   id,
   find,
@@ -24,7 +25,6 @@ import {
   day,
   optional,
   field,
-  dishIcon,
   icon,
   combo,
   foodLine,
@@ -133,6 +133,7 @@ export function recipeEditor(s, ui) {
       number("Préparation (min)", "prep", r.prep),
       number("Cuisson (min)", "time", r.time),
     ) +
+    photoEditor() +
     "</section>" +
     '<section class="recipe-ingredients"><h2>Ingrédients</h2>' +
     lineEditor(s, r.lines.length ? r.lines : [{}]) +
@@ -254,7 +255,7 @@ export function dishes(ctx) {
         .join("");
       const form = modal(
         r.name,
-        dishIcon(r) +
+        recipeCover(r) +
           "<p>Préparation · " +
           r.prep +
           " min &nbsp; Cuisson · " +
@@ -282,6 +283,9 @@ export function dishes(ctx) {
           small("editRecipe", "Pencil", key, "Modifier") +
           "</div>",
       );
+      loadCover(form.querySelector("[data-cover]"), ui.key).catch(() =>
+        ctx.toast("Photo indisponible."),
+      );
       form.elements.count.onchange = (e) => {
         if (+e.target.value > 0) {
           ui.count = +e.target.value;
@@ -300,19 +304,24 @@ export function dishes(ctx) {
     async saveRecipe(v, form) {
       const edit = ui.recipeEdit;
       requireThat(edit, "Modification de recette indisponible.");
-      await commit((s) => {
-        const existing = edit.key ? find(s.recipes, edit.key) : null;
-        const recipe = {
-          name: v.name,
-          steps: v.steps,
-          count: +v.count,
-          prep: +v.prep,
-          time: +v.time,
-          lines: readLines(s, form),
-        };
-        if (existing) Object.assign(existing, recipe);
-        else s.recipes.push({ ...recipe, id: id(), fav: false });
-      });
+      const recipeId = edit.key || id();
+      await commit(
+        (s) => {
+          const existing = edit.key ? find(s.recipes, edit.key) : null;
+          const recipe = {
+            name: v.name,
+            steps: v.steps,
+            count: +v.count,
+            prep: +v.prep,
+            time: +v.time,
+            lines: readLines(s, form),
+          };
+          if (existing) Object.assign(existing, recipe);
+          else s.recipes.push({ ...recipe, id: recipeId, fav: false });
+        },
+        undefined,
+        photoChange(form, recipeId),
+      );
       ui.recipeEdit = null;
       actions.go("recettes");
     },
@@ -334,7 +343,11 @@ export function dishes(ctx) {
       });
     },
     async deleteRecipe(key) {
-      if (!confirm("Supprimer la recette ? Les préparations sont conservées."))
+      if (
+        !confirm(
+          "Supprimer la recette et sa photo locale ? Les préparations sont conservées.",
+        )
+      )
         return;
       await commit((s) => {
         s.recipes = s.recipes.filter((r) => r.id !== key);
