@@ -17,6 +17,11 @@
 :root[data-theme="dark"] {
   --color-control-border: var(--color-border);
 }
+/* The dropdown shares the header's stacking context with the navigation.
+   Raise that context above sticky controls while the account menu is open. */
+.nz-header:has(#account-menu[open]) {
+  z-index: 6;
+}
 /* Keep the decoration visible around opaque panels in dark mode. */
 :root[data-theme="dark"] .nz-app-decoration .nz-spectrum {
   top: 0;
