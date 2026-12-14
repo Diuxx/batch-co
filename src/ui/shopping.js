@@ -4,6 +4,7 @@ import {
   checkItem,
   id,
   find,
+  requireThat,
   unpack,
   stock,
 } from "../core/model.js";
@@ -17,13 +18,16 @@ import {
   empty,
   head,
   number,
-  input,
   row,
   select,
   combo,
   small,
 } from "./components.js";
 import { foodOptions } from "./dishes.js";
+
+const matchingFoods = (foods, name) =>
+  foods.filter((food) => food.name.toLowerCase() === name.trim().toLowerCase());
+
 export function courses(s, ui) {
   const week = monday(ui.date),
     items = shopping(s, week);
@@ -144,25 +148,39 @@ export function shoppingActions(ctx) {
       const form = modal(
         "Ajouter un article",
         combo("Article", "food", foodOptions(s), "", {
-          required: false,
-          placeholder: "Article libre · ou cherche un ingrédient",
+          placeholder: "Cherche ou saisis un article",
+          allowCustom: true,
         }) +
-          '<div id="custom">' +
-          input("Nom", "name", "", "text", "") +
+          '<small id="article-status" role="status" aria-live="polite"></small>' +
+          '<div id="custom" hidden>' +
           row(
             select("Unité", "unit", ["unité", "boîte", "g", "ml"]),
             select("Rayon", "aisle", s.settings.aisles),
           ) +
           "</div>" +
           number("Quantité à acheter", "qty", 1) +
-          "<p>Choisis un ingrédient pour le ranger dans tes réserves. Un article libre reste sur la liste uniquement.</p>",
+          "<p>Les articles ajoutés peuvent être rangés dans tes réserves.</p>",
         (v) =>
           commit((s) => {
-            const f = v.food ? find(s.foods, v.food) : v;
+            const name = form.querySelector(".combo-input").value.trim();
+            requireThat(
+              v.food || (name && name.length <= 160),
+              "Saisis un nom de 160 caractères maximum.",
+            );
+            const matches = v.food ? [] : matchingFoods(s.foods, name);
+            requireThat(
+              matches.length <= 1,
+              "Plusieurs articles portent ce nom. Sélectionne une unité dans la liste.",
+            );
+            let f = v.food ? find(s.foods, v.food) : matches[0];
+            if (!f) {
+              f = { id: id(), name, unit: v.unit, aisle: v.aisle, kcal: null };
+              s.foods.push(f);
+            }
             s.extras.push({
               id: id(),
               week: week(),
-              food: v.food || null,
+              food: f.id,
               name: f.name,
               unit: f.unit,
               aisle: f.aisle,
@@ -170,8 +188,25 @@ export function shoppingActions(ctx) {
             });
           }),
       );
-      form.elements.food.onchange = (e) =>
-        (form.querySelector("#custom").hidden = !!e.target.value);
+      const text = form.querySelector(".combo-input");
+      const custom = form.querySelector("#custom");
+      const status = form.querySelector("#article-status");
+      const update = (typing = false) => {
+        const name = text.value.trim();
+        const matches = matchingFoods(state().foods, name);
+        const selected = !typing && form.elements.food.value;
+        custom.hidden = !!selected || !name || matches.length > 0;
+        status.textContent =
+          selected || !name
+            ? ""
+            : matches.length > 1
+              ? "Plusieurs articles portent ce nom. Sélectionne une unité dans la liste."
+              : matches.length === 1
+                ? "Article existant dans le dictionnaire."
+                : "Article inexistant : il sera ajouté au dictionnaire.";
+      };
+      text.oninput = () => update(true);
+      form.elements.food.onchange = () => update();
     },
     deleteExtra: (key) =>
       ctx.remove("Supprimer cet article ?", (s) => {

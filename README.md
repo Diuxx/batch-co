@@ -110,7 +110,7 @@ L’identifiant batch-and-co est volontairement distinct de batch et de pecule. 
 ## Limites de la V1
 
 - Document local et import limités à 5 Mio. Le corps d’envoi à Drive est limité à 1 Mio. Au-delà de la limite Drive, utiliser l’export local.
-- Le stock connu est déduit une seule fois dans la semaine affichée. Deux semaines futures sont calculées indépendamment. Les articles libres hors catalogue ne créent pas de réserve. Un achat de catalogue ajouté manuellement s’ajoute aux besoins calculés.
+- Known stock is deducted once per displayed week; future weeks are calculated independently. Manually added articles use an existing ingredient or create one in the catalog and add to calculated needs. Previously saved free articles do not create stock.
 - La cuisson utilise en priorité les lots datés. Les lots dont la date est dépassée restent visibles mais sont exclus du stock utilisable. La date indiquée est incluse. Les quantités inconnues ne sont jamais déduites automatiquement. Une recette utilise une unité de base par ingrédient. kg et L sont convertis en g et ml. Créer une entrée distincte pour une boîte sans équivalence.
 - Une préparation conserve ses ingrédients, son rendement et ses calories à la cuisson. Elle ne suit pas les modifications ultérieures du catalogue. Une estimation par poids suppose que le plat est homogène.
 - Les calories et le maintien sont indicatifs. Le maintien et la cible sont saisis manuellement. La période de trois mois couvre 90 jours. Une pesée par date. Aucun partage entre comptes ni connexion à une montre.

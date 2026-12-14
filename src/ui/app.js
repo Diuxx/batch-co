@@ -3,6 +3,7 @@ import { waterActions } from "./hydration.js";
 import { initPhotoEditor, loadCover } from "./photos.js";
 import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
 import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
+import "@awesome.me/webawesome/dist/components/popup/popup.js";
 import "@awesome.me/webawesome/dist/styles/themes/default.css";
 import "../nz/styles/theme.css";
 import "../nz/styles/typography.css";
