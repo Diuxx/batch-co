@@ -1366,7 +1366,9 @@ form [data-cover] .catalog-thumbnail {
   cursor: pointer;
 }
 .storage-row .storage-amount {
-  display: flex;
+  display: grid;
+  grid-template-columns: max-content 6ch;
+  flex: none;
   align-items: center;
   gap: 4px;
   padding-right: 6px;
@@ -1485,5 +1487,30 @@ wa-dialog:has(.storage) .nz-dialog-actions {
   wa-dialog:has(.storage) .nz-dialog-actions > button {
     white-space: normal;
     padding-inline: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .storage-row {
+    display: grid;
+    grid-template-columns: 28px 32px minmax(0, 1fr) 24px;
+    grid-template-areas:
+      "grip image name check"
+      "grip image amount check";
+  }
+  .storage-grip {
+    grid-area: grip;
+  }
+  .storage-row label:first-of-type > :first-child {
+    grid-area: image;
+  }
+  .storage-row strong {
+    grid-area: name;
+  }
+  .storage-row .storage-amount {
+    grid-area: amount;
+    justify-self: start;
+  }
+  .storage-row input[type="checkbox"] {
+    grid-area: check;
   }
 }
