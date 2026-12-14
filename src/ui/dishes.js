@@ -27,6 +27,7 @@ import {
   optional,
   field,
   icon,
+  placeIcon,
   combo,
   foodLine,
   badge,
@@ -79,11 +80,6 @@ function reserveHeading(food) {
 }
 
 function reservePlaces(places, current) {
-  const symbols = {
-    Frigo: "Refrigerator",
-    Congélateur: "Snowflake",
-    Placard: "Archive",
-  };
   return (
     '<fieldset class="reserve-places"><legend>Emplacement</legend><div>' +
     places
@@ -95,7 +91,7 @@ function reservePlaces(places, current) {
           ((current || places[0]) === place ? " checked" : "") +
           (index === 0 ? " required" : "") +
           "><span>" +
-          icon(Object.hasOwn(symbols, place) ? symbols[place] : "MapPin") +
+          placeIcon(place) +
           esc(place) +
           "</span></label>",
       )

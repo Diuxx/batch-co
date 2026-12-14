@@ -1,3 +1,4 @@
+import { storageDraft } from "../src/core/storage.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initial } from "../src/core/seed.js";
@@ -894,4 +895,30 @@ test("Local profiles retain recipes and batch history when upgrading legacy phot
   assert.equal(photos.size, 1);
   assert.equal(photos.get(data.recipes[0].id).size, 4);
   assert.equal(extractLegacyPhotos(data), undefined);
+});
+
+test("Storage suggestions preserve manual choices and undo each batch independently", () => {
+  const items = ["a", "b", "c", "d"].map((key) => ({ key, food: key }));
+  const lots = [
+    { food: "a", place: "Frigo" },
+    { food: "b", place: "Placard" },
+    { food: "b", place: "Frigo" },
+    { food: "c", place: "Removed" },
+  ];
+  const draft = storageDraft(items, lots, ["Frigo", "Placard"]);
+  draft.assign(["a", "d"], "Placard");
+  assert.deepEqual(draft.suggested(), ["b"]);
+  draft.auto();
+  assert.equal(draft.place("b"), "Frigo");
+  assert.equal(draft.place("a"), "Placard");
+  assert.equal(draft.place("c"), undefined);
+  draft.assign(["a", "c"], "Frigo");
+  draft.undo();
+  assert.equal(draft.place("a"), "Placard");
+  assert.equal(draft.place("c"), undefined);
+  draft.undo();
+  assert.equal(draft.count(), 2);
+  draft.undo();
+  assert.equal(draft.count(), 0);
+  assert.equal(draft.canUndo(), false);
 });

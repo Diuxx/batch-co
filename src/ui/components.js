@@ -37,6 +37,8 @@ import {
   Snowflake,
   Archive,
   MapPin,
+  GripVertical,
+  Undo2,
 } from "lucide";
 import { dateOf, add, dateKey, slots } from "../core/model.js";
 const symbols = {
@@ -77,6 +79,8 @@ const symbols = {
   Snowflake,
   Archive,
   MapPin,
+  GripVertical,
+  Undo2,
 };
 export const icon = (name) => {
   const filled = name.endsWith("Filled");
@@ -260,3 +264,12 @@ export const row = (...fields) =>
 export const when = (d, slot) =>
   row(day("Date", d), select("Repas", "slot", slots, slot));
 export const optional = (v) => (v === "" ? null : Number(v));
+
+export function placeIcon(place) {
+  const symbols = {
+    Frigo: "Refrigerator",
+    Congélateur: "Snowflake",
+    Placard: "Archive",
+  };
+  return icon(Object.hasOwn(symbols, place) ? symbols[place] : "MapPin");
+}

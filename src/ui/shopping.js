@@ -5,7 +5,6 @@ import {
   id,
   find,
   requireThat,
-  unpack,
   stock,
 } from "../core/model.js";
 import {
@@ -23,6 +22,7 @@ import {
   combo,
   small,
 } from "./components.js";
+import { openStorage } from "./storage.js";
 import { foodOptions } from "./dishes.js";
 
 const matchingFoods = (foods, name) =>
@@ -212,41 +212,6 @@ export function shoppingActions(ctx) {
       ctx.remove("Supprimer cet article ?", (s) => {
         s.extras = s.extras.filter((e) => e.id !== key);
       }),
-    unpack() {
-      const s = state(),
-        items = s.cart.filter((c) => c.week === week());
-      const body = items
-        .map(
-          (c) =>
-            "<h2>" +
-            esc(c.name) +
-            "</h2>" +
-            (c.food
-              ? row(
-                  number("Acheté · " + c.unit, c.key, c.qty),
-                  select("Emplacement", "place" + c.key, s.settings.places),
-                )
-              : "<p>Article libre · retirer de la liste</p>"),
-        )
-        .join("");
-      modal(
-        "Ranger mes achats",
-        body,
-        (v) =>
-          commit((s) =>
-            unpack(
-              s,
-              week(),
-              new Map(
-                items.map((c) => [
-                  c.key,
-                  { qty: +v[c.key], place: v["place" + c.key] },
-                ]),
-              ),
-            ),
-          ),
-        "Confirmer les quantités",
-      );
-    },
+    unpack: () => openStorage(ctx, week()),
   };
 }
