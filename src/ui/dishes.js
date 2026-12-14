@@ -202,7 +202,7 @@ export function dishes(ctx) {
         f = key ? find(s.foods, key) : {};
       modal(
         "Ingrédient",
-        foodFields(s, f) + (key ? button("deleteFood", "Supprimer", key) : ""),
+        foodFields(s, f),
         (v) =>
           commit((s) => {
             const item = {
@@ -215,6 +215,8 @@ export function dishes(ctx) {
             if (key) Object.assign(find(s.foods, key), item);
             else s.foods.push(item);
           }),
+        "Enregistrer",
+        key ? button("deleteFood", "Supprimer", key) : "",
       );
     },
     deleteFood: (key) =>

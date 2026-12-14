@@ -967,18 +967,6 @@ wa-avatar {
     transform: scaleY(0);
   }
 }
-.water-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-.water-actions button {
-  min-height: var(--control-touch-height);
-}
-.water-actions .nz-button-primary {
-  flex: 1;
-  white-space: normal;
-  padding-inline: var(--space-2);
-}
 @container (max-width: 335px) {
   .water-glasses {
     grid-template-columns: repeat(4, 1fr);

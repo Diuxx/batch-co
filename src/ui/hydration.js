@@ -5,7 +5,7 @@ import {
   glassMl,
   hydrationSummary,
 } from "../core/hydration.js";
-import { button, checkbox, icon, num, primary, stepper } from "./components.js";
+import { button, checkbox, icon, num, stepper } from "./components.js";
 
 const liters = (ml) => num(ml / 1000) + " L";
 const glass = `<svg viewBox="0 0 32 40" aria-hidden="true">
@@ -48,10 +48,7 @@ export function hydrationPanel(s, date) {
  <div aria-live="polite" aria-atomic="true">
  <div class="between"><span><strong class="nz-kpi-value">${liters(ml)}</strong> / ${target}</span><span class="nz-badge">${count >= goal ? "Objectif atteint" : percent + " %"}</span></div>
  <small>${count} verre${count > 1 ? "s" : ""} sur ${goal}${detail}</small></div>
- ${glassRow(info)}
- <div class="water-actions">
- <button class="nz-button nz-button-secondary" data-action="water" data-key="-1" aria-label="Retirer un verre de 25 cl" ${count ? "" : "disabled"}>${icon("Minus")}</button>
- ${primary("water", icon("Plus") + " Ajouter un verre · 25 cl", "1")}</div></section>`;
+ ${glassRow(info)}</section>`;
 }
 
 export function waterActions({ state, modal, commit, ui }) {

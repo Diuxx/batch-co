@@ -25,11 +25,31 @@ import {
 import { direction, synchronize } from "../src/services/sync.js";
 import { calorieSeries, weightSeries } from "../src/ui/trends.js";
 import { mealActions } from "../src/ui/meals.js";
+import { dishes } from "../src/ui/dishes.js";
 import { recipeEntries } from "../src/ui/catalog.js";
 import { importCatalog } from "../src/core/recipe-import.js";
 import { filterItems } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
+test("Ingredient deletion is offered in the dialog actions only when editing", () => {
+  const s = initial();
+  let dialog;
+  const actions = dishes({
+    state: () => s,
+    modal: (title, body, save, label, extra) => {
+      dialog = { body, extra };
+    },
+  });
+
+  actions.food("");
+  assert.equal(dialog.extra, "");
+  assert.doesNotMatch(dialog.body, /data-action="deleteFood"/);
+
+  actions.food(s.foods[0].id);
+  assert.doesNotMatch(dialog.body, /data-action="deleteFood"/);
+  assert.match(dialog.extra, /data-action="deleteFood"/);
+});
+
 test("Day shortcuts plan custom meals in the selected slot", async () => {
   const s = initial();
   let dialog;
