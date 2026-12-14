@@ -236,6 +236,87 @@ small {
 .app-row small {
   margin-top: var(--space-1);
 }
+.reserve-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.app-row .reserve-item > .catalog-thumbnail {
+  margin-right: 0;
+}
+.reserve-food-preview .catalog-thumbnail {
+  width: 96px;
+}
+.meal-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-block: var(--space-2);
+}
+.meal-detail-heading > [data-cover],
+.meal-detail-heading > .dish-icon {
+  display: block;
+  flex: none;
+  width: clamp(72px, 20vw, 120px);
+  height: clamp(72px, 20vw, 120px);
+}
+.meal-detail-heading > [data-cover] > .catalog-thumbnail,
+.meal-detail-heading > [data-cover] > .dish-icon,
+.meal-detail-heading > [data-cover] > .recipe-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.meal-detail-heading-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.meal-detail-date {
+  display: block;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+.meal-detail-date::first-letter {
+  text-transform: uppercase;
+}
+.meal-detail-title {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.meal-detail-portions {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 450;
+}
+.meal-detail-actions,
+.meal-detail-primary {
+  display: grid;
+  gap: var(--space-2);
+}
+.meal-detail-primary .nz-button {
+  width: 100%;
+  min-height: var(--control-touch-height);
+}
+.meal-detail-links {
+  display: grid;
+  margin-top: var(--space-3);
+}
+.meal-detail-links .meal-detail-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  gap: var(--space-3);
+}
+.meal-detail-row > span {
+  flex: 1;
+}
+.meal-detail-row.destructive {
+  color: var(--color-error);
+}
 
 .nz-panel > * + * {
   margin-top: var(--space-3);
@@ -343,6 +424,19 @@ form > button + button {
   text-align: left;
   justify-content: flex-start;
   gap: var(--space-4);
+}
+.meal > [data-cover] {
+  display: block;
+  flex: none;
+  width: 96px;
+  height: 58px;
+}
+.meal > [data-cover] > .catalog-thumbnail,
+.meal > [data-cover] > .dish-icon,
+.meal > [data-cover] > .recipe-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .slot .meal {
   padding-right: 38px;
@@ -761,6 +855,9 @@ wa-dialog {
   --wa-color-text-normal: var(--color-text);
   color: var(--color-text);
 }
+wa-dialog:has(.meal-detail-actions) {
+  --width: 520px;
+}
 wa-dialog::part(dialog) {
   background: var(--color-surface);
   color: var(--color-text);
@@ -835,7 +932,8 @@ wa-avatar {
     margin-bottom: var(--space-1);
   }
   .slot .dish-icon,
-  .meal .dish-icon {
+  .meal .dish-icon,
+  .meal > [data-cover] {
     width: 68px;
   }
   .dashed {

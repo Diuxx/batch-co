@@ -1,4 +1,5 @@
 import { hydrationPanel } from "./hydration.js";
+import { recipeCover } from "./photos.js";
 import {
   slots,
   dateKey,
@@ -29,6 +30,12 @@ import {
 } from "./components.js";
 function mealCard(s, m, daily) {
   const b = m.batch && find(s.batches, m.batch);
+  const recipe =
+    b &&
+    (s.recipes.find((r) => r.id === b.recipe) ?? {
+      id: b.recipe,
+      name: b.name,
+    });
   const cookingDate = b && preparationDate(s, b);
   const first =
     b &&
@@ -57,7 +64,7 @@ function mealCard(s, m, daily) {
     detail += " " + badge(kcal(energy(s, m)));
   return button(
     "meal",
-    dishIcon(b) +
+    (recipe ? recipeCover(recipe) : dishIcon(null)) +
       "<span><strong>" +
       esc(m.name) +
       "</strong>" +

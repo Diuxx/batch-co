@@ -35,12 +35,13 @@ import {
   num,
   head,
   icon,
+  dishIcon,
   empty,
   options,
 } from "./components.js";
 import { lineEditor, readLines } from "./dishes.js";
 import { filterItems, searchMatcher } from "./combobox.js";
-import { recipeCover } from "./photos.js";
+import { recipeCover, loadCover } from "./photos.js";
 import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
 
 function mealChoices(
@@ -153,6 +154,16 @@ function linkSolo(form, solo) {
   };
   form.elements.solo.onchange = total.oninput;
 }
+
+function mealDetailRow(action, symbol, label, key, destructive = false) {
+  return button(
+    action,
+    icon(symbol) + "<span>" + label + "</span>" + icon("ChevronRight"),
+    key,
+    "plain app-row meal-detail-row" + (destructive ? " destructive" : ""),
+  );
+}
+
 export function mealActions(ctx) {
   const { state, ui, modal, commit, actions } = ctx;
   function schedule(date, slot, choice, replace = "", origin = "") {
@@ -348,6 +359,87 @@ export function mealActions(ctx) {
       const s = state(),
         m = find(s.meals, key),
         b = m.batch && find(s.batches, m.batch);
+      if (ctx.current() === "jour") {
+        const recipe = b && s.recipes.find((r) => r.id === b.recipe);
+        const cover = b
+          ? recipeCover(recipe ?? { id: b.recipe, name: b.name })
+          : dishIcon(null);
+        const slot = {
+          Matin: "Petit-déjeuner",
+          Midi: "Déjeuner",
+          Soir: "Dîner",
+          Collation: "Collation",
+        }[m.slot];
+        const heading =
+          '<span class="meal-detail-heading">' +
+          cover +
+          '<span class="meal-detail-heading-text"><span class="meal-detail-date">' +
+          esc(fmt(m.date, { weekday: "long", day: "numeric", month: "short" })) +
+          " · " +
+          esc(slot) +
+          '</span><span class="meal-detail-title">' +
+          esc(m.name) +
+          '</span><span class="meal-detail-portions">' +
+          num(m.total) +
+          " portions · ma part " +
+          num(m.mine) +
+          "</span></span></span>";
+        const main =
+          b && !b.ready
+            ? primary("combined", icon("Utensils") + " Cuisiné et servi", key) +
+              button("cook", icon("CookingPot") + " Cuisiner seulement", key)
+            : primary(
+                "serve",
+                icon("Utensils") +
+                  (m.done ? " Corriger la portion" : " Confirmer ma portion"),
+                key,
+              );
+        const body =
+          '<div class="meal-detail-actions"><div class="meal-detail-primary">' +
+          main +
+          '</div><div class="meal-detail-links">' +
+          (recipe
+            ? mealDetailRow(
+                "recipe",
+                "BookOpen",
+                "Voir la recette actuelle",
+                recipe.id,
+              )
+            : "") +
+          mealDetailRow(
+            "move",
+            "CalendarDays",
+            "Modifier le créneau" + (!m.done ? " ou les portions" : ""),
+            key,
+          ) +
+          (!m.done
+            ? mealDetailRow("replace", "ArrowLeftRight", "Remplacer", key)
+            : "") +
+          mealDetailRow(
+            "removeMeal",
+            "CircleMinus",
+            m.done
+              ? "Annuler le service et retirer"
+              : "Passer ou retirer le repas",
+            key,
+            true,
+          ) +
+          "</div></div>";
+        const form = modal(
+          m.name,
+          body,
+          undefined,
+          undefined,
+          undefined,
+          heading,
+        );
+        const photo = form.parentElement.querySelector(
+          "[slot=label] [data-cover]",
+        );
+        if (photo)
+          loadCover(photo, ui.key).catch(() => ctx.toast("Photo indisponible."));
+        return;
+      }
       const main =
         b && !b.ready
           ? primary("combined", "Cuisiné et servi", key) +

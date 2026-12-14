@@ -116,9 +116,17 @@ async function run(task) {
 function close() {
   dialog.open = false;
 }
-function modal(title, body, save, label = "Enregistrer", extra = "") {
+function modal(
+  title,
+  body,
+  save,
+  label = "Enregistrer",
+  extra = "",
+  heading = "",
+) {
   dialog.label = title;
   dialog.innerHTML =
+    (heading ? `<span slot="label">${heading}</span>` : "") +
     '<form class="nz-form-panel">' +
     body +
     '<div class="nz-alert nz-alert-error" role="alert"></div>' +

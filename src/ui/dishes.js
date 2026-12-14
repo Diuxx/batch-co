@@ -1,4 +1,5 @@
 import { recipeCover, photoChange, photoEditor, loadCover } from "./photos.js";
+import { ingredientThumbnail } from "./catalog-images.js";
 import {
   id,
   find,
@@ -357,17 +358,20 @@ export function dishes(ctx) {
     },
     lot(key) {
       const s = state(),
-        l = key ? find(s.lots, key) : {};
+        l = key ? find(s.lots, key) : {},
+        selected = key ? find(s.foods, l.food) : null,
+        thumbnail = selected ? ingredientThumbnail(selected) : "";
       const food = key
         ? "<h2>" +
-          esc(find(s.foods, l.food).name) +
+          esc(selected.name) +
           " · " +
-          find(s.foods, l.food).unit +
+          selected.unit +
           "</h2>"
         : combo("Ingrédient", "food", foodOptions(s));
-      modal(
+      const form = modal(
         "Réserve",
         food +
+          `<div class="reserve-food-preview"${thumbnail ? "" : " hidden"}>${thumbnail}</div>` +
           row(
             number("Quantité · vide si inconnue", "qty", l.qty, true),
             select("Mesure", "factor", [
@@ -408,6 +412,17 @@ export function dishes(ctx) {
               });
           }),
       );
+      if (!key) {
+        const preview = form.querySelector(".reserve-food-preview");
+        form.elements.food.onchange = () => {
+          const value = form.elements.food.value;
+          const image = value
+            ? ingredientThumbnail(find(state().foods, value))
+            : "";
+          preview.innerHTML = image;
+          preview.hidden = !image;
+        };
+      }
     },
     deleteLot: (key) =>
       ctx.remove("Retirer cette réserve ?", (s) => {

@@ -176,7 +176,7 @@ export function reserves(s, ui) {
             soon(item.until) ? "gold" : "",
           )
         : "";
-      const body = `<span><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small></span>${date}${icon("ChevronRight")}`;
+      const body = `<span class="reserve-item">${food ? ingredientThumbnail(food) : ""}<span><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small></span></span>${date}${icon("ChevronRight")}`;
       return {
         item,
         name,

@@ -32,18 +32,98 @@ import { importCatalog } from "../src/core/recipe-import.js";
 import { filterItems, initCombobox } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
+test("Daily meal details preserve actions for planned, served and free meals", (t) => {
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    createElementNS: () => ({
+      setAttribute() {},
+      appendChild() {},
+      outerHTML: "<svg></svg>",
+    }),
+  };
+  t.after(() => {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  });
+  const s = initial();
+  const recipe = s.recipes[0];
+  const batch = newBatch(s, recipe, day, 2);
+  const meal = plan(s, day, "Midi", batch, 1, 1);
+  let dialog;
+  const actions = mealActions({
+    state: () => s,
+    ui: {},
+    current: () => "jour",
+    modal: (title, body, save, label, extra, heading) => {
+      dialog = { body, heading };
+      return { parentElement: { querySelector: () => null } };
+    },
+  });
+  actions.meal(meal.id);
+  assert.match(dialog.heading, new RegExp(`data-cover="${recipe.id}"`));
+  assert.match(dialog.heading, /catalog-thumbnail/);
+  for (const action of [
+    "combined",
+    "cook",
+    "recipe",
+    "move",
+    "replace",
+    "removeMeal",
+  ])
+    assert.match(dialog.body, new RegExp(`data-action="${action}"`));
+
+  batch.ready = true;
+  actions.meal(meal.id);
+  assert.match(dialog.body, /Confirmer ma portion/);
+  assert.match(dialog.body, /data-action="replace"/);
+  assert.doesNotMatch(dialog.body, /data-action="combined"/);
+
+  meal.done = true;
+  actions.meal(meal.id);
+  assert.match(dialog.body, /data-action="serve"/);
+  assert.match(dialog.body, /Annuler le service et retirer/);
+  assert.doesNotMatch(dialog.body, /data-action="replace"|data-action="cook"/);
+
+  const free = plan(s, day, "Soir", null, 1, 1, "<Repas libre>");
+  actions.meal(free.id);
+  assert.match(dialog.heading, /&lt;Repas libre&gt;/);
+  assert.doesNotMatch(dialog.heading, /data-cover/);
+  assert.doesNotMatch(dialog.body, /data-action="recipe"/);
+
+  s.recipes = [];
+  actions.meal(meal.id);
+  assert.match(dialog.heading, new RegExp(`data-cover="${recipe.id}"`));
+  assert.doesNotMatch(dialog.body, /data-action="recipe"/);
+});
+
 test("Adding stock selects an existing ingredient without creating one", () => {
   const s = initial(false);
   const food = s.foods.find((item) => item.unit === "g");
   let dialog;
+  const preview = {};
+  const form = {
+    elements: { food: { value: "" } },
+    querySelector: () => preview,
+  };
   const actions = dishes({
     state: () => s,
-    modal: (title, body, save) => (dialog = { body, save }),
+    modal: (title, body, save) => {
+      dialog = { body, save };
+      return form;
+    },
     commit: (change) => change(s),
   });
   const foodCount = s.foods.length;
   actions.lot("");
   assert.doesNotMatch(dialog.body, /Créer un ingrédient|inlineFood/);
+  form.elements.food.value = food.id;
+  form.elements.food.onchange();
+  assert.match(preview.innerHTML, /catalog-thumbnail/);
+  assert.equal(preview.hidden, false);
+  form.elements.food.value = "";
+  form.elements.food.onchange();
+  assert.equal(preview.innerHTML, "");
+  assert.equal(preview.hidden, true);
   dialog.save({
     food: food.id,
     qty: "2",
@@ -55,6 +135,16 @@ test("Adding stock selects an existing ingredient without creating one", () => {
   assert.equal(s.lots[0].food, food.id);
   assert.equal(s.lots[0].qty, 2000);
   validate(s);
+  actions.lot(s.lots[0].id);
+  assert.match(dialog.body, /catalog-thumbnail/);
+
+  const custom = { ...food, id: id(), name: "Custom ingredient without image" };
+  s.foods.push(custom);
+  actions.lot("");
+  form.elements.food.value = custom.id;
+  form.elements.food.onchange();
+  assert.equal(preview.innerHTML, "");
+  assert.equal(preview.hidden, true);
 });
 
 test("Escape closes the suggestions without closing their dialog", () => {

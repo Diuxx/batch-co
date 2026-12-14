@@ -31,6 +31,8 @@ import {
   Database,
   Store,
   X,
+  ArrowLeftRight,
+  CircleMinus,
 } from "lucide";
 import { dateOf, add, dateKey, slots } from "../core/model.js";
 const symbols = {
@@ -65,6 +67,8 @@ const symbols = {
   Database,
   Store,
   X,
+  ArrowLeftRight,
+  CircleMinus,
 };
 export const icon = (name) => {
   const filled = name.endsWith("Filled");
