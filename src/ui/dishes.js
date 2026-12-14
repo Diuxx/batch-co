@@ -16,6 +16,7 @@ import {
   number,
   stepper,
   select,
+  options,
   row,
   esc,
   qty,
@@ -29,6 +30,7 @@ import {
   combo,
   foodLine,
   badge,
+  checkbox,
   empty,
   head,
 } from "./components.js";
@@ -57,6 +59,51 @@ function foodFields(s, f = {}, prefix = "") {
     )
   );
 }
+
+function reserveUnits(food) {
+  const units = [["1", food?.unit ?? "Unité de base"]];
+  if (food?.unit === "g") units.push(["1000", "kg"]);
+  if (food?.unit === "ml") units.push(["1000", "L"]);
+  return units;
+}
+
+function reserveHeading(food) {
+  return (
+    '<span class="reserve-heading"><span class="reserve-heading-image" aria-hidden="true">' +
+    (food ? ingredientThumbnail(food) : "") +
+    '</span><span class="reserve-heading-text"><span>Mes réserves</span>' +
+    '<span class="reserve-heading-name">' +
+    esc(food?.name ?? "Ajouter un aliment") +
+    "</span></span></span>"
+  );
+}
+
+function reservePlaces(places, current) {
+  const symbols = {
+    Frigo: "Refrigerator",
+    Congélateur: "Snowflake",
+    Placard: "Archive",
+  };
+  return (
+    '<fieldset class="reserve-places"><legend>Emplacement</legend><div>' +
+    places
+      .map(
+        (place, index) =>
+          '<label class="reserve-place"><input class="nz-radio" type="radio" name="place" value="' +
+          esc(place) +
+          '"' +
+          ((current || places[0]) === place ? " checked" : "") +
+          (index === 0 ? " required" : "") +
+          "><span>" +
+          icon(Object.hasOwn(symbols, place) ? symbols[place] : "MapPin") +
+          esc(place) +
+          "</span></label>",
+      )
+      .join("") +
+    "</div></fieldset>"
+  );
+}
+
 export function lineEditor(s, lines) {
   const entries = foodOptions(s);
   const units = Object.fromEntries(s.foods.map((f) => [f.id, f.unit]));
@@ -360,46 +407,62 @@ export function dishes(ctx) {
       const s = state(),
         l = key ? find(s.lots, key) : {},
         selected = key ? find(s.foods, l.food) : null,
-        thumbnail = selected ? ingredientThumbnail(selected) : "";
-      const food = key
-        ? "<h2>" +
-          esc(selected.name) +
-          " · " +
-          selected.unit +
-          "</h2>"
-        : combo("Ingrédient", "food", foodOptions(s));
+        unknown = Boolean(key && l.qty === null);
       const form = modal(
         "Réserve",
-        food +
-          `<div class="reserve-food-preview"${thumbnail ? "" : " hidden"}>${thumbnail}</div>` +
-          row(
-            number("Quantité · vide si inconnue", "qty", l.qty, true),
-            select("Mesure", "factor", [
-              ["1", "Unité de base"],
-              ["1000", "kg / L"],
-            ]),
-          ) +
-          row(
-            select("Emplacement", "place", s.settings.places, l.place),
-            day("Date facultative", l.until || "", "until", true),
-          ) +
+        '<div class="reserve-form">' +
+          (key ? "" : combo("Ingrédient", "food", foodOptions(s))) +
+          '<div class="reserve-quantity-heading"><label for="reserve-qty">Quantité en stock</label>' +
+          checkbox("Quantité inconnue", "unknown", unknown) +
+          '</div><div class="reserve-quantity">' +
+          '<input id="reserve-qty" type="number" name="qty" min="0" step="any" value="' +
+          esc(l.qty) +
+          '"' +
+          (unknown ? " disabled" : "") +
+          '><select name="factor" aria-label="Unité"' +
+          (unknown ? " disabled" : "") +
+          ">" +
+          options(reserveUnits(selected), "1") +
+          "</select></div>" +
+          reservePlaces(s.settings.places, l.place) +
+          day("Date facultative", l.until || "", "until", true) +
           (key
-            ? number("Quantité jetée à déduire (base)", "waste", 0) +
-              button("deleteLot", "Marquer comme terminé", key)
-            : ""),
+            ? '<div class="reserve-extra"><details class="nz-accordion reserve-loss"><summary>' +
+              icon("Trash2") +
+              '<span>Déclarer une perte</span>' +
+              icon("ChevronRight") +
+              "</summary><div>" +
+              number(
+                "Quantité jetée à déduire (" + selected.unit + ")",
+                "waste",
+                0,
+              ) +
+              "</div></details>" +
+              button(
+                "deleteLot",
+                icon("CircleCheck") +
+                  "<span>Marquer comme terminé</span>" +
+                  icon("ChevronRight"),
+                key,
+                "plain app-row reserve-finish",
+              ) +
+              "</div>"
+            : "") +
+          "</div>",
         (v) =>
           commit((s) => {
             const food = l.food || v.food,
-              waste = Number(v.waste || 0);
+              waste = Number(v.waste || 0),
+              quantity = v.unknown ? "" : v.qty;
             requireThat(
-              !waste || v.qty !== "",
+              !waste || quantity !== "",
               "Indique la quantité initiale.",
             );
             const qty =
-              v.qty === ""
+              quantity === ""
                 ? null
                 : round(
-                    measured(find(s.foods, food), +v.qty, +v.factor) - waste,
+                    measured(find(s.foods, food), +quantity, +v.factor) - waste,
                   );
             if (key) s.lots = s.lots.filter((x) => x.id !== key);
             if (qty !== 0)
@@ -411,23 +474,42 @@ export function dishes(ctx) {
                 until: v.until,
               });
           }),
+        "Enregistrer",
+        "",
+        reserveHeading(selected),
+        { fixedActions: true },
       );
+      const quantity = form.elements.qty;
+      const factor = form.elements.factor;
+      form.elements.unknown.onchange = () => {
+        quantity.disabled = factor.disabled = form.elements.unknown.checked;
+      };
+      if (key) {
+        form.elements.waste.addEventListener("invalid", () => {
+          form.elements.waste.closest("details").open = true;
+        });
+      }
       if (!key) {
-        const preview = form.querySelector(".reserve-food-preview");
+        const heading = form.parentElement.querySelector(".reserve-heading");
         form.elements.food.onchange = () => {
           const value = form.elements.food.value;
-          const image = value
-            ? ingredientThumbnail(find(state().foods, value))
+          const food = value ? find(state().foods, value) : null;
+          heading.querySelector(".reserve-heading-image").innerHTML = food
+            ? ingredientThumbnail(food)
             : "";
-          preview.innerHTML = image;
-          preview.hidden = !image;
+          heading.querySelector(".reserve-heading-name").textContent =
+            food?.name ?? "Ajouter un aliment";
+          factor.innerHTML = options(reserveUnits(food), "1");
         };
       }
     },
     deleteLot: (key) =>
-      ctx.remove("Retirer cette réserve ?", (s) => {
-        s.lots = s.lots.filter((l) => l.id !== key);
-      }),
+      ctx.remove(
+        "Marquer cet aliment comme terminé et le retirer de la réserve ?",
+        (s) => {
+          s.lots = s.lots.filter((l) => l.id !== key);
+        },
+      ),
     batch(key) {
       const s = state(),
         b = find(s.batches, key);

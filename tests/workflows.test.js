@@ -96,19 +96,43 @@ test("Daily meal details preserve actions for planned, served and free meals", (
   assert.doesNotMatch(dialog.body, /data-action="recipe"/);
 });
 
-test("Adding stock selects an existing ingredient without creating one", () => {
+test("Adding stock selects an existing ingredient without creating one", (t) => {
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    createElementNS: () => ({
+      setAttribute() {},
+      appendChild() {},
+      outerHTML: "<svg></svg>",
+    }),
+  };
+  t.after(() => {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  });
   const s = initial(false);
   const food = s.foods.find((item) => item.unit === "g");
   let dialog;
   const preview = {};
+  const headingName = {};
   const form = {
-    elements: { food: { value: "" } },
-    querySelector: () => preview,
+    elements: {
+      food: { value: "" },
+      qty: {},
+      factor: {},
+      unknown: {},
+      waste: { addEventListener() {} },
+    },
+    parentElement: {
+      querySelector: () => ({
+        querySelector: (selector) =>
+          selector === ".reserve-heading-image" ? preview : headingName,
+      }),
+    },
   };
   const actions = dishes({
     state: () => s,
-    modal: (title, body, save) => {
-      dialog = { body, save };
+    modal: (title, body, save, label, extra, heading) => {
+      dialog = { body, save, heading };
       return form;
     },
     commit: (change) => change(s),
@@ -119,11 +143,12 @@ test("Adding stock selects an existing ingredient without creating one", () => {
   form.elements.food.value = food.id;
   form.elements.food.onchange();
   assert.match(preview.innerHTML, /catalog-thumbnail/);
-  assert.equal(preview.hidden, false);
+  assert.equal(headingName.textContent, food.name);
+  assert.match(form.elements.factor.innerHTML, />kg</);
   form.elements.food.value = "";
   form.elements.food.onchange();
   assert.equal(preview.innerHTML, "");
-  assert.equal(preview.hidden, true);
+  assert.equal(headingName.textContent, "Ajouter un aliment");
   dialog.save({
     food: food.id,
     qty: "2",
@@ -136,7 +161,7 @@ test("Adding stock selects an existing ingredient without creating one", () => {
   assert.equal(s.lots[0].qty, 2000);
   validate(s);
   actions.lot(s.lots[0].id);
-  assert.match(dialog.body, /catalog-thumbnail/);
+  assert.match(dialog.heading, /catalog-thumbnail/);
 
   const custom = { ...food, id: id(), name: "Custom ingredient without image" };
   s.foods.push(custom);
@@ -144,7 +169,95 @@ test("Adding stock selects an existing ingredient without creating one", () => {
   form.elements.food.value = custom.id;
   form.elements.food.onchange();
   assert.equal(preview.innerHTML, "");
-  assert.equal(preview.hidden, true);
+  assert.equal(headingName.textContent, custom.name);
+});
+
+test("Reserve edits retain unknown quantities, conversions, loss and confirmation", (t) => {
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    createElementNS: () => ({
+      setAttribute() {},
+      appendChild() {},
+      outerHTML: "<svg></svg>",
+    }),
+  };
+  t.after(() => {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  });
+  const s = initial(false);
+  const food = s.foods.find((item) => item.unit === "g");
+  s.settings.places.push("Cave", "constructor");
+  const lot = {
+    id: id(),
+    food: food.id,
+    qty: null,
+    place: "Cave",
+    until: "",
+  };
+  s.lots.push(lot);
+  let dialog;
+  let confirmation;
+  let invalidWaste;
+  const loss = {};
+  const form = {
+    elements: {
+      qty: {},
+      factor: {},
+      unknown: { checked: true },
+      waste: {
+        addEventListener: (type, handler) => {
+          if (type === "invalid") invalidWaste = handler;
+        },
+        closest: () => loss,
+      },
+    },
+  };
+  const actions = dishes({
+    state: () => s,
+    modal: (title, body, save) => {
+      dialog = { body, save };
+      return form;
+    },
+    commit: (change) => change(s),
+    remove: (message, change) => {
+      confirmation = { message, change };
+    },
+  });
+  actions.lot(lot.id);
+  assert.match(dialog.body, /value="Cave" checked/);
+  assert.match(dialog.body, /value="constructor"/);
+  invalidWaste();
+  assert.equal(loss.open, true);
+  form.elements.unknown.onchange();
+  assert.equal(form.elements.qty.disabled, true);
+  assert.equal(form.elements.factor.disabled, true);
+  form.elements.unknown.checked = false;
+  form.elements.unknown.onchange();
+  assert.equal(form.elements.qty.disabled, false);
+
+  assert.throws(
+    () => dialog.save({ unknown: "on", waste: "1" }),
+    /quantité initiale/,
+  );
+  dialog.save({ unknown: "on", waste: "0", place: "Cave", until: "" });
+  assert.equal(s.lots[0].qty, null);
+  actions.lot(lot.id);
+  dialog.save({
+    qty: "2",
+    factor: "1000",
+    waste: "250",
+    place: "Cave",
+    until: next,
+  });
+  assert.equal(s.lots[0].qty, 1750);
+  assert.equal(s.lots[0].until, next);
+  validate(s);
+  actions.deleteLot(lot.id);
+  assert.match(confirmation.message, /terminé/);
+  assert.equal(s.lots.length, 1);
+  confirmation.change(s);
+  assert.equal(s.lots.length, 0);
 });
 
 test("Escape closes the suggestions without closing their dialog", () => {

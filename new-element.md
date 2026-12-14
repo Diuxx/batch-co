@@ -15,6 +15,7 @@ already covers some local additions. The actions below are proposals.
 | [Toast](#toast) | Review action support in the existing shared toast |
 | [Photo picker](#photo-picker) | Keep local storage separate from the picker |
 | [Glass tracker](#glass-tracker) | Keep the hydration rules local |
+| [Stock controls](#stock-controls) | Evaluate segmented choices and quantity-unit input |
 
 ## Stepper
 
@@ -107,3 +108,14 @@ and the shared local stepper with an integer increment. The interactive
 SVG glasses show filled units and collapse to a progress bar for large
 targets. Consider a reusable unit tracker with accessible labels, keyboard
 controls, reduced motion and a compact layout. Keep volumes and dates local.
+
+## Stock controls
+
+The reserve dialog in [dishes.js](src/ui/dishes.js) composes native radio
+buttons as segmented location choices and combines a number input with its
+unit selector. The vendored system has radio and form controls but no matching
+segmented selector or combined quantity-and-unit control.
+
+Consider shared variants that retain native keyboard and form behavior,
+visible focus, disabled states and responsive wrapping. Keep location names
+and unit conversions in the application.

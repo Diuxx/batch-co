@@ -123,24 +123,33 @@ function modal(
   label = "Enregistrer",
   extra = "",
   heading = "",
+  { fixedActions = false } = {},
 ) {
   dialog.label = title;
+  const footer = save
+    ? '<footer class="nz-dialog-actions' +
+      (extra ? " dialog-split" : "") +
+      '"' +
+      (fixedActions ? ' slot="footer"' : "") +
+      ">" +
+      extra +
+      button("close", "Annuler") +
+      '<button class="nz-button nz-button-primary" type="submit"' +
+      (fixedActions ? ' form="dialog-form"' : "") +
+      ">" +
+      label +
+      "</button></footer>"
+    : "";
   dialog.innerHTML =
     (heading ? `<span slot="label">${heading}</span>` : "") +
-    '<form class="nz-form-panel">' +
+    '<form class="nz-form-panel"' +
+    (fixedActions ? ' id="dialog-form"' : "") +
+    ">" +
     body +
     '<div class="nz-alert nz-alert-error" role="alert"></div>' +
-    (save
-      ? '<footer class="nz-dialog-actions' +
-        (extra ? " dialog-split" : "") +
-        '">' +
-        extra +
-        button("close", "Annuler") +
-        '<button class="nz-button nz-button-primary" type="submit">' +
-        label +
-        "</button></footer>"
-      : "") +
-    "</form>";
+    (fixedActions ? "" : footer) +
+    "</form>" +
+    (fixedActions ? footer : "");
   const form = dialog.querySelector("form");
   form.onsubmit = (e) => {
     e.preventDefault();
