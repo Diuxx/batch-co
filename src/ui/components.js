@@ -38,6 +38,7 @@ import {
   Archive,
   MapPin,
   GripVertical,
+  LayoutGrid,
   Undo2,
 } from "lucide";
 import { dateOf, add, dateKey, slots } from "../core/model.js";
@@ -80,6 +81,7 @@ const symbols = {
   Archive,
   MapPin,
   GripVertical,
+  LayoutGrid,
   Undo2,
 };
 export const icon = (name) => {

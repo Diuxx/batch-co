@@ -1,3 +1,4 @@
+import { bindDrag, destination } from "./storage-places.js";
 import { ingredientThumbnail } from "./catalog-images.js";
 import { recipeCover } from "./photos.js";
 import {
@@ -9,6 +10,7 @@ import {
   find,
   free,
   remaining,
+  requireThat,
   add,
   dateKey,
 } from "../core/model.js";
@@ -176,25 +178,43 @@ export function reserves(s, ui) {
             soon(item.until) ? "gold" : "",
           )
         : "";
-      const body = `<span class="reserve-item">${food ? ingredientThumbnail(food) : ""}<span><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small></span></span>${date}${icon("ChevronRight")}`;
+      const body = `<span class="reserve-item">${food ? ingredientThumbnail(food) : ""}<span><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small>${date}</span></span>${icon("ChevronRight")}`;
       return {
         item,
         name,
         group: soon(item.until) ? 0 : food ? 2 : 1,
-        html: button(food ? "lot" : "batch", body, item.id, "item"),
+        html: `<div class="reserve-row" data-product="${item.id}" data-origin="${esc(item.place)}">
+          <span class="storage-grip" aria-hidden="true">${icon("GripVertical")}</span>
+          ${button(food ? "lot" : "batch", body, item.id, "item")}
+        </div>`,
       };
     })
-    .filter(
-      ({ item, name }) =>
-        (!ui.filter || item.place === ui.filter) && matches(name, ui.query),
-    );
+    .filter(({ name }) => matches(name, ui.query));
+  const places = s.settings.places;
+  const filter = places.includes(ui.filter) ? ui.filter : "";
+  const counts = new Map();
+  for (const { item } of items) {
+    counts.set(item.place, (counts.get(item.place) || 0) + 1);
+  }
+  const cards = [...places, ""]
+    .map((place) =>
+      destination(
+        place,
+        place ? counts.get(place) || 0 : items.length,
+        filter === place,
+      ),
+    )
+    .join("");
+  const visible = filter
+    ? items.filter(({ item }) => item.place === filter)
+    : items;
   const groups = [
     "Dates proches ou dépassées",
     "Plats prêts à manger",
     "Ingrédients",
   ]
     .map((label, i) => {
-      const rows = items.filter((r) => r.group === i);
+      const rows = visible.filter((r) => r.group === i);
       return rows.length
         ? '<section class="nz-panel nz-panel-compact"><h2>' +
             label +
@@ -210,9 +230,35 @@ export function reserves(s, ui) {
       button("food", "Créer un ingrédient") +
         primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
     ) +
-    filters(ui, [["", "Tous les emplacements"], ...s.settings.places]) +
+    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"></div>` +
     '<div id="results" class="nz-panel-stack">' +
+    `<div class="storage-places reserve-targets" role="group" aria-label="Emplacements">${cards}</div>` +
     (groups || empty("Aucune réserve à afficher.")) +
     "</div>"
+  );
+}
+
+export function bindReserveMoves(root, { run, commit, toast }) {
+  const targets = [...root.querySelectorAll(".reserve-targets [data-place]")];
+  bindDrag(root, targets, (row, place) =>
+    run(async () => {
+      if (row.dataset.origin === place) return;
+      const collection = row.querySelector('[data-action="lot"]')
+        ? "lots"
+        : "batches";
+      const key = row.dataset.product;
+      let previous;
+      await commit((s) => {
+        const item = find(s[collection], key);
+        previous = item.place;
+        requireThat(s.settings.places.includes(place), "Emplacement inconnu.");
+        item.place = place;
+      });
+      toast("Déplacé vers " + place, () =>
+        commit((s) => {
+          find(s[collection], key).place = previous;
+        }),
+      );
+    }),
   );
 }

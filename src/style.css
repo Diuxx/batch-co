@@ -1514,3 +1514,56 @@ wa-dialog:has(.storage) .nz-dialog-actions {
     grid-area: check;
   }
 }
+
+.reserve-targets {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--color-background);
+  border-radius: var(--radius-sm);
+}
+.reserve-targets .nz-button > span {
+  display: none;
+}
+.reserve-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.reserve-row + .reserve-row {
+  margin-top: var(--space-2);
+}
+.reserve-row .app-row {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reserve-row .reserve-item {
+  flex: 1;
+}
+.reserve-row .reserve-item small {
+  display: block;
+}
+.reserve-row.dragging {
+  opacity: 0.4;
+}
+@media (max-width: 460px) {
+  .reserve-targets {
+    gap: var(--space-1);
+  }
+  .reserve-targets .nz-button {
+    font-size: 0.75rem;
+  }
+  .reserve-targets [data-place="Congélateur"] strong {
+    display: none;
+  }
+  .reserve-targets .nz-button > span {
+    display: inline;
+    font-weight: 700;
+  }
+  .reserve-targets small {
+    font-size: 0.7rem;
+  }
+}

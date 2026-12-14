@@ -1,7 +1,8 @@
 import { requireThat, unpack } from "../core/model.js";
 import { storageDraft } from "../core/storage.js";
 import { ingredientThumbnail } from "./catalog-images.js";
-import { esc, icon, placeIcon } from "./components.js";
+import { bindDrag, destination } from "./storage-places.js";
+import { esc, icon } from "./components.js";
 
 function product(item) {
   const name = esc(item.name);
@@ -12,11 +13,6 @@ function product(item) {
     <label class="storage-amount"><input type="number" inputmode="decimal" min="0.000001" max="100000000" step="any" required
       name="${item.key}" value="${item.qty}" aria-label="Quantité de ${name} en ${esc(item.unit)}">${esc(item.unit)}</label>
   </div>`;
-}
-
-function destination(place) {
-  return `<button type="button" class="nz-button nz-button-secondary" data-place="${esc(place)}">
-    ${placeIcon(place)}<strong>${esc(place)}</strong><small></small></button>`;
 }
 
 export function openStorage({ state, modal, commit }, week) {
@@ -65,7 +61,7 @@ export function openStorage({ state, modal, commit }, week) {
   const footer = form.nextElementSibling;
   footer.insertAdjacentHTML(
     "afterbegin",
-    `<div class="storage-places">${places.map(destination).join("")}</div>`,
+    `<div class="storage-places">${places.map((place) => destination(place)).join("")}</div>`,
   );
   const targets = [...footer.querySelectorAll("[data-place]")];
   const rows = [...form.querySelectorAll("[data-product]")];
@@ -173,41 +169,4 @@ export function openStorage({ state, modal, commit }, week) {
     assign(checkbox(row).checked ? selected() : [row], place),
   );
   render();
-}
-
-function bindDrag(form, targets, drop) {
-  form.onpointerdown = (event) => {
-    const grip = event.target.closest(".storage-grip");
-    if (!grip || !event.isPrimary || event.button !== 0) return;
-    const row = grip.closest("[data-product]");
-    const preview = document.createElement("div");
-    preview.className = "storage-preview";
-    preview.textContent = row.querySelector("strong").textContent;
-    preview.setAttribute("aria-hidden", "true");
-    form.append(preview);
-    row.classList.add("dragging");
-    grip.setPointerCapture(event.pointerId);
-    function move(e) {
-      preview.style.left = e.clientX + "px";
-      preview.style.top = e.clientY + "px";
-      const hit = document
-        .elementFromPoint(e.clientX, e.clientY)
-        ?.closest("[data-place]");
-      for (const target of targets)
-        target.classList.toggle("over", target === hit);
-      return hit;
-    }
-    move(event);
-    grip.onpointermove = move;
-    grip.onpointerup = (e) => {
-      const target = move(e);
-      if (target) drop(row, target.dataset.place);
-    };
-    grip.onlostpointercapture = () => {
-      preview.remove();
-      row.classList.remove("dragging");
-      for (const target of targets) target.classList.remove("over");
-      grip.onpointermove = grip.onpointerup = grip.onlostpointercapture = null;
-    };
-  };
 }

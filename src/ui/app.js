@@ -19,7 +19,7 @@ import { dateKey, add, requireThat, round } from "../core/model.js";
 import { button, icon, esc } from "./components.js";
 import { calendar } from "./calendar.js";
 import { today, week } from "./planner.js";
-import { reserves, recipes, ingredients } from "./catalog.js";
+import { bindReserveMoves, reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
 import { trends } from "./trends.js";
 import { createWeightChart, updateWeightChartTheme } from "./weight-chart.js";
@@ -79,7 +79,7 @@ function toast(message, undo) {
       run(async () => {
         requireThat(
           revision === ui.record.revision,
-          "Le panier a changé. Décoche la ligne directement.",
+          "Les données ont changé. Annulation impossible.",
         );
         await undo();
         notice.hidden = true;
@@ -269,6 +269,11 @@ const coverObserver = new IntersectionObserver(
   },
   { rootMargin: "250px" },
 );
+function bindResults(view) {
+  if (view === "reserves")
+    bindReserveMoves(main.querySelector("#results"), ctx);
+  observeCovers();
+}
 function observeCovers() {
   coverObserver.disconnect();
   for (const cover of main.querySelectorAll("[data-cover]"))
@@ -336,7 +341,7 @@ function render() {
   main.innerHTML =
     (banner ? '<div class="banner">' + banner + "</div>" : "") +
     pages[view](state(), ui);
-  observeCovers();
+  bindResults(view);
   const editor = main.querySelector(".recipe-form");
   if (editor) initPhotoEditor(editor, ui.key, ui.recipeEdit.key).catch(report);
   const canvas = document.querySelector("#weight-chart");
@@ -373,7 +378,7 @@ function render() {
       document
         .querySelector("#results")
         .replaceWith(template.content.querySelector("#results"));
-      observeCovers();
+      bindResults(view);
     });
   }
   if (
@@ -413,6 +418,13 @@ function openCalendar(anchor) {
   modal("Choisir une date", calendar(anchor, ui.date, ui.calendarMode));
 }
 const actions = {
+  filterReserve(place) {
+    ui.filter = place;
+    render();
+    const bar = main.querySelector(".reserve-targets");
+    bar.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    bar.scrollIntoView({ block: "nearest" });
+  },
   close,
   go,
   step(direction, el) {
