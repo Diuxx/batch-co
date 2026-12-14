@@ -201,25 +201,29 @@ export const options = (items, current) =>
     .join("");
 export const select = (label, name, items, current) =>
   field(label, `<select name="${name}">${options(items, current)}</select>`);
-// Searchable single choice. The visible text input only filters `items`
-// ([value, label] pairs); the hidden input named `name` carries the choice.
-// Behavior lives in combobox.js.
+// The hidden input carries the selection; custom text is optional.
 export const combo = (
   label,
   name,
   items,
   current = "",
-  { required = true, placeholder = "Rechercher…", bare = false } = {},
+  {
+    required = true,
+    placeholder = "Rechercher…",
+    bare = false,
+    allowCustom = false,
+  } = {},
 ) => {
   const entries = items.map((i) => (Array.isArray(i) ? i : [i, i]));
   const selected = entries.find(([v]) => v === current);
   const text = (extra = "") =>
     `<input type="text" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(selected?.[1])}" ${required ? "required" : ""} ${extra}>`;
   return (
-    `<div class="combo" data-items="${esc(JSON.stringify(entries))}">` +
+    `<div class="combo" data-items="${esc(JSON.stringify(entries))}"${allowCustom ? ' data-allow-custom="true"' : ""}>` +
     (bare ? text(`aria-label="${esc(label)}"`) : field(label, text())) +
     `<input type="hidden" name="${name}" value="${esc(selected?.[0])}">` +
-    '<ul class="combo-list" role="listbox" hidden></ul></div>'
+    '<wa-popup placement="bottom-start" flip shift sync="width" auto-size="vertical" auto-size-padding="8">' +
+    '<ul class="combo-list" role="listbox" hidden></ul></wa-popup></div>'
   );
 };
 // One ingredient row: searchable name, quantity and the unit of the chosen

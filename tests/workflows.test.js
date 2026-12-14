@@ -25,12 +25,149 @@ import {
 import { direction, synchronize } from "../src/services/sync.js";
 import { calorieSeries, weightSeries } from "../src/ui/trends.js";
 import { mealActions } from "../src/ui/meals.js";
+import { shoppingActions } from "../src/ui/shopping.js";
 import { dishes } from "../src/ui/dishes.js";
 import { recipeEntries } from "../src/ui/catalog.js";
 import { importCatalog } from "../src/core/recipe-import.js";
-import { filterItems } from "../src/ui/combobox.js";
+import { filterItems, initCombobox } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
+test("Adding stock selects an existing ingredient without creating one", () => {
+  const s = initial(false);
+  const food = s.foods.find((item) => item.unit === "g");
+  let dialog;
+  const actions = dishes({
+    state: () => s,
+    modal: (title, body, save) => (dialog = { body, save }),
+    commit: (change) => change(s),
+  });
+  const foodCount = s.foods.length;
+  actions.lot("");
+  assert.doesNotMatch(dialog.body, /Créer un ingrédient|inlineFood/);
+  dialog.save({
+    food: food.id,
+    qty: "2",
+    factor: "1000",
+    place: s.settings.places[0],
+    until: "",
+  });
+  assert.equal(s.foods.length, foodCount);
+  assert.equal(s.lots[0].food, food.id);
+  assert.equal(s.lots[0].qty, 2000);
+  validate(s);
+});
+
+test("Escape closes the suggestions without closing their dialog", () => {
+  const handlers = {};
+  const list = { hidden: false };
+  const popup = { active: true };
+  const text = {
+    value: "Carotte",
+    classList: { contains: () => true },
+    setAttribute: (name, value) => (text[name] = value),
+  };
+  const combo = {
+    dataset: { items: "[]" },
+    querySelector: (selector) =>
+      ({
+        ".combo-input": text,
+        "input[type=hidden]": {},
+        ".combo-list": list,
+        "wa-popup": popup,
+      })[selector],
+  };
+  text.closest = () => combo;
+  initCombobox({
+    addEventListener: (name, handler) => (handlers[name] = handler),
+  });
+  let prevented = false;
+  handlers.keydown({
+    target: text,
+    key: "Escape",
+    preventDefault: () => (prevented = true),
+    stopPropagation() {},
+  });
+  assert.equal(prevented, true);
+  assert.equal(list.hidden, true);
+  assert.equal(popup.active, false);
+  assert.equal(text["aria-expanded"], "false");
+});
+
+test("New shopping articles create a reusable ingredient and can be unpacked", () => {
+  const s = initial(false);
+  const text = { value: "  Thé de jardin  " };
+  const custom = {};
+  const status = {};
+  let save;
+  const form = {
+    elements: { food: { value: "" } },
+    querySelector: (selector) =>
+      ({ ".combo-input": text, "#custom": custom, "#article-status": status })[
+        selector
+      ],
+  };
+  const actions = shoppingActions({
+    state: () => s,
+    ui: { date: day },
+    modal: (_, __, submit) => {
+      save = submit;
+      return form;
+    },
+    commit: (change) => change(s),
+  });
+  actions.extra();
+  text.oninput();
+  assert.equal(custom.hidden, false);
+  assert.match(status.textContent, /ajouté au dictionnaire/);
+  save({ food: "", unit: "g", aisle: s.settings.aisles[0], qty: "2" });
+  const extra = s.extras[0];
+  const food = s.foods.find((item) => item.id === extra.food);
+  assert.equal(food.name, "Thé de jardin");
+  assert.equal(food.kcal, null);
+  checkItem(s, day, { ...extra, key: extra.id });
+  unpack(s, day, new Map([[extra.id, { qty: 2, place: s.settings.places[0] }]]));
+  assert.equal(s.lots[0].food, food.id);
+  validate(s);
+});
+
+test("Shopping articles reuse an exact match and require a selection for ambiguous names", () => {
+  const s = initial(false);
+  const food = s.foods[0];
+  const text = { value: ` ${food.name.toUpperCase()} ` };
+  let save;
+  const controls = { ".combo-input": text, "#custom": {}, "#article-status": {} };
+  const form = {
+    elements: { food: { value: "" } },
+    querySelector: (selector) => controls[selector],
+  };
+  const actions = shoppingActions({
+    state: () => s,
+    ui: { date: day },
+    modal: (_, __, submit) => {
+      save = submit;
+      return form;
+    },
+    commit: (change) => change(s),
+  });
+  actions.extra();
+  text.oninput();
+  assert.equal(controls["#custom"].hidden, true);
+  const values = { food: "", unit: "g", aisle: s.settings.aisles[0], qty: "1" };
+  const count = s.foods.length;
+  save(values);
+  assert.equal(s.foods.length, count);
+  assert.equal(s.extras[0].food, food.id);
+
+  const other = { ...food, id: id(), unit: food.unit === "g" ? "ml" : "g" };
+  s.foods.push(other);
+  text.oninput();
+  assert.match(controls["#article-status"].textContent, /Plusieurs articles/);
+  assert.throws(() => save(values), /Sélectionne une unité/);
+  save({ ...values, food: other.id });
+  assert.equal(s.extras.at(-1).food, other.id);
+  validate(s);
+});
+
 test("Ingredient deletion is offered in the dialog actions only when editing", () => {
   const s = initial();
   let dialog;

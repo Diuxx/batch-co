@@ -364,11 +364,7 @@ export function dishes(ctx) {
           " · " +
           find(s.foods, l.food).unit +
           "</h2>"
-        : combo("Ingrédient", "food", foodOptions(s)) +
-          "<details><summary>Créer un ingrédient</summary>" +
-          foodFields(s, {}, "new") +
-          button("inlineFood", "Créer et ajouter") +
-          "</details>";
+        : combo("Ingrédient", "food", foodOptions(s));
       modal(
         "Réserve",
         food +
@@ -389,10 +385,6 @@ export function dishes(ctx) {
             : ""),
         (v) =>
           commit((s) => {
-            requireThat(
-              !v.newname?.trim(),
-              "Crée le nouvel ingrédient avant de continuer.",
-            );
             const food = l.food || v.food,
               waste = Number(v.waste || 0);
             requireThat(

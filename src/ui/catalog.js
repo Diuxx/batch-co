@@ -207,7 +207,8 @@ export function reserves(s, ui) {
   return (
     head(
       "Mes réserves",
-      primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
+      button("food", "Créer un ingrédient") +
+        primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
     ) +
     filters(ui, [["", "Tous les emplacements"], ...s.settings.places]) +
     '<div id="results" class="nz-panel-stack">' +

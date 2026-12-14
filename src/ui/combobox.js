@@ -35,6 +35,7 @@ const parts = (combo) => ({
   text: combo.querySelector(".combo-input"),
   value: combo.querySelector("input[type=hidden]"),
   list: combo.querySelector(".combo-list"),
+  popup: combo.querySelector("wa-popup"),
 });
 
 function setValue(combo, value) {
@@ -45,8 +46,9 @@ function setValue(combo, value) {
 }
 
 function close(combo) {
-  const { list, text } = parts(combo);
+  const { list, text, popup } = parts(combo);
   list.hidden = true;
+  popup.active = false;
   text.setAttribute("aria-expanded", "false");
 }
 
@@ -59,7 +61,7 @@ function choose(combo, option) {
 }
 
 function open(combo, query) {
-  const { items, list, text } = parts(combo);
+  const { items, list, text, popup } = parts(combo);
   const found = filterItems(items, query);
   list.replaceChildren(
     ...found.slice(0, LIMIT).map(([value, label]) => {
@@ -82,7 +84,8 @@ function open(combo, query) {
   }
   list.querySelector("[role=option]")?.classList.add("active");
   list.hidden = false;
-  list.scrollIntoView({ block: "nearest" });
+  popup.anchor = text;
+  popup.active = true;
   text.setAttribute("aria-expanded", "true");
 }
 
@@ -116,6 +119,7 @@ function onKeydown(e) {
     const active = list.querySelector(".active");
     if (active) choose(combo, active);
   } else if (e.key === "Escape" && !list.hidden) {
+    e.preventDefault();
     e.stopPropagation();
     settle(combo);
   }
@@ -130,7 +134,7 @@ export function initCombobox(root = document) {
     if (!combo || !e.target.classList.contains("combo-input")) return;
     setValue(combo, "");
     e.target.setCustomValidity(
-      e.target.value.trim()
+      !combo.dataset.allowCustom && e.target.value.trim()
         ? "Sélectionne un ingrédient dans la liste ou efface la saisie."
         : "",
     );

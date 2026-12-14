@@ -687,12 +687,9 @@ form ol {
   min-width: 0;
 }
 .combo .combo-list {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  z-index: 5;
-  max-height: 14rem;
-  margin: calc(-1 * var(--space-1)) 0 0;
+  width: 100%;
+  max-height: min(14rem, var(--auto-size-available-height, 14rem));
+  margin: 0;
   padding: var(--space-1);
   overflow-y: auto;
   list-style: none;
