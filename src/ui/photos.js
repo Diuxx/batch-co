@@ -1,9 +1,10 @@
+import { recipeThumbnail } from "./catalog-images.js";
 import { compressPhoto } from "../services/photo.js";
 import { readPhoto } from "../services/storage.js";
 import { dishIcon, esc } from "./components.js";
 
 export function recipeCover(recipe) {
-  return `<span data-cover="${esc(recipe.id)}">${dishIcon(recipe)}</span>`;
+  return `<span data-cover="${esc(recipe.id)}">${recipeThumbnail(recipe, dishIcon(recipe))}</span>`;
 }
 
 function showPhoto(container, blob) {

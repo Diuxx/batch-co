@@ -1,3 +1,4 @@
+import { ingredientThumbnail } from "./catalog-images.js";
 import { recipeCover } from "./photos.js";
 import {
   available,
@@ -118,7 +119,7 @@ const foodEnergy = (f) =>
 function foodRow(f) {
   return button(
     "food",
-    `<strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span>${icon("ChevronRight")}`,
+    `${ingredientThumbnail(f)}<strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span>${icon("ChevronRight")}`,
     f.id,
     "plain app-row food-row",
   );

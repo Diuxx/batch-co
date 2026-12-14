@@ -1,7 +1,11 @@
+import sheets from "./src/catalog/images.json" with { type: "json" };
 import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 export default function (config) {
+  const images = Object.values(sheets).flatMap(Object.keys);
+  for (const image of images)
+    config.addPassthroughCopy({ ["src/catalog/" + image]: image });
   for (const file of [
     "manifest.json",
     "icon-192.png",
@@ -21,6 +25,7 @@ export default function (config) {
       target: "es2022",
     });
     const assets = [
+      ...images,
       "index.html",
       "app.js",
       "app.css",

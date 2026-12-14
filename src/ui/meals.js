@@ -40,6 +40,7 @@ import {
 } from "./components.js";
 import { lineEditor, readLines } from "./dishes.js";
 import { filterItems, searchMatcher } from "./combobox.js";
+import { recipeCover } from "./photos.js";
 import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
 
 function mealChoices(
@@ -90,6 +91,17 @@ function mealChoices(
   ];
 }
 
+function mealChoiceRow([value, label]) {
+  const [type, id] = value.split("/");
+  const cover = type === "recipe" ? recipeCover({ id, name: label }) : "";
+  return button(
+    "selectMeal",
+    `${cover}<strong>${esc(label)}</strong>${icon("ChevronRight")}`,
+    value,
+    "plain app-row food-row",
+  );
+}
+
 export function mealSelection(s, ui) {
   const selection = ui.mealSelection;
   if (!selection)
@@ -108,16 +120,7 @@ export function mealSelection(s, ui) {
   const results = groups
     .map((entries, i) => {
       if (!entries.length && i !== 2) return "";
-      const rows = entries
-        .map(([value, label]) =>
-          button(
-            "selectMeal",
-            `<strong>${esc(label)}</strong>${icon("ChevronRight")}`,
-            value,
-            "plain app-row food-row",
-          ),
-        )
-        .join("");
+      const rows = entries.map(mealChoiceRow).join("");
       return `<section class="food-group"><h2>${["Autres repas", "Préparations disponibles", "Recettes"][i]}</h2>${rows || empty("Aucune recette trouvée.")}</section>`;
     })
     .join("");
