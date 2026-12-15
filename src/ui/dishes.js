@@ -1,10 +1,15 @@
+import { nutrients, completeNutrition } from "../core/nutrition.js";
+import {
+  nutritionFields,
+  readNutrition,
+  recipeNutrition,
+} from "./nutrition.js";
 import { recipeCover, photoChange, photoEditor, loadCover } from "./photos.js";
 import { ingredientThumbnail } from "./catalog-images.js";
 import {
   id,
   find,
   scaled,
-  calories,
   available,
   expired,
   free,
@@ -20,11 +25,9 @@ import {
   row,
   esc,
   qty,
-  kcal,
   button,
   primary,
   day,
-  optional,
   field,
   icon,
   placeIcon,
@@ -52,12 +55,7 @@ function foodFields(s, f = {}, prefix = "") {
       ),
       select("Rayon", prefix + "aisle", s.settings.aisles, f.aisle),
     ) +
-    number(
-      "kcal pour 100 g, 100 ml, 1 unité ou 1 boîte",
-      prefix + "kcal",
-      f.kcal,
-      true,
-    )
+    nutritionFields(f, prefix)
   );
 }
 
@@ -209,6 +207,10 @@ export function dishes(ctx) {
       disposeCombobox(row.querySelector(".nz-combobox"));
       row.remove();
     },
+    async fillNutrition() {
+      await commit((s) => completeNutrition(s.foods));
+      ctx.toast("Valeurs nutritionnelles complétées.");
+    },
     async inlineFood(_, el) {
       const form = el.closest("form"),
         v = Object.fromEntries(new FormData(form));
@@ -217,7 +219,7 @@ export function dishes(ctx) {
         name: v.newname.trim(),
         unit: v.newunit,
         aisle: v.newaisle,
-        kcal: optional(v.newkcal),
+        ...readNutrition(v, "new"),
       };
       // No re-render: the form may be a page whose typed values must survive.
       const data = structuredClone(state());
@@ -244,6 +246,7 @@ export function dishes(ctx) {
       addOption(target, f.id, label, true);
       form.elements.newname.value = "";
       form.elements.newkcal.value = "";
+      for (const [key] of nutrients) form.elements["new" + key].value = "";
       el.closest("details").open = false;
     },
     food(key) {
@@ -259,7 +262,7 @@ export function dishes(ctx) {
               name: v.name,
               unit: v.unit,
               aisle: v.aisle,
-              kcal: optional(v.kcal),
+              ...readNutrition(v),
             };
             if (key) Object.assign(find(s.foods, key), item);
             else s.foods.push(item);
@@ -280,12 +283,11 @@ export function dishes(ctx) {
         const r = find(s.recipes, key);
         r.fav = !r.fav;
       }),
-    recipe(key) {
+    recipe(key, _, expanded = false) {
       const s = state(),
         r = find(s.recipes, key),
         count = ui.count || s.settings.people;
-      const lines = scaled(r, count),
-        energy = calories(s, lines);
+      const lines = scaled(r, count);
       const ingredients = lines
         .map((l) => {
           const f = find(s.foods, l.food),
@@ -313,11 +315,7 @@ export function dishes(ctx) {
           " min</p>" +
           stepper("Portions", "count", count) +
           (s.settings.nutrition
-            ? "<p>" +
-              kcal(energy) +
-              " au total · " +
-              kcal(energy === null ? null : energy / count) +
-              " par portion</p>"
+            ? recipeNutrition(s, lines, count, expanded)
             : "") +
           "<ul>" +
           ingredients +
@@ -339,8 +337,9 @@ export function dishes(ctx) {
       form.elements.count.onchange = (e) => {
         if (+e.target.value > 0) {
           ui.count = +e.target.value;
+          const open = form.querySelector(".recipe-nutrition")?.open;
           ctx.render();
-          actions.recipe(key);
+          actions.recipe(key, null, open);
         }
       };
     },
@@ -430,7 +429,7 @@ export function dishes(ctx) {
           (key
             ? '<div class="reserve-extra"><details class="nz-accordion reserve-loss"><summary>' +
               icon("Trash2") +
-              '<span>Déclarer une perte</span>' +
+              "<span>Déclarer une perte</span>" +
               icon("ChevronRight") +
               "</summary><div>" +
               number(

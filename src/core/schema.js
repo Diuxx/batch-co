@@ -1,3 +1,4 @@
+import { nutrientSchema } from "./nutrition.js";
 import { glassMl } from "./hydration.js";
 import { z } from "zod";
 import {
@@ -63,7 +64,16 @@ const schema = obj({
     places: names,
     aisles: names,
   }),
-  foods: list(obj({ id, name, unit, kcal, aisle: name })),
+  foods: list(
+    obj({
+      id,
+      name,
+      unit,
+      kcal,
+      nutrients: nutrientSchema.optional(),
+      aisle: name,
+    }),
+  ),
   recipes: list(
     obj({
       ...dish,

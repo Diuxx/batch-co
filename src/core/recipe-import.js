@@ -1,3 +1,4 @@
+import { nutrientSchema } from "./nutrition.js";
 import { z } from "zod";
 import { id, requireThat } from "./model.js";
 
@@ -12,6 +13,7 @@ const catalogSchema = z.object({
         unite: z.enum(["g", "ml", "unité", "boîte"]),
         rayon: text,
         kcal: amount.nullish(),
+        nutrients: nutrientSchema.optional(),
       }),
     )
     .max(50000),
@@ -59,6 +61,7 @@ function importFoods(s, ingredients) {
         name: i.nom.trim(),
         unit: i.unite,
         kcal: i.kcal ?? null,
+        ...(i.nutrients && { nutrients: i.nutrients }),
         aisle: i.rayon,
       };
       if (!s.settings.aisles.includes(food.aisle))

@@ -1,3 +1,4 @@
+import { completeNutrition } from "./nutrition.js";
 import { id, add, monday, dateKey, newBatch, plan } from "./model.js";
 import { importCatalog } from "./recipe-import.js";
 import catalog from "./catalogue-recettes.json" with { type: "json" };
@@ -49,6 +50,7 @@ export function initial(demo = false) {
   const { foodIds } = importCatalog(s, catalog);
   importCatalog(s, dailyCatalog);
   importCatalog(s, ingredientCatalog);
+  completeNutrition(s.foods);
   s.settings.aisles.push("Autre");
   if (demo) addDemo(s, foodIds);
   return s;

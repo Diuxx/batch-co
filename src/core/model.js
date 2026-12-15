@@ -98,14 +98,24 @@ export const scaled = (recipe, count) =>
     ...l,
     qty: round((l.qty * count) / recipe.count),
   }));
+export function nutrientTotal(s, lines, key) {
+  const amounts = [];
+  for (const line of lines) {
+    const food = find(s.foods, line.food);
+    const value = key === "kcal" ? food.kcal : food.nutrients?.[key];
+    if (value == null) continue;
+    const basis = food.unit === "g" || food.unit === "ml" ? 100 : 1;
+    amounts.push((line.qty * value) / basis);
+  }
+  return {
+    total: amounts.length ? sum(amounts) : null,
+    missing: lines.length - amounts.length,
+  };
+}
+
 export function calories(s, lines) {
-  const amounts = lines.map((l) => {
-    const f = find(s.foods, l.food);
-    return f.kcal === null
-      ? null
-      : (l.qty * f.kcal) / (f.unit === "g" || f.unit === "ml" ? 100 : 1);
-  });
-  return amounts.includes(null) ? null : sum(amounts);
+  const { total, missing } = nutrientTotal(s, lines, "kcal");
+  return missing ? null : total;
 }
 export function newBatch(s, r, date, count) {
   const b = {

@@ -1,3 +1,5 @@
+import { canComplete } from "../core/nutrition.js";
+import { unitLabel } from "./nutrition.js";
 import { bindDrag, destination } from "./storage-places.js";
 import { ingredientThumbnail } from "./catalog-images.js";
 import { recipeCover } from "./photos.js";
@@ -113,7 +115,6 @@ export function recipes(s, ui) {
     `<div class="nz-collection-grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
   );
 }
-const unitLabel = { g: "100 g", ml: "100 ml", unité: "unité", boîte: "boîte" };
 const foodEnergy = (f) =>
   f.kcal === null
     ? "À compléter"
@@ -152,6 +153,11 @@ export function ingredients(s, ui) {
   return (
     `<div class="food-page">${button("go", icon("ChevronLeft") + " Recettes", "recettes", "plain")}` +
     head("Ingrédients", primary("food", icon("Pencil") + " Créer")) +
+    (s.foods.some(canComplete)
+      ? '<div class="nz-panel nz-panel-compact"><p>Ajoute les estimations de l’Anses aux champs vides des ingrédients reconnus. Tes valeurs sont conservées.</p>' +
+        button("fillNutrition", "Compléter avec Ciqual 2025") +
+        "</div>"
+      : "") +
     `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un ingrédient" placeholder="Rechercher un ingrédient" autocomplete="off" value="${esc(ui.query)}"></div>` +
     `<div id="results">${foodGroups(s, ui.query ?? "")}</div></div>`
   );

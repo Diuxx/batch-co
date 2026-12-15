@@ -12,7 +12,13 @@ npm start
 
 Ouvrir [localhost:8082](http://localhost:8082). Garder le terminal ouvert. Ctrl+C arrête le serveur. Le dossier dist est déjà compilé. Ouvrir directement index.html avec file:// ne suffit pas.
 
-Dans Paramètres, **Ouvrir la démo** ouvre une semaine d’exemple dans un espace indépendant. **Quitter la démo** ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 74 recettes modifiables, sans repas, pesée ni cible. Les valeurs nutritionnelles initiales sont illustratives.
+Dans Paramètres, **Ouvrir la démo** ouvre une semaine d’exemple dans un espace indépendant. **Quitter la démo** ramène à l’invité. Pour reprendre un profil Google, utiliser le menu de compte. L’invité et les nouveaux profils commencent avec 74 recettes modifiables, sans repas, pesée ni cible. Les profils existants peuvent utiliser **Ingrédients → Compléter avec Ciqual 2025** pour renseigner les champs vides sans remplacer leurs valeurs ni modifier les calories des préparations déjà cuites.
+
+### Nutrition
+
+Le catalogue embarque un extrait adapté de la [table Ciqual 2025 de l’Anses](https://doi.org/10.57745/RDMHWY) (version du 3 novembre 2025, Licence Ouverte 2.0). Les correspondances de noms et les masses par unité ou par 100 ml sont des estimations de Batch & Co. La fiche de chaque ingrédient indique la référence retenue, parfois un aliment proche, et permet de corriger les valeurs selon l’étiquette.
+
+Les valeurs sont exprimées pour 100 g, 100 ml, une unité ou une boîte. Les recettes additionnent les quantités avant cuisson et divisent par le nombre de portions. Les traces, seuils et valeurs absentes restent inconnus. Un astérisque indique une somme partielle. Le journal conserve uniquement les totaux caloriques complets.
 
 [Planning sur ordinateur](docs/semaine.png) · [Courses sur mobile](docs/courses.png) · [Spécification de départ](docs/V1.md)
 
