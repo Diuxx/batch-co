@@ -1,3 +1,4 @@
+import controls from "../nz/controls.cjs";
 import { recipeThumbnail } from "./catalog-images.js";
 import { compressPhoto } from "../services/photo.js";
 import { readPhoto } from "../services/storage.js";
@@ -23,74 +24,89 @@ export async function loadCover(cover, profile) {
 }
 
 export function photoEditor() {
-  return `<div class="photo-editor stack">
+  return `<div class="nz-image-picker photo-editor">
     <strong>Photo facultative</strong>
-    <div class="photo-preview" hidden></div>
+    <input hidden type="file" accept="image/*">
+    <input hidden type="file" accept="image/*" capture="environment">
+    <img alt="Aperçu de la photo" hidden>
+    <div data-saved-photo hidden></div>
+    <button type="button" class="nz-dropzone">Déposer ou choisir une photo</button>
     <div class="nz-control-row">
-      <button type="button" class="nz-button" data-pick="gallery">Choisir une photo</button>
-      <input hidden type="file" accept="image/*" id="gallery">
-      <button type="button" class="nz-button" data-pick="camera">Prendre une photo</button>
-      <input hidden type="file" accept="image/*" capture="environment" id="camera">
-      <button type="button" class="nz-button" data-remove-photo hidden>Retirer la photo</button>
+      <button type="button" class="nz-button nz-button-secondary" data-capture>Prendre une photo</button>
+      <button type="button" class="nz-button nz-button-ghost" data-clear>Retirer la photo</button>
     </div>
     <small>Uniquement dans ce navigateur. Les photos ne sont pas sauvegardées dans le JSON ni sur Drive.</small>
     <small role="status"></small>
   </div>`;
 }
 
-// An untouched form keeps its photo. A null draft explicitly removes it.
-const drafts = new WeakMap();
+const editors = new WeakMap();
+
+export function disposePhotoEditor(container) {
+  const form = container.querySelector(".recipe-form");
+  editors.get(form)?.picker.destroy();
+  editors.delete(form);
+}
+
+// Undefined preserves the stored photo, null explicitly deletes it.
 export function photoChange(form, id) {
-  if (drafts.has(form)) return { id, blob: drafts.get(form) };
+  const editor = editors.get(form);
+  if (!editor) return;
+  if (editor.loading || editor.root.hasAttribute("aria-busy"))
+    throw Error("Traitement de la photo en cours.");
+  if (editor.blob !== undefined) return { id, blob: editor.blob };
 }
 
 export async function initPhotoEditor(form, profile, id) {
-  const editor = form.querySelector(".photo-editor");
-  const preview = editor.querySelector(".photo-preview");
-  const remove = editor.querySelector("[data-remove-photo]");
-  const status = editor.querySelector("[role=status]");
-  const controls = editor.querySelectorAll("button");
-  function pending(value) {
-    for (const control of controls) control.disabled = value;
-    form.querySelector(".recipe-save").disabled = value;
-    status.textContent = value ? "Traitement de la photo…" : "";
+  const root = form.querySelector(".nz-image-picker");
+  const saved = root.querySelector("[data-saved-photo]");
+  const remove = root.querySelector("[data-clear]");
+  const status = root.querySelector("[role=status]");
+  const picker = controls.initializeImagePicker(root, {
+    maxBytes: 20 * 1024 * 1024,
+    loading: "Lecture de la photo…",
+    invalid: "Choisis une image valide de 20 Mio maximum.",
+  });
+  const editor = { picker, root };
+  editors.set(form, editor);
+
+  function pending(loading) {
+    editor.loading = loading;
+    for (const button of root.querySelectorAll("button"))
+      button.disabled = loading;
+    remove.disabled = loading || (saved.hidden && !editor.blob);
+    form.querySelector(".recipe-save").disabled = loading;
   }
-  function display(blob) {
-    preview.hidden = remove.hidden = !blob;
-    if (blob) showPhoto(preview, blob);
-    else preview.replaceChildren();
-  }
-  remove.onclick = () => {
-    drafts.set(form, null);
+
+  root.addEventListener("nz-image-change", async ({ detail: { file } }) => {
     form.dataset.dirty = "true";
-    display(null);
-    status.textContent = "";
-  };
-  for (const button of editor.querySelectorAll("[data-pick]")) {
-    const input = editor.querySelector("#" + button.dataset.pick);
-    button.onclick = () => input.click();
-    input.onchange = async () => {
-      const file = input.files[0];
-      input.value = "";
-      if (!file) return;
-      pending(true);
-      try {
-        const blob = await compressPhoto(file);
-        drafts.set(form, blob);
-        display(blob);
-        pending(false);
-      } catch (error) {
-        pending(false);
-        status.textContent = error.message;
-      }
-    };
-  }
-  if (id) {
     pending(true);
     try {
-      display(await readPhoto(profile, id));
+      editor.blob = file ? await compressPhoto(file) : null;
+      saved.hidden = true;
+    } catch (error) {
+      // Restore the last valid draft when the browser cannot encode a replacement.
+      const preview = root.querySelector("img");
+      preview.hidden = true;
+      if (editor.blob) {
+        saved.hidden = false;
+        showPhoto(saved, editor.blob);
+      }
+      status.textContent = error.message;
     } finally {
       pending(false);
     }
+  });
+
+  if (!id) return;
+  pending(true);
+  try {
+    const blob = await readPhoto(profile, id);
+    if (blob && form.isConnected) {
+      saved.hidden = false;
+      showPhoto(saved, blob);
+    }
+  } finally {
+    pending(false);
   }
 }

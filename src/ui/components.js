@@ -183,12 +183,12 @@ export const stepper = (
   value = "",
   { min = 0.000001, step = null } = {},
 ) =>
-  `<div class="stepper-field"><span class="stepper-label">${esc(label)}</span>` +
-  `<div class="stepper" role="group" aria-label="${esc(label)}">` +
-  button("step", "−", "-1", "append", "Diminuer") +
-  `<input type="number" name="${name}" value="${esc(value)}" min="${min}" step="${step ?? "any"}" data-step="${step ?? 0.5}" inputmode="${step === 1 ? "numeric" : "decimal"}" required>` +
-  button("step", "+", "1", "append", "Augmenter") +
-  "</div></div>";
+  `<div class="stepper-field"><span class="nz-field-label">${esc(label)}</span>
+    <div class="nz-stepper" role="group" aria-label="${esc(label)}">
+      <button type="button" class="nz-button nz-button-secondary nz-icon-button" data-decrement aria-label="Diminuer">−</button>
+      <input type="number" aria-label="${esc(label)}" name="${name}" value="${esc(value)}" min="${min}" step="${step ?? "any"}" data-step="${step ?? 0.5}" inputmode="${step === 1 ? "numeric" : "decimal"}" required>
+      <button type="button" class="nz-button nz-button-secondary nz-icon-button" data-increment aria-label="Augmenter">+</button>
+    </div></div>`;
 export const day = (
   label,
   value = dateKey(),
@@ -229,11 +229,11 @@ export const combo = (
   const text = (extra = "") =>
     `<input type="text" class="combo-input" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(selected?.[1])}" ${required ? "required" : ""} ${extra}>`;
   return (
-    `<div class="combo" data-items="${esc(JSON.stringify(entries))}"${allowCustom ? ' data-allow-custom="true"' : ""}>` +
+    `<div class="nz-combobox" data-items="${esc(JSON.stringify(entries))}"${allowCustom ? ' data-allow-custom="true"' : ""}>` +
     (bare ? text(`aria-label="${esc(label)}"`) : field(label, text())) +
     `<input type="hidden" name="${name}" value="${esc(selected?.[0])}">` +
     '<wa-popup placement="bottom-start" flip shift sync="width" auto-size="vertical" auto-size-padding="8">' +
-    '<ul class="combo-list" role="listbox" hidden></ul></wa-popup></div>'
+    `<ul role="listbox" aria-label="${esc(label)}" hidden></ul></wa-popup><small role="status"></small></div>`
   );
 };
 // One ingredient row: searchable name, quantity and the unit of the chosen

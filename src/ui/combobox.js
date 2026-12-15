@@ -1,4 +1,5 @@
-const LIMIT = 50;
+import controls from "../nz/controls.cjs";
+
 const normalize = (v) =>
   v
     .normalize("NFD")
@@ -30,144 +31,68 @@ export function filterItems(entries, query) {
     .map(({ entry }) => entry);
 }
 
-const parts = (combo) => ({
-  items: JSON.parse(combo.dataset.items),
-  text: combo.querySelector(".combo-input"),
-  value: combo.querySelector("input[type=hidden]"),
-  list: combo.querySelector(".combo-list"),
-  popup: combo.querySelector("wa-popup"),
-});
-
-function setValue(combo, value) {
-  const { value: control } = parts(combo);
-  if (control.value === value) return;
-  control.value = value;
-  control.dispatchEvent(new Event("change", { bubbles: true }));
+function options(entries) {
+  return entries.map(([id, label]) => ({ id, label }));
 }
 
-function close(combo) {
-  const { list, text, popup } = parts(combo);
-  list.hidden = true;
-  popup.active = false;
-  text.setAttribute("aria-expanded", "false");
+// The shared selector owns filtering and keyboard navigation. Web Awesome
+// only positions its list in short dialogs and scrolling recipe forms.
+const selectors = new WeakMap();
+export function initCombobox(root) {
+  if (selectors.has(root)) return;
+  const input = root.querySelector(".combo-input");
+  const list = root.querySelector('[role="listbox"]');
+  const popup = root.querySelector("wa-popup");
+  const selector = controls.initializeCombobox(root, {
+    items: options(JSON.parse(root.dataset.items)),
+    empty: "Aucun résultat",
+    invalid: "Sélectionne un ingrédient dans la liste ou efface la saisie.",
+  });
+  popup.anchor = input;
+  const observer = new MutationObserver(() => {
+    popup.active = !list.hidden;
+  });
+  observer.observe(list, { attributes: true, attributeFilter: ["hidden"] });
+  selectors.set(root, { selector, observer });
+  input.addEventListener("focus", () => input.select());
+  input.addEventListener("input", () => {
+    if (root.dataset.allowCustom || !input.value.trim())
+      input.setCustomValidity("");
+  });
+  input.addEventListener("blur", () => {
+    if (!input.value.trim()) input.value = "";
+  });
+  input.addEventListener("keydown", (event) => {
+    if (
+      event.key !== "Enter" ||
+      event.isComposing ||
+      list.hidden ||
+      input.hasAttribute("aria-activedescendant")
+    )
+      return;
+    event.preventDefault();
+    list.firstElementChild?.click();
+  });
 }
 
-function choose(combo, option) {
-  const { text } = parts(combo);
-  setValue(combo, option.dataset.value);
-  text.value = option.dataset.label;
-  text.setCustomValidity("");
-  close(combo);
+// A removed row would otherwise stay bound to the recipe form's reset event.
+export function disposeCombobox(root) {
+  const instance = selectors.get(root);
+  if (!instance) return;
+  instance.observer.disconnect();
+  instance.selector.destroy();
+  selectors.delete(root);
 }
 
-function open(combo, query) {
-  const { items, list, text, popup } = parts(combo);
-  const found = filterItems(items, query);
-  list.replaceChildren(
-    ...found.slice(0, LIMIT).map(([value, label]) => {
-      const option = document.createElement("li");
-      option.setAttribute("role", "option");
-      option.dataset.value = value;
-      option.dataset.label = label;
-      option.textContent = label;
-      return option;
-    }),
-  );
-  if (!found.length || found.length > LIMIT) {
-    const note = document.createElement("li");
-    note.className = "combo-note";
-    note.setAttribute("aria-disabled", "true");
-    note.textContent = found.length
-      ? found.length - LIMIT + " autres résultats · continue à écrire"
-      : "Aucun résultat";
-    list.append(note);
+// Templates carry only the data. A cloned line is mounted when inserted.
+export function addOption(root, id, label, select = false) {
+  const entries = JSON.parse(root.dataset.items);
+  if (!entries.some(([key]) => key === id)) {
+    entries.push([id, label]);
+    root.dataset.items = JSON.stringify(entries);
   }
-  list.querySelector("[role=option]")?.classList.add("active");
-  list.hidden = false;
-  popup.anchor = text;
-  popup.active = true;
-  text.setAttribute("aria-expanded", "true");
-}
-
-function move(combo, step) {
-  const options = [...parts(combo).list.querySelectorAll("[role=option]")];
-  if (!options.length) return;
-  const at = options.findIndex((o) => o.classList.contains("active"));
-  options[at]?.classList.remove("active");
-  const next = options[(at + step + options.length) % options.length];
-  next.classList.add("active");
-  next.scrollIntoView({ block: "nearest" });
-}
-
-// An unmatched or emptied text never leaves a stale choice behind.
-function settle(combo) {
-  const { text } = parts(combo);
-  close(combo);
-  if (!text.value.trim()) text.value = "";
-}
-
-function onKeydown(e) {
-  const combo = e.target.closest?.(".combo");
-  if (!combo || !e.target.classList.contains("combo-input")) return;
-  const { list } = parts(combo);
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    if (list.hidden) open(combo, "");
-    else move(combo, e.key === "ArrowDown" ? 1 : -1);
-  } else if (e.key === "Enter" && !list.hidden) {
-    e.preventDefault();
-    const active = list.querySelector(".active");
-    if (active) choose(combo, active);
-  } else if (e.key === "Escape" && !list.hidden) {
-    e.preventDefault();
-    e.stopPropagation();
-    settle(combo);
-  }
-}
-
-/** Wires every `.combo` of the document, including those added later. */
-export function initCombobox(root = document) {
-  // Capture phase so Escape closes the list before it closes the dialog.
-  root.addEventListener("keydown", onKeydown, true);
-  root.addEventListener("input", (e) => {
-    const combo = e.target.closest?.(".combo");
-    if (!combo || !e.target.classList.contains("combo-input")) return;
-    setValue(combo, "");
-    e.target.setCustomValidity(
-      !combo.dataset.allowCustom && e.target.value.trim()
-        ? "Sélectionne un ingrédient dans la liste ou efface la saisie."
-        : "",
-    );
-    open(combo, e.target.value);
-  });
-  root.addEventListener("focusin", (e) => {
-    const combo = e.target.closest?.(".combo");
-    if (!combo || !e.target.classList.contains("combo-input")) return;
-    e.target.select();
-    open(combo, "");
-  });
-  root.addEventListener("focusout", (e) => {
-    const combo = e.target.closest?.(".combo");
-    if (combo && e.target.classList.contains("combo-input")) settle(combo);
-  });
-  // Keeps focus in the input so focusout does not discard the click.
-  root.addEventListener("mousedown", (e) => {
-    const option = e.target.closest?.(".combo [role=option]");
-    if (!option) return;
-    e.preventDefault();
-    choose(option.closest(".combo"), option);
-  });
-}
-
-/** Adds an entry to a combobox (also inside a <template>) and selects it. */
-export function addOption(combo, value, label, select = false) {
-  const { items } = parts(combo);
-  if (!items.some(([v]) => v === value)) {
-    items.push([value, label]);
-    combo.dataset.items = JSON.stringify(items);
-  }
-  if (!select) return;
-  setValue(combo, value);
-  parts(combo).text.value = label;
-  parts(combo).text.setCustomValidity("");
+  const value = root.querySelector('input[type="hidden"]');
+  if (select) value.value = id;
+  selectors.get(root)?.selector.setItems(options(entries));
+  if (select) value.dispatchEvent(new Event("change", { bubbles: true }));
 }

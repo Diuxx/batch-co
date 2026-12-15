@@ -1,5 +1,5 @@
 // Vendored from nicolabz-design-system (github.com/Diuxx/nicolabz-design-system)
-// commit e47ed45. Do not modify manually; run `npm run sync:design-system` to update.
+// commit 0770b8f. Do not modify manually; run `npm run sync:design-system` to update.
 (function (global) {
   "use strict";
 
@@ -50,12 +50,21 @@
     });
   }
 
+  const toastDismissals = new WeakMap();
+
   function showToast(region, message, options = {}) {
     const { duration = 0, dismissLabel = "Dismiss", variant = "info" } = options;
     if (!region || typeof message !== "string" || !message.trim()) throw new Error("A toast requires a region and message.");
     if (!Number.isFinite(duration) || duration < 0) throw new Error("Toast duration must be a non-negative number.");
     if (typeof dismissLabel !== "string" || !dismissLabel.trim()) throw new Error("A toast requires a dismissal label.");
     if (!["info", "success", "warning", "error"].includes(variant)) throw new Error(`Invalid toast variant: ${variant}.`);
+    const { action, replace = false } = options;
+    if (action != null && (typeof action.label !== "string" || !action.label.trim() || typeof action.onClick !== "function")) {
+      throw new TypeError("Toast actions require a label and onClick callback.");
+    }
+    if (replace) {
+      for (const child of Array.from(region.children)) toastDismissals.get(child)?.(true);
+    }
     region.classList.add("nz-toast-region");
     const toast = document.createElement("div");
     toast.className = `nz-toast nz-alert-${variant}`;
@@ -65,7 +74,21 @@
     button.type = "button";
     button.className = "nz-button nz-button-secondary";
     button.textContent = dismissLabel;
-    toast.append(text, button);
+    toast.append(text);
+    if (action) {
+      const control = document.createElement("button");
+      control.type = "button";
+      control.className = "nz-button nz-button-ghost";
+      control.textContent = action.label;
+      control.addEventListener("click", () => {
+        if (dismissing) return;
+        dismiss();
+        action.onClick();
+      });
+      toast.append(control);
+    }
+    toast.append(button);
+    toastDismissals.set(toast, dismiss);
     region.append(toast);
     let timer = duration > 0 ? global.setTimeout(dismiss, duration) : null;
     let dismissing = false;
@@ -88,12 +111,15 @@
         }
       });
     }
-    function dismiss() {
-      if (dismissing) return;
+    function dismiss(immediate = false) {
+      if (dismissing) {
+        if (immediate === true) toast.remove();
+        return;
+      }
       dismissing = true;
       if (timer !== null) global.clearTimeout(timer);
       if (toast.contains(document.activeElement)) region.focus();
-      if (global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (immediate === true || global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         toast.remove();
         return;
       }

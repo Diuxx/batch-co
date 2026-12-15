@@ -17,11 +17,6 @@
 :root[data-theme="dark"] {
   --color-control-border: var(--color-border);
 }
-/* The dropdown shares the header's stacking context with the navigation.
-   Raise that context above sticky controls while the account menu is open. */
-.nz-header:has(#account-menu[open]) {
-  z-index: 6;
-}
 /* Keep the decoration visible around opaque panels in dark mode. */
 :root[data-theme="dark"] .nz-app-decoration .nz-spectrum {
   top: 0;
@@ -145,21 +140,14 @@ small {
   background: var(--color-surface-muted);
 }
 
-.nz-list-row span:first-child,
-.nz-list-row strong {
+.nz-list-row-detail > .nz-row-copy {
+  flex: 1;
+}
+.nz-list-row:not(.nz-list-row-detail) > span:first-child {
   margin-right: auto;
 }
-.nz-list-row small {
-  margin-top: var(--space-1);
-}
-.reserve-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.nz-list-row .reserve-item > .catalog-thumbnail {
-  margin-right: 0;
+.reserve-row .nz-row-copy .nz-badge {
+  justify-self: start;
 }
 .reserve-heading {
   display: flex;
@@ -202,38 +190,6 @@ small {
 }
 .reserve-quantity-heading .nz-choice {
   min-height: var(--control-height);
-}
-.reserve-quantity {
-  display: flex;
-  align-items: stretch;
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-background);
-}
-.reserve-quantity:focus-within {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.nz-form-panel .reserve-quantity input,
-.nz-form-panel .reserve-quantity select {
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  background-color: transparent;
-}
-.nz-form-panel .reserve-quantity input {
-  flex: 1;
-}
-.nz-form-panel .reserve-quantity select {
-  flex: 0 1 auto;
-  width: auto;
-  max-width: 50%;
-  border-inline-start: 1px solid var(--color-border);
-  border-radius: 0;
-}
-.reserve-places label > span {
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
 }
 .reserve-extra {
   border-block: 1px solid var(--color-border);
@@ -514,11 +470,6 @@ form > .dish-icon {
 }
 
 /* Shopping list. */
-.purchase {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
 .purchase .nz-list-row {
   border: none;
   min-width: 0;
@@ -588,7 +539,7 @@ form ol {
 }
 .recipe-head {
   display: grid;
-  grid-template-columns: 7fr 3fr;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 35%);
   gap: var(--space-2);
   align-items: end;
 }
@@ -640,42 +591,12 @@ form ol {
   fill: var(--color-danger, #d64545);
   stroke: var(--color-danger, #d64545);
 }
+@media (max-width: 420px) {
+  .recipe-head { grid-template-columns: minmax(0, 1fr); }
+}
 .stepper-field {
-  display: block;
-  margin-bottom: var(--space-2);
-}
-.stepper-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-}
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  box-sizing: border-box;
-  min-height: var(--nz-control-min-height, var(--control-height));
-  padding: 0 var(--space-1);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-background);
-}
-.stepper input,
-.nz-form-panel .stepper input {
   min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: var(--space-1);
-  border: 0;
-  background: transparent;
-  text-align: center;
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-.stepper input::-webkit-inner-spin-button,
-.stepper input::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
+  margin-bottom: var(--space-2);
 }
 .ingredient {
   display: grid;
@@ -700,7 +621,7 @@ form ol {
   border-radius: var(--radius-sm);
   background: var(--color-background);
 }
-.food-field .combo {
+.food-field .nz-combobox {
   position: static;
   flex: 1;
 }
@@ -721,7 +642,7 @@ form ol {
   width: 1px;
   background: var(--color-border);
 }
-.food-line .combo input.combo-input,
+.food-line .nz-combobox input.combo-input,
 .food-line .food-qty input {
   min-height: 0;
   margin: 0;
@@ -739,12 +660,6 @@ form ol {
 .food-unit {
   width: 6ch;
   color: var(--color-text-secondary);
-}
-.food-line .combo .combo-list {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  z-index: 5;
 }
 .food-page > .nz-button-ghost {
   padding-inline: 0;
@@ -782,38 +697,14 @@ form ol {
 .dialog-split > :first-child {
   margin-inline-end: auto;
 }
-.combo {
-  position: relative;
-  min-width: 0;
-}
-.combo .combo-list {
-  width: 100%;
+/* Let Web Awesome place the shared list above the field near dialog edges. */
+.nz-combobox wa-popup [role="listbox"] {
+  position: static;
   max-height: min(14rem, var(--auto-size-available-height, 14rem));
   margin: 0;
-  padding: var(--space-1);
-  overflow-y: auto;
-  list-style: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
 }
-.combo .combo-list[hidden] {
+.nz-combobox [role="status"]:empty {
   display: none;
-}
-.combo .combo-list li {
-  margin: 0;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-.combo .combo-list li.active {
-  background: var(--color-surface-muted);
-  color: var(--color-accent);
-}
-.combo .combo-list li.combo-note {
-  color: var(--color-text-secondary);
-  cursor: default;
 }
 details > * + * {
   margin-top: var(--space-2);
@@ -824,6 +715,7 @@ summary {
 }
 .sticky {
   position: sticky;
+  z-index: var(--z-sticky);
   bottom: 0;
   display: flex;
   flex-wrap: wrap;
@@ -838,20 +730,8 @@ summary {
   display: none;
 }
 
-/* Toast: reuses the nz-alert/nz-toast surface for a single, app-controlled
-   notice (see new-element.md note on the full toast engine not being
-   adopted, since this app only ever shows one message at a time). */
 #notice {
-  position: fixed;
-  bottom: calc(var(--space-4) + var(--nz-mobile-nav-space, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 92%;
-  z-index: 10;
-}
-#notice button {
-  margin-left: var(--space-3);
+  inset-block-end: calc(var(--space-4) + var(--nz-mobile-nav-space, 0px));
 }
 
 wa-dialog {
@@ -1112,7 +992,7 @@ wa-avatar {
 #water-reminder {
   position: sticky;
   top: var(--space-2);
-  z-index: 4;
+  z-index: var(--z-sticky);
   margin: var(--space-2) auto;
   width: min(94%, 600px);
   box-shadow: 0 4px 18px #0001;
@@ -1252,7 +1132,7 @@ form [data-cover] .catalog-thumbnail {
 .storage-preview {
   position: fixed;
   pointer-events: none;
-  z-index: 10;
+  z-index: var(--z-overlay);
   transform: translate(-50%, -115%) rotate(-3deg);
   padding: var(--space-3);
   border: 1px solid var(--color-border);
@@ -1308,15 +1188,15 @@ wa-dialog:has(.storage) .nz-dialog-actions {
   width: 24px;
   height: 24px;
 }
-.storage-places .over,
+.storage-places [data-drag="over"],
 .storage-places [aria-pressed="true"] {
   outline: 2px solid var(--tone);
 }
-.storage-places .over {
+.storage-places [data-drag="over"] {
   outline-style: dashed;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .storage-places .over {
+  .storage-places [data-drag="over"] {
     animation: storage-drop 0.2s ease-out;
   }
   @keyframes storage-drop {
@@ -1375,7 +1255,7 @@ wa-dialog:has(.storage) .nz-dialog-actions {
 .reserve-targets {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: var(--z-sticky);
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--color-background);
   border-radius: var(--radius-sm);
@@ -1396,12 +1276,6 @@ wa-dialog:has(.storage) .nz-dialog-actions {
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.reserve-row .reserve-item {
-  flex: 1;
-}
-.reserve-row .reserve-item small {
-  display: block;
 }
 .reserve-row.dragging {
   opacity: 0.4;

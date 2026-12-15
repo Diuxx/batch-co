@@ -121,9 +121,9 @@ const foodEnergy = (f) =>
 function foodRow(f) {
   return button(
     "food",
-    `${ingredientThumbnail(f)}<strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span>${icon("ChevronRight")}`,
+    `${ingredientThumbnail(f)}<span class="nz-row-copy"><strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span></span>${icon("ChevronRight")}`,
     f.id,
-    "plain nz-list-row food-row",
+    "plain nz-list-row nz-list-row-detail food-row",
   );
 }
 // Foods grouped by aisle in the user's aisle order; empty groups are hidden.
@@ -178,14 +178,14 @@ export function reserves(s, ui) {
             soon(item.until) ? "gold" : "",
           )
         : "";
-      const body = `<span class="reserve-item">${food ? ingredientThumbnail(food) : ""}<span><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small>${date}</span></span>${icon("ChevronRight")}`;
+      const body = `${food ? ingredientThumbnail(food) : ""}<span class="nz-row-copy"><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small>${date}</span>${icon("ChevronRight")}`;
       return {
         item,
         name,
         group: soon(item.until) ? 0 : food ? 2 : 1,
         html: `<div class="reserve-row" data-product="${item.id}" data-origin="${esc(item.place)}">
           <span class="storage-grip" aria-hidden="true">${icon("GripVertical")}</span>
-          ${button(food ? "lot" : "batch", body, item.id, "item")}
+          ${button(food ? "lot" : "batch", body, item.id, "item nz-list-row-detail")}
         </div>`,
       };
     })
@@ -238,27 +238,34 @@ export function reserves(s, ui) {
   );
 }
 
-export function bindReserveMoves(root, { run, commit, toast }) {
+export function bindReserveMoves(root, { run, commit, toast, actions }) {
   const targets = [...root.querySelectorAll(".reserve-targets [data-place]")];
-  bindDrag(root, targets, (row, place) =>
-    run(async () => {
-      if (row.dataset.origin === place) return;
-      const collection = row.querySelector('[data-action="lot"]')
-        ? "lots"
-        : "batches";
-      const key = row.dataset.product;
-      let previous;
-      await commit((s) => {
-        const item = find(s[collection], key);
-        previous = item.place;
-        requireThat(s.settings.places.includes(place), "Emplacement inconnu.");
-        item.place = place;
-      });
-      toast("Déplacé vers " + place, () =>
-        commit((s) => {
-          find(s[collection], key).place = previous;
-        }),
-      );
-    }),
+  return bindDrag(
+    root,
+    targets,
+    (row, place) =>
+      run(async () => {
+        if (row.dataset.origin === place) return;
+        const collection = row.querySelector('[data-action="lot"]')
+          ? "lots"
+          : "batches";
+        const key = row.dataset.product;
+        let previous;
+        await commit((s) => {
+          const item = find(s[collection], key);
+          previous = item.place;
+          requireThat(
+            s.settings.places.includes(place),
+            "Emplacement inconnu.",
+          );
+          item.place = place;
+        });
+        toast("Déplacé vers " + place, () =>
+          commit((s) => {
+            find(s[collection], key).place = previous;
+          }),
+        );
+      }),
+    (place) => run(() => actions.filterReserve(place)),
   );
 }

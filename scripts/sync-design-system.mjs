@@ -27,6 +27,7 @@ const files = [
   ["src/styles/decorations.css", "styles/decorations.css"],
   // Use the CommonJS entry point of the dual-format helper in the ESM bundle.
   ["src/calendar.js", "calendar.cjs"],
+  ["src/controls.js", "controls.cjs"],
   ["src/components.js", "components.js"],
   ["src/theme.js", "theme.js"],
 ];

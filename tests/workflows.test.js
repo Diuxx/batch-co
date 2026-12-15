@@ -30,7 +30,7 @@ import { shoppingActions } from "../src/ui/shopping.js";
 import { dishes } from "../src/ui/dishes.js";
 import { recipeEntries } from "../src/ui/catalog.js";
 import { importCatalog } from "../src/core/recipe-import.js";
-import { filterItems, initCombobox } from "../src/ui/combobox.js";
+import { filterItems, initCombobox, addOption } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
 test("Daily meal details preserve actions for planned, served and free meals", (t) => {
@@ -261,40 +261,100 @@ test("Reserve edits retain unknown quantities, conversions, loss and confirmatio
   assert.equal(s.lots.length, 0);
 });
 
-test("Escape closes the suggestions without closing their dialog", () => {
-  const handlers = {};
-  const list = { hidden: false };
-  const popup = { active: true };
-  const text = {
-    value: "Carotte",
-    classList: { contains: () => true },
-    setAttribute: (name, value) => (text[name] = value),
-  };
-  const combo = {
-    dataset: { items: "[]" },
-    querySelector: (selector) =>
-      ({
-        ".combo-input": text,
-        "input[type=hidden]": {},
-        ".combo-list": list,
-        "wa-popup": popup,
-      })[selector],
-  };
-  text.closest = () => combo;
-  initCombobox({
-    addEventListener: (name, handler) => (handlers[name] = handler),
+function mountFoodSelector(t, allowCustom = false) {
+  const input = Object.assign(new EventTarget(), {
+    value: "",
+    setCustomValidity(message) {
+      this.error = message;
+    },
+    setAttribute(name, value) {
+      this[name] = value;
+    },
+    removeAttribute(name) {
+      delete this[name];
+    },
   });
-  let prevented = false;
-  handlers.keydown({
-    target: text,
+  const value = new EventTarget();
+  const list = Object.assign(new EventTarget(), {
+    id: "food-list",
+    hidden: true,
+    replaceChildren() {},
+  });
+  const popup = {};
+  const elements = {
+    ".combo-input": input,
+    '[role="combobox"]': input,
+    '[role="listbox"]': list,
+    '[role="status"]': {},
+    'input[type="hidden"]': value,
+    "wa-popup": popup,
+  };
+  const root = {
+    dataset: { items: "[]", allowCustom },
+    querySelector: (selector) => elements[selector],
+  };
+  const original = globalThis.MutationObserver;
+  const originalDocument = globalThis.document;
+  globalThis.document = { activeElement: null };
+  t.after(() => {
+    if (originalDocument) globalThis.document = originalDocument;
+    else delete globalThis.document;
+    if (original) globalThis.MutationObserver = original;
+    else delete globalThis.MutationObserver;
+  });
+  globalThis.MutationObserver = class {
+    constructor(callback) {
+      this.callback = callback;
+    }
+    observe(element) {
+      let hidden = element.hidden;
+      Object.defineProperty(element, "hidden", {
+        get: () => hidden,
+        set: (next) => {
+          hidden = next;
+          this.callback();
+        },
+      });
+    }
+  };
+  initCombobox(root);
+  return { root, input, value, list, popup };
+}
+
+test("Escape closes the suggestions without closing their dialog", (t) => {
+  const { input, list, popup } = mountFoodSelector(t);
+  list.hidden = false;
+  assert.equal(popup.active, true);
+  const event = Object.assign(new Event("keydown", { cancelable: true }), {
     key: "Escape",
-    preventDefault: () => (prevented = true),
-    stopPropagation() {},
   });
-  assert.equal(prevented, true);
+  input.dispatchEvent(event);
+  assert.equal(event.defaultPrevented, true);
   assert.equal(list.hidden, true);
   assert.equal(popup.active, false);
-  assert.equal(text["aria-expanded"], "false");
+  assert.equal(input["aria-expanded"], "false");
+});
+
+test("inline creation selects the new ID and a subsequent edit invalidates it", (t) => {
+  const { root, input, value } = mountFoodSelector(t);
+  let changes = 0;
+  value.addEventListener("change", () => changes++);
+  addOption(root, "new", "Banane · g", true);
+  assert.equal(input.value, "Banane · g");
+  assert.equal(value.value, "new");
+  input.value = "Autre";
+  input.dispatchEvent(new Event("input"));
+  assert.equal(value.value, "");
+  assert.equal(changes, 2);
+  assert.ok(input.error);
+});
+
+test("manual shopping text is allowed without a selected ingredient", (t) => {
+  const { input, value } = mountFoodSelector(t, true);
+  input.value = "Café";
+  input.dispatchEvent(new Event("input"));
+  assert.equal(value.value, "");
+  assert.equal(input.error, "");
 });
 
 test("New shopping articles create a reusable ingredient and can be unpacked", () => {

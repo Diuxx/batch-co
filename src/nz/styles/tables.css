@@ -1,4 +1,4 @@
-/* Vendored from nicolabz-design-system commit e47ed45. Do not modify manually;
+/* Vendored from nicolabz-design-system commit 0770b8f. Do not modify manually;
    run `npm run sync:design-system` to update. */
 .nz-table-container { max-width: 100%; overflow: auto; }
 .nz-table-container:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
@@ -26,7 +26,7 @@
 .nz-table-sort:hover { background: var(--color-surface); }
 .nz-table tbody tr.nz-table-filtered-out { display: none; }
 .nz-table-compact th, .nz-table-compact td { padding: var(--space-1) var(--space-2); }
-.nz-table-sticky thead th { position: sticky; top: 0; z-index: 1; }
+.nz-table-sticky thead th { position: sticky; top: 0; z-index: var(--z-sticky, 10); }
 .nz-table .nz-table-align-end { text-align: end; font-variant-numeric: tabular-nums; }
 .nz-table .nz-table-group > * { background: var(--color-surface-muted); font-weight: 700; }
 

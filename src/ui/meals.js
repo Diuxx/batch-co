@@ -40,6 +40,7 @@ import {
   options,
 } from "./components.js";
 import { lineEditor, readLines } from "./dishes.js";
+import { refreshStepper } from "./fields.js";
 import { filterItems, searchMatcher } from "./combobox.js";
 import { recipeCover, loadCover } from "./photos.js";
 import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
@@ -97,9 +98,9 @@ function mealChoiceRow([value, label]) {
   const cover = type === "recipe" ? recipeCover({ id, name: label }) : "";
   return button(
     "selectMeal",
-    `${cover}<strong>${esc(label)}</strong>${icon("ChevronRight")}`,
+    `${cover}<span class="nz-row-copy"><strong>${esc(label)}</strong></span>${icon("ChevronRight")}`,
     value,
-    "plain nz-list-row food-row",
+    "plain nz-list-row nz-list-row-detail food-row",
   );
 }
 
@@ -147,10 +148,16 @@ function linkSolo(form, solo) {
       checkbox("Je mange seul · lier les quantités", "solo", true),
     );
   total.oninput = () => {
-    if (form.elements.solo.checked) mine.value = total.value;
+    if (form.elements.solo.checked) {
+      mine.value = total.value;
+      refreshStepper(mine);
+    }
   };
   mine.oninput = () => {
-    if (form.elements.solo.checked) total.value = mine.value;
+    if (form.elements.solo.checked) {
+      total.value = mine.value;
+      refreshStepper(total);
+    }
   };
   form.elements.solo.onchange = total.oninput;
 }
@@ -518,6 +525,7 @@ export function mealActions(ctx) {
             input.value = round(
               +input.value * (grams ? b.grams / b.count : b.count / b.grams),
             );
+            refreshStepper(input);
           }
           form.querySelector("#shortcuts").hidden = grams;
         };
@@ -528,6 +536,7 @@ export function mealActions(ctx) {
       mine.value = value;
       mine.dispatchEvent(new Event("input"));
       if (+total.value < +value) total.value = value;
+      refreshStepper(total);
     },
     move(key) {
       const m = find(state().meals, key),

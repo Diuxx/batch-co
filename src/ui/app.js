@@ -1,6 +1,6 @@
 import { waterReminders } from "./water-reminders.js";
 import { waterActions } from "./hydration.js";
-import { initPhotoEditor, loadCover } from "./photos.js";
+import { initPhotoEditor, loadCover, disposePhotoEditor } from "./photos.js";
 import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
 import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
 import "@awesome.me/webawesome/dist/components/popup/popup.js";
@@ -16,7 +16,7 @@ import { initializeCalendar } from "../nz/calendar.cjs";
 import "../style.css";
 import { write } from "../services/storage.js";
 import { requestPersistentStorage } from "../services/persistence.js";
-import { dateKey, add, requireThat, round } from "../core/model.js";
+import { dateKey, add, requireThat } from "../core/model.js";
 import { button, icon, esc } from "./components.js";
 import { today, week } from "./planner.js";
 import { bindReserveMoves, reserves, recipes, ingredients } from "./catalog.js";
@@ -30,7 +30,7 @@ import {
 import { settings, preferences } from "./settings.js";
 import { mealActions, mealSelection } from "./meals.js";
 import { dishes, recipeEditor } from "./dishes.js";
-import { initCombobox } from "./combobox.js";
+import { initFields } from "./fields.js";
 import { profile } from "./profile.js";
 
 const pages = {
@@ -64,29 +64,27 @@ const main = document.querySelector("main"),
   dialog = document.querySelector("wa-dialog"),
   notice = document.querySelector("#notice");
 let busy = false,
-  timer,
   weightChart,
   calorieChart;
 function toast(message, undo) {
-  clearTimeout(timer);
-  notice.hidden = false;
-  notice.textContent = message;
-  if (undo) {
-    const revision = ui.record.revision;
-    const control = document.createElement("button");
-    control.textContent = "Annuler";
-    control.onclick = () =>
-      run(async () => {
-        requireThat(
-          revision === ui.record.revision,
-          "Les données ont changé. Annulation impossible.",
-        );
-        await undo();
-        notice.hidden = true;
-      });
-    notice.append(control);
-  }
-  timer = setTimeout(() => (notice.hidden = true), 5500);
+  const revision = ui.record?.revision;
+  const profile = ui.key;
+  window.nicolabzComponents.showToast(notice, message, {
+    duration: 5500,
+    replace: true,
+    dismissLabel: "Fermer",
+    action: undo && {
+      label: "Annuler",
+      onClick: () =>
+        run(async () => {
+          requireThat(
+            profile === ui.key && revision === ui.record?.revision,
+            "Les données ont changé. Annulation impossible.",
+          );
+          await undo();
+        }),
+    },
+  });
 }
 function report(error) {
   const alert = (dialog.open ? dialog : main).querySelector("[role=alert]");
@@ -151,6 +149,7 @@ function modal(
     "</form>" +
     (fixedActions ? footer : "");
   const form = dialog.querySelector("form");
+  initFields(form);
   form.onsubmit = (e) => {
     e.preventDefault();
     if (save)
@@ -269,9 +268,13 @@ const coverObserver = new IntersectionObserver(
   },
   { rootMargin: "250px" },
 );
+let releaseTargets;
 function bindResults(view) {
-  if (view === "reserves")
-    bindReserveMoves(main.querySelector("#results"), ctx);
+  releaseTargets?.();
+  releaseTargets =
+    view === "reserves"
+      ? bindReserveMoves(main.querySelector("#results"), ctx)
+      : null;
   observeCovers();
 }
 function observeCovers() {
@@ -338,9 +341,11 @@ function render() {
     calorieChart.destroy();
     calorieChart = null;
   }
+  disposePhotoEditor(main);
   main.innerHTML =
     (banner ? '<div class="banner">' + banner + "</div>" : "") +
     pages[view](state(), ui);
+  initFields(main);
   bindResults(view);
   const editor = main.querySelector(".recipe-form");
   if (editor) initPhotoEditor(editor, ui.key, ui.recipeEdit.key).catch(report);
@@ -449,16 +454,6 @@ const actions = {
   },
   close,
   go,
-  step(direction, el) {
-    const input = el.closest(".stepper").querySelector("input");
-    const step = Number(input.dataset.step);
-    const value = round(Number(input.value) + Number(direction) * step);
-    // A decrement must not turn a positive serving into a tiny placeholder.
-    if (value <= 0 && Number(input.min) > 0) return;
-    input.value = Math.max(Number(input.min), value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-  },
   shift: (n) => setDate(add(ui.date, +n)),
   date: openCalendar,
   openDay(d) {
@@ -487,7 +482,6 @@ const ctx = {
 };
 const account = profile(ctx);
 const reminders = waterReminders(ctx, dialog);
-initCombobox();
 Object.assign(
   actions,
   dishes(ctx),

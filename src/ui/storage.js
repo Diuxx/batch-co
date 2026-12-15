@@ -158,15 +158,17 @@ export function openStorage({ state, modal, commit }, week) {
     draft.auto();
     render();
   };
-  for (const target of targets) {
-    target.onclick = () => {
-      const place = target.dataset.place;
+  const dispose = bindDrag(
+    form,
+    targets,
+    (row, place) => assign(checkbox(row).checked ? selected() : [row], place),
+    (place) => {
       if (selected().length) return assign(selected(), place);
       if (form.reportValidity()) render(view === place ? undefined : place);
-    };
-  }
-  bindDrag(form, targets, (row, place) =>
-    assign(checkbox(row).checked ? selected() : [row], place),
+    },
   );
+  form
+    .closest("wa-dialog")
+    .addEventListener("wa-after-hide", dispose, { once: true });
   render();
 }

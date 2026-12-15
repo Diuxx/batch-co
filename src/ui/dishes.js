@@ -35,7 +35,7 @@ import {
   empty,
   head,
 } from "./components.js";
-import { addOption } from "./combobox.js";
+import { addOption, initCombobox, disposeCombobox } from "./combobox.js";
 import { importCatalog } from "../core/recipe-import.js";
 import { pickJson } from "./json-import.js";
 const foodLabel = (f) => f.name + " · " + f.unit;
@@ -81,7 +81,7 @@ function reserveHeading(food) {
 
 function reservePlaces(places, current) {
   return (
-    '<fieldset class="nz-segmented-control reserve-places"><legend>Emplacement</legend>' +
+    '<fieldset class="nz-segmented-control nz-segmented-tiles"><legend>Emplacement</legend>' +
     places
       .map(
         (place, index) =>
@@ -199,11 +199,16 @@ export function dishes(ctx) {
   function line() {
     const container = document.querySelector("#lines");
     container.append(document.querySelector("#line").content.cloneNode(true));
+    initCombobox(container.lastElementChild.querySelector(".nz-combobox"));
     return container.lastElementChild;
   }
   return {
     line,
-    removeLine: (_, el) => el.closest(".ingredient").remove(),
+    removeLine(_, el) {
+      const row = el.closest(".ingredient");
+      disposeCombobox(row.querySelector(".nz-combobox"));
+      row.remove();
+    },
     async inlineFood(_, el) {
       const form = el.closest("form"),
         v = Object.fromEntries(new FormData(form));
@@ -229,13 +234,13 @@ export function dishes(ctx) {
         lineEl.dataset.units = JSON.stringify(units);
       }
       for (const combo of [
-        ...form.querySelectorAll(".combo"),
-        ...(template?.content.querySelectorAll(".combo") ?? []),
+        ...form.querySelectorAll(".nz-combobox"),
+        ...(template?.content.querySelectorAll(".nz-combobox") ?? []),
       ])
         addOption(combo, f.id, label);
       const target = form.querySelector("#lines")
-        ? line().querySelector(".combo")
-        : form.querySelector(".combo");
+        ? line().querySelector(".nz-combobox")
+        : form.querySelector(".nz-combobox");
       addOption(target, f.id, label, true);
       form.elements.newname.value = "";
       form.elements.newkcal.value = "";
@@ -410,7 +415,7 @@ export function dishes(ctx) {
           (key ? "" : combo("Ingrédient", "food", foodOptions(s))) +
           '<div class="reserve-quantity-heading"><label for="reserve-qty">Quantité en stock</label>' +
           checkbox("Quantité inconnue", "unknown", unknown) +
-          '</div><div class="reserve-quantity">' +
+          '</div><div class="nz-input-group">' +
           '<input id="reserve-qty" type="number" name="qty" min="0" step="any" value="' +
           esc(l.qty) +
           '"' +

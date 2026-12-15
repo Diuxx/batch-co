@@ -44,18 +44,20 @@ export function courses(s, ui) {
           const content =
             '<span class="box">' +
             (item.checked ? icon("Check") : "") +
-            "</span><strong>" +
+            '</span><span class="nz-row-copy"><strong>' +
             esc(item.name) +
-            "</strong><span>" +
+            "</strong></span><span>" +
             qty(item.qty, item.unit) +
             "</span>";
           return (
-            '<div class="purchase">' +
+            '<div class="nz-row-actions purchase">' +
             button(
               action,
               content,
               item.key,
-              item.checked ? "item checked" : "item",
+              item.checked
+                ? "item nz-list-row-detail checked"
+                : "item nz-list-row-detail",
             ) +
             small(
               "detail",

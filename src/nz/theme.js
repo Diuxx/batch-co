@@ -1,5 +1,5 @@
 // Vendored from nicolabz-design-system (github.com/Diuxx/nicolabz-design-system)
-// commit e47ed45. Do not modify manually; run `npm run sync:design-system` to update.
+// commit 0770b8f. Do not modify manually; run `npm run sync:design-system` to update.
 (() => {
   const storageKey = "nicolabz-theme";
   const root = document.documentElement;
