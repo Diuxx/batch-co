@@ -63,7 +63,7 @@ La structure, le client HTTP et le thème s’inspirent de [Pécule](https://git
 
 ### Nicolabz Design System
 
-Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/2956314) at commit `2956314` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
+Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/e47ed45) at commit `e47ed45` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
 
 ```sh
 npm run sync:design-system -- ../nicolabz-design-system
