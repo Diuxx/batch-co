@@ -1,4 +1,5 @@
 import { z } from "zod";
+import usda from "./usda.json" with { type: "json" };
 import ciqual from "./ciqual.json" with { type: "json" };
 
 export const nutrients = [
@@ -23,8 +24,10 @@ export const nutrientSchema = z.strictObject(
   ),
 );
 
-export const reference = (food) =>
-  ciqual[food.unit + ":" + food.name.trim().toLowerCase()];
+export function reference(food) {
+  const key = food.unit + ":" + food.name.trim().toLowerCase();
+  return ciqual[key] ?? usda[key];
+}
 
 export function canComplete(food) {
   const ref = reference(food);

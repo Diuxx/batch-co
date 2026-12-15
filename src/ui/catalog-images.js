@@ -1,3 +1,4 @@
+import additions from "../core/catalogue-complement.json" with { type: "json" };
 import sheets from "../catalog/images.json" with { type: "json" };
 
 // Each WebP is a 5 × 5 grid in reading order. Names are stable across
@@ -23,6 +24,20 @@ function thumbnail(tiles, name, fallback = "") {
   return `<span class="catalog-thumbnail" aria-hidden="true">${fallback}<span style="background:${background}"></span></span>`;
 }
 
-export const ingredientThumbnail = (food) => thumbnail(ingredients, food.name);
+const monograms = new Map(
+  Object.values(additions).flatMap((group) =>
+    Object.entries(group).map(([name, letters]) => [
+      name.toLowerCase(),
+      letters,
+    ]),
+  ),
+);
+
+export function ingredientThumbnail(food) {
+  const letters = monograms.get(food.name.trim().toLowerCase());
+  if (!letters) return thumbnail(ingredients, food.name);
+  return `<span class="catalog-thumbnail nz-badge nz-badge-success" aria-hidden="true">${letters}</span>`;
+}
+
 export const recipeThumbnail = (recipe, fallback) =>
   thumbnail(recipes, recipe.name, fallback);

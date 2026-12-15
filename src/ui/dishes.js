@@ -1,3 +1,4 @@
+import { addMissingFoods } from "../core/seed.js";
 import { nutrients, completeNutrition } from "../core/nutrition.js";
 import {
   nutritionFields,
@@ -206,6 +207,15 @@ export function dishes(ctx) {
       const row = el.closest(".ingredient");
       disposeCombobox(row.querySelector(".nz-combobox"));
       row.remove();
+    },
+    async extendCatalog() {
+      let count;
+      await commit((s) => {
+        count = addMissingFoods(s);
+      });
+      ctx.toast(
+        count === 1 ? "1 ingrédient ajouté." : count + " ingrédients ajoutés.",
+      );
     },
     async fillNutrition() {
       await commit((s) => completeNutrition(s.foods));

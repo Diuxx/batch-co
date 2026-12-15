@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial } from "../src/core/seed.js";
+import { initial, addMissingFoods, missingFoods } from "../src/core/seed.js";
 import { validate } from "../src/core/schema.js";
 import { calories, nutrientTotal, scaled } from "../src/core/model.js";
 import {
@@ -11,12 +11,12 @@ import {
 import { importCatalog } from "../src/core/recipe-import.js";
 import { readNutrition, recipeNutrition } from "../src/ui/nutrition.js";
 
-test("Ciqual references match the starter catalog and distinguish cooked rice", () => {
+test("Nutrition references match the starter catalog and distinguish cooked rice", () => {
   const { foods } = validate(initial());
-  assert.equal(foods.length, 199);
+  assert.equal(foods.length, 400);
   assert.ok(foods.every(reference));
-  assert.equal(foods.filter((f) => f.kcal != null).length, 197);
-  assert.equal(foods.filter((f) => f.nutrients.magnesium != null).length, 180);
+  assert.equal(foods.filter((f) => f.kcal != null).length, 398);
+  assert.equal(foods.filter((f) => f.nutrients.magnesium != null).length, 374);
   const egg = foods.find((f) => f.name === "Œuf");
   assert.equal(egg.kcal, 70);
   assert.equal(egg.nutrients.magnesium, 5.5);
@@ -109,4 +109,47 @@ test("New ingredient fields and catalog imports distinguish unknown values from 
     () => importCatalog(s, { ingredients: [item], recettes: [] }),
     /magnesium/,
   );
+});
+
+test("Catalog update preserves personal entries, stock and recipes on legacy profiles", () => {
+  const s = initial(true);
+  s.foods = s.foods.slice(0, 199);
+  assert.equal(missingFoods(s.foods).length, 201);
+  const personal = {
+    id: crypto.randomUUID(),
+    name: "PECHE",
+    unit: "unité",
+    aisle: "Autre",
+    kcal: 50,
+  };
+  s.foods.push(personal);
+  delete s.foods[0].nutrients;
+  s.foods[0].kcal = null;
+  const before = structuredClone(s);
+  assert.equal(addMissingFoods(s), 200);
+  assert.deepEqual({ ...s, foods: s.foods.slice(0, 200) }, before);
+  assert.ok(!s.foods.some((f) => f.name === "Pêche"));
+  assert.equal(missingFoods(s.foods).length, 0);
+  const updated = validate(s);
+  assert.equal(addMissingFoods(s), 0);
+  assert.deepEqual(s, updated);
+});
+
+test("The new foods have energy per 100 g and traceable sources", () => {
+  const s = initial();
+  const added = s.foods.slice(199);
+  assert.equal(
+    added.filter((f) => f.aisle === "Fruits et légumes").length,
+    115,
+  );
+  assert.ok(
+    added.every(
+      (f) => f.unit === "g" && f.kcal != null && reference(f).grams === 100,
+    ),
+  );
+  const get = (name) => added.find((f) => f.name === name);
+  assert.ok(get("Kiwi").nutrients.vitaminC > 0);
+  assert.ok(get("Pois cassés secs").kcal > get("Pois cassés cuits").kcal);
+  assert.equal(reference(get("Haricots noirs cuits")).code, "173735");
+  assert.equal(get("Edamame surgelé préparé").nutrients.magnesium, 64);
 });

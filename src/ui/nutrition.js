@@ -13,7 +13,7 @@ export function nutritionFields(food, prefix) {
   const ref = food.id && reference(food);
   const basis = unitLabel[food.unit] ?? "100 g, 100 ml, 1 unité ou 1 boîte";
   const source = ref
-    ? `<small>Référence indicative Ciqual 2025 · ${esc(ref.label)} (n° ${esc(ref.code)})${food.unit === "g" ? "" : " · " + basis + " ≈ " + num(ref.grams) + " g"}</small>`
+    ? `<small>Référence indicative ${esc(ref.source ?? "Ciqual 2025")} · ${esc(ref.label)} (n° ${esc(ref.code)})${food.unit === "g" ? "" : " · " + basis + " ≈ " + num(ref.grams) + " g"}</small>`
     : "";
   const fields = nutrients
     .map(([key, label, unit]) =>

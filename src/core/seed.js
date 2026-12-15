@@ -4,6 +4,36 @@ import { importCatalog } from "./recipe-import.js";
 import catalog from "./catalogue-recettes.json" with { type: "json" };
 import dailyCatalog from "./catalogue-repas-quotidiens.json" with { type: "json" };
 import ingredientCatalog from "./catalogue-ingredients.json" with { type: "json" };
+import additions from "./catalogue-complement.json" with { type: "json" };
+
+const extraFoods = Object.entries(additions).flatMap(([rayon, names]) =>
+  Object.keys(names).map((nom) => ({ id: nom, nom, unite: "g", rayon })),
+);
+
+const normalizedName = (name) =>
+  name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replaceAll("œ", "oe")
+    .replaceAll("’", "'")
+    .replace(/\s+/g, " ");
+
+// An existing personal entry takes precedence even if its unit differs.
+export function missingFoods(foods) {
+  const known = new Set(foods.map((food) => normalizedName(food.name)));
+  return extraFoods.filter((item) => !known.has(normalizedName(item.nom)));
+}
+
+export function addMissingFoods(s) {
+  const ingredients = missingFoods(s.foods);
+  if (!ingredients.length) return 0;
+  const start = s.foods.length;
+  const { addedFoods } = importCatalog(s, { ingredients, recettes: [] });
+  completeNutrition(s.foods.slice(start));
+  return addedFoods;
+}
 
 const demoMeals = [
   ["Omelette aux épinards", 0, "Midi", 2],
@@ -51,6 +81,7 @@ export function initial(demo = false) {
   importCatalog(s, dailyCatalog);
   importCatalog(s, ingredientCatalog);
   completeNutrition(s.foods);
+  addMissingFoods(s);
   s.settings.aisles.push("Autre");
   if (demo) addDemo(s, foodIds);
   return s;

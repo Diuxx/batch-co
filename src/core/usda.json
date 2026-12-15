@@ -1,0 +1,42 @@
+{
+  "g:haricots noirs cuits": {
+    "code": "173735",
+    "label": "Beans, black, mature seeds, cooked, boiled, without salt",
+    "grams": 100,
+    "source": "USDA FoodData Central",
+    "kcal": 132.0,
+    "protein": 8.86,
+    "carbs": 15.01,
+    "fat": 0.54,
+    "sugars": 0.32,
+    "fibre": 8.7,
+    "saturated": 0.139,
+    "salt": 0.0025,
+    "calcium": 27.0,
+    "iron": 2.1,
+    "magnesium": 70.0,
+    "potassium": 355.0,
+    "zinc": 1.12,
+    "vitaminC": 0.0
+  },
+  "g:edamame surgelé préparé": {
+    "code": "168411",
+    "label": "Edamame, frozen, prepared",
+    "grams": 100,
+    "source": "USDA FoodData Central",
+    "kcal": 121.0,
+    "protein": 11.91,
+    "carbs": 3.71,
+    "fat": 5.2,
+    "sugars": 2.18,
+    "fibre": 5.2,
+    "saturated": 0.62,
+    "salt": 0.015,
+    "calcium": 63.0,
+    "iron": 2.27,
+    "magnesium": 64.0,
+    "potassium": 436.0,
+    "zinc": 1.37,
+    "vitaminC": 6.1
+  }
+}
