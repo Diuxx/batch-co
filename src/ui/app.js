@@ -12,12 +12,12 @@ import "../nz/styles/icons.css";
 import "../nz/styles/decorations.css";
 import "../nz/styles/layout.css";
 import "../nz/components.js";
+import { initializeCalendar } from "../nz/calendar.cjs";
 import "../style.css";
 import { write } from "../services/storage.js";
 import { requestPersistentStorage } from "../services/persistence.js";
 import { dateKey, add, requireThat, round } from "../core/model.js";
 import { button, icon, esc } from "./components.js";
-import { calendar } from "./calendar.js";
 import { today, week } from "./planner.js";
 import { bindReserveMoves, reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
@@ -410,12 +410,34 @@ function go(view) {
   if (location.hash === "#" + view) render();
   else location.hash = view;
 }
+const calendarBounds = { min: "1900-01-01", max: "2199-12-31" };
 function setDate(date) {
+  if (date < calendarBounds.min || date > calendarBounds.max) return;
   ui.date = date;
   render();
 }
-function openCalendar(anchor) {
-  modal("Choisir une date", calendar(anchor, ui.date, ui.calendarMode));
+function openCalendar() {
+  const form = modal("Choisir une date", '<div class="nz-calendar"></div>');
+  const container = form.querySelector(".nz-calendar");
+  const calendar = initializeCalendar(container, {
+    value: ui.date,
+    mode: ui.calendarMode,
+    locale: "fr-FR",
+    ...calendarBounds,
+  });
+  container.addEventListener("nz-calendar-change", (event) => {
+    setDate(event.detail.value);
+    close();
+  });
+  // Selecting the current date again does not emit a change event.
+  container.addEventListener("click", (event) => {
+    if (dialog.open && event.target.closest("[data-date], .nz-calendar-toolbar button"))
+      close();
+  });
+  dialog.addEventListener("wa-after-hide", () => {
+    ui.calendarMode = calendar.getMode();
+    calendar.destroy();
+  }, { once: true });
 }
 const actions = {
   filterReserve(place) {
@@ -438,20 +460,7 @@ const actions = {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   },
   shift: (n) => setDate(add(ui.date, +n)),
-  date: (d) => openCalendar(d),
-  calendarNav(key) {
-    const i = key.indexOf(":");
-    ui.calendarMode = key.slice(0, i);
-    openCalendar(key.slice(i + 1));
-  },
-  calendarDay(d) {
-    setDate(d);
-    close();
-  },
-  now() {
-    setDate(dateKey());
-    close();
-  },
+  date: openCalendar,
   openDay(d) {
     setDate(d);
     go("jour");
@@ -534,9 +543,6 @@ document.addEventListener("click", (e) => {
       "connect",
       "shift",
       "date",
-      "calendarNav",
-      "calendarDay",
-      "now",
       "detail",
       "check",
       "unpack",

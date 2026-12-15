@@ -30,8 +30,8 @@ export function openStorage({ state, modal, commit }, week) {
       <button type="button" class="nz-button nz-button-secondary" data-undo>${icon("Undo2")} Annuler le déplacement</button></div>
     <progress max="${items.length || 1}" value="0"></progress>
     <button type="button" class="nz-button nz-button-secondary" data-auto></button>
-    <button type="button" class="nz-button app-ghost" data-back>${icon("ChevronLeft")} Retour à la liste</button>
-    <div class="between"><h2></h2><button type="button" class="nz-button app-ghost" data-all></button></div>
+    <button type="button" class="nz-button nz-button-ghost" data-back>${icon("ChevronLeft")} Retour à la liste</button>
+    <div class="between"><h2></h2><button type="button" class="nz-button nz-button-ghost" data-all></button></div>
     <small data-help></small>
     ${items.map(product).join("")}
     ${free.length ? `<p>Retirés de la liste sans ajout en réserve · ${free.map((i) => esc(i.name)).join(", ")}</p>` : ""}

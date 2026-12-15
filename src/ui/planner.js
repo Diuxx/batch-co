@@ -170,7 +170,14 @@ export function today(s, ui) {
     closed = info.closed;
   const percent = (n) => Math.min(100, (n / target) * 100);
   const bar = target
-    ? `<div class="track" role="progressbar" aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent(info.actual))}"><i style="width:${percent(info.forecast)}%"></i><b style="width:${percent(info.actual)}%"></b></div><p>Cible · ${kcal(target)}</p>`
+    ? `<div class="nz-progress nz-progress-dual" role="progressbar"
+        aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="${Math.round(percent(info.actual))}"
+        aria-valuetext="${kcal(info.actual)} enregistrées, projection ${kcal(info.forecast)}, cible ${kcal(target)}"
+        style="--nz-progress-value:${percent(info.actual)}%; --nz-progress-forecast:${percent(info.forecast)}%">
+        <span class="nz-progress-forecast" aria-hidden="true"></span>
+        <span class="nz-progress-fill" aria-hidden="true"></span>
+      </div><p>Cible · ${kcal(target)}</p>`
     : "";
   const weight = s.weights
     .filter((w) => w.date <= d)

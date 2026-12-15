@@ -63,15 +63,14 @@ La structure, le client HTTP et le thème s’inspirent de [Pécule](https://git
 
 ### Nicolabz Design System
 
-L’interface réutilise le [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system) (composants, jetons de couleurs/espacements, coquille d’application responsive, bascule de thème). Ce dépôt n’est ni publié sur npm ni étiqueté (`git tag`) : les fichiers utiles sont donc vendus tels quels sous `src/nz/`, épinglés au commit `bd12491`, plutôt qu’installés comme dépendance npm.
-
-Pour mettre à jour la copie locale depuis un clone voisin du design system :
+Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/2956314) at commit `2956314` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
 
 ```sh
-npm run sync:design-system -- ../chemin/vers/nicolabz-design-system
+npm run sync:design-system -- ../nicolabz-design-system
+npm run check
 ```
 
-Puis vérifier le diff, mettre à jour le commentaire d’en-tête « Vendored from … commit » dans chaque fichier copié, et exécuter `npm run check`. Les écarts volontaires par rapport au design system (variantes locales sans équivalent partagé) sont documentés dans `new-element.md`.
+Review the diff and update the revision link above. Local UI additions are tracked in [new-element.md](new-element.md).
 
 ## Stockage et confidentialité
 

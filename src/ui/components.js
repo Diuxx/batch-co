@@ -113,17 +113,12 @@ export const qty = (q, unit) =>
       " " +
       unit +
       (q >= 2 && ["boîte", "unité", "portion"].includes(unit) ? "s" : "");
-// Nicolabz Design System base is `nz-button`; these keywords layer the right
-// color treatment (and, for "plain"/"append", the locally composed `app-ghost`
-// variant documented in new-element.md, since the system ships no ghost
-// button). Unrecognized tokens (e.g. "meal", "dashed", "day-label",
-// "selected") pass through untouched as local, app-specific modifiers.
 const buttonStyles = {
   primary: "nz-button-primary",
   square: "nz-button-secondary nz-icon-button",
-  plain: "app-ghost",
-  item: "nz-button-secondary app-row",
-  append: "app-ghost nz-icon-button nz-control-sm",
+  plain: "nz-button-ghost",
+  item: "nz-button-secondary nz-list-row",
+  append: "nz-button-ghost nz-icon-button nz-control-sm",
 };
 const buttonClass = (style) => {
   const tokens = style ? style.split(" ").filter(Boolean) : [];
@@ -139,10 +134,7 @@ export const small = (action, symbol, key, title) =>
   button(action, icon(symbol), key, "square", title);
 export const primary = (action, label, key = "") =>
   button(action, label, key, "primary");
-// Nicolabz ships `nz-badge-success` only; "gold" (near-expiry / warning) has
-// no shared equivalent and is composed locally as `app-badge-warning` from
-// existing color tokens (see new-element.md).
-const badgeStyles = { mint: "nz-badge-success", gold: "app-badge-warning" };
+const badgeStyles = { mint: "nz-badge-success", gold: "nz-badge-warning" };
 export const badge = (label, style = "") =>
   `<span class="nz-badge ${badgeStyles[style] ?? ""}">${esc(label)}</span>`;
 export const empty = (message) => `<p class="empty">${message}</p>`;

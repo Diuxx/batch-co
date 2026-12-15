@@ -145,100 +145,11 @@ small {
   background: var(--color-surface-muted);
 }
 
-/* Generic week/month calendar picker (the date-navigation modal): see
-   new-element.md, no shared date-picker component exists yet. Named
-   .calendar-picker (not .calendar) to avoid colliding with the weekly
-   planner grid below, which predates it and keeps the plain name. */
-.calendar-picker {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 4%);
-  padding: var(--space-4);
-}
-.calendar-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-.calendar-nav strong {
-  text-transform: capitalize;
-}
-.calendar-toggle {
-  display: flex;
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-sm);
-  padding: 2px;
-  gap: 2px;
-  margin-bottom: var(--space-3);
-}
-.calendar-toggle-option {
-  flex: 1;
-  border-color: transparent;
-  background: transparent;
-  border-radius: calc(var(--radius-sm) - 2px);
-}
-.calendar-toggle-option.active {
-  background: var(--color-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
-  font-weight: 600;
-}
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-1);
-  margin-bottom: var(--space-1);
-}
-.calendar-weekdays span {
-  text-align: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-}
-.calendar-picker .calendar-day {
-  width: min(100%, var(--control-touch-height));
-  justify-self: center;
-}
-.calendar-day.outside {
-  color: var(--color-text-secondary);
-  opacity: 0.6;
-}
-.calendar-day.today {
-  border-color: var(--color-accent);
-  font-weight: 700;
-}
-.calendar-picker > button:last-child {
-  width: 100%;
-  margin-top: var(--space-3);
-}
-
-/* Ghost (borderless) button variant: see new-element.md. */
-.app-ghost {
-  background: transparent;
-  border-color: transparent;
-}
-
-/* Warning/expiry badge variant: see new-element.md. */
-.app-badge-warning {
-  background: var(--color-surface-muted);
-  color: var(--color-error);
-}
-
-/* Full-width, left-aligned list-row button variant: see new-element.md. */
-.app-row {
-  justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  min-height: 52px;
-}
-.app-row span:first-child,
-.app-row strong {
+.nz-list-row span:first-child,
+.nz-list-row strong {
   margin-right: auto;
 }
-.app-row small {
+.nz-list-row small {
   margin-top: var(--space-1);
 }
 .reserve-item {
@@ -247,7 +158,7 @@ small {
   gap: var(--space-3);
   min-width: 0;
 }
-.app-row .reserve-item > .catalog-thumbnail {
+.nz-list-row .reserve-item > .catalog-thumbnail {
   margin-right: 0;
 }
 .reserve-heading {
@@ -320,51 +231,9 @@ small {
   border-inline-start: 1px solid var(--color-border);
   border-radius: 0;
 }
-.reserve-places {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.reserve-places legend {
-  margin-bottom: var(--space-2);
-  font-size: 12px;
-  font-weight: 600;
-}
-.reserve-places > div {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
-  gap: var(--space-2);
-}
-.reserve-place {
-  position: relative;
-}
-.nz-form-panel .reserve-place input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-.reserve-place > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--control-touch-height);
-  padding: var(--space-2);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+.reserve-places label > span {
+  gap: var(--space-1);
   overflow-wrap: anywhere;
-}
-.reserve-place input:checked + span {
-  color: var(--color-success);
-  background: var(--color-success-surface);
-  border-color: var(--color-success);
-}
-.reserve-place input:focus-visible + span {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
 }
 .reserve-extra {
   border-block: 1px solid var(--color-border);
@@ -487,7 +356,7 @@ form > button + button {
   margin-left: var(--space-1);
 }
 .nz-panel > .meal + button,
-.nz-panel > .app-row + .app-row {
+.nz-panel > .nz-list-row + .nz-list-row {
   margin-left: 0;
 }
 .accent {
@@ -650,7 +519,7 @@ form > .dish-icon {
   align-items: center;
   gap: var(--space-2);
 }
-.purchase .app-row {
+.purchase .nz-list-row {
   border: none;
   min-width: 0;
 }
@@ -688,23 +557,6 @@ progress {
   height: 170px;
   cursor: pointer;
 }
-.track {
-  position: relative;
-  width: 100%;
-  height: 10px;
-  background: var(--color-border);
-  border-radius: var(--radius-md);
-}
-.track > * {
-  position: absolute;
-  height: 100%;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-.track b {
-  background: var(--color-accent);
-}
-
 /* Forms (layout-only; colors/sizes come from .nz-form-panel). */
 form {
   display: flex;
@@ -894,7 +746,7 @@ form ol {
   top: 100%;
   z-index: 5;
 }
-.food-page > .app-ghost {
+.food-page > .nz-button-ghost {
   padding-inline: 0;
   margin-bottom: var(--space-2);
 }
@@ -1145,7 +997,7 @@ wa-avatar {
   .filters > * {
     max-width: 100%;
   }
-  .purchase .app-row {
+  .purchase .nz-list-row {
     padding-inline: var(--space-1);
   }
   .banner button {
@@ -1307,8 +1159,8 @@ form [data-cover] .catalog-thumbnail {
   height: 40px;
   object-fit: cover;
 }
-.app-row.food-row > .catalog-thumbnail,
-.app-row.food-row > [data-cover] {
+.nz-list-row.food-row > .catalog-thumbnail,
+.nz-list-row.food-row > [data-cover] {
   flex: none;
   margin-right: 0;
 }
@@ -1539,7 +1391,7 @@ wa-dialog:has(.storage) .nz-dialog-actions {
 .reserve-row + .reserve-row {
   margin-top: var(--space-2);
 }
-.reserve-row .app-row {
+.reserve-row .nz-list-row {
   flex: 1;
   min-width: 0;
   white-space: normal;

@@ -99,7 +99,7 @@ function mealChoiceRow([value, label]) {
     "selectMeal",
     `${cover}<strong>${esc(label)}</strong>${icon("ChevronRight")}`,
     value,
-    "plain app-row food-row",
+    "plain nz-list-row food-row",
   );
 }
 
@@ -160,7 +160,7 @@ function mealDetailRow(action, symbol, label, key, destructive = false) {
     action,
     icon(symbol) + "<span>" + label + "</span>" + icon("ChevronRight"),
     key,
-    "plain app-row meal-detail-row" + (destructive ? " destructive" : ""),
+    "plain nz-list-row meal-detail-row" + (destructive ? " destructive" : ""),
   );
 }
 

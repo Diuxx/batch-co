@@ -1,4 +1,4 @@
-/* Vendored from nicolabz-design-system commit bd12491. Do not modify manually;
+/* Vendored from nicolabz-design-system commit 2956314. Do not modify manually;
    run `npm run sync:design-system` to update. */
 @import url("./tables.css");
 
@@ -53,6 +53,38 @@
   background: var(--color-surface);
   color: var(--color-text);
   border-color: var(--color-border);
+}
+
+.nz-button-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text);
+}
+
+.nz-button-ghost:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.nz-list-row,
+.nz-form-panel .nz-list-row,
+.form-panel .nz-list-row {
+  width: 100%;
+  min-width: 0;
+  justify-content: space-between;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.nz-list-row:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+  transform: none;
+}
+
+.nz-list-row[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 .nz-button:disabled,
@@ -112,6 +144,83 @@
 .badge-success {
   background: var(--color-success-surface);
   color: var(--color-success);
+}
+
+.nz-badge-warning {
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+}
+
+.nz-badge-error {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
+.nz-badge-info {
+  background: var(--color-info-surface);
+  color: var(--color-info);
+}
+
+.nz-progress {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: var(--space-3);
+  appearance: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+}
+
+.nz-progress::-webkit-progress-bar {
+  background: var(--color-surface-muted);
+}
+
+.nz-progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.nz-progress::-moz-progress-bar {
+  background: var(--color-accent);
+}
+
+.nz-progress-dual {
+  position: relative;
+}
+
+.nz-progress-forecast,
+.nz-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+
+.nz-progress-forecast {
+  width: clamp(0%, var(--nz-progress-forecast, 0%), 100%);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-control-border) 0 var(--space-1),
+    var(--color-surface) var(--space-1) var(--space-2)
+  );
+}
+
+.nz-progress-fill {
+  z-index: 1;
+  width: clamp(0%, var(--nz-progress-value, 0%), 100%);
+  background: var(--color-accent);
+}
+
+@media (forced-colors: active) {
+  .nz-progress-dual { border-color: CanvasText; background: Canvas; }
+  .nz-progress-fill { forced-color-adjust: none; background: Highlight; }
+  .nz-progress-forecast {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(
+      135deg, CanvasText 0 var(--space-1), Canvas var(--space-1) var(--space-2)
+    );
+  }
 }
 
 .nz-tag,
@@ -648,4 +757,185 @@
     min-height: max(var(--control-touch-height), var(--nz-control-min-height, var(--control-height)));
   }
   .nz-icon-button, .nz-form-panel .nz-icon-button, .form-panel .nz-icon-button { width: max(var(--control-touch-height), var(--nz-control-min-height, var(--control-height))); }
+}
+
+.nz-segmented-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.nz-segmented-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nz-segmented-control label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.nz-segmented-control input,
+.nz-form-panel .nz-segmented-control input,
+.form-panel .nz-segmented-control input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+
+.nz-segmented-control label > span {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: var(--control-height-sm);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.nz-segmented-control input:checked + span {
+  background: var(--color-button);
+  color: var(--color-button-text);
+  font-weight: 600;
+}
+
+.nz-segmented-control input:focus-visible + span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.nz-segmented-control input:disabled + span {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.nz-calendar {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+}
+
+.nz-calendar-toolbar,
+.nz-calendar-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nz-calendar-period {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.nz-calendar-header .nz-icon-button {
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.nz-calendar-jump {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.nz-calendar-jump label {
+  min-width: 0;
+}
+
+.nz-calendar-jump select {
+  display: block;
+  margin: var(--space-1) 0 0;
+}
+
+.nz-calendar-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  padding: var(--space-1);
+}
+
+.nz-calendar-grid {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.nz-calendar-grid-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.nz-calendar-weekday {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.nz-calendar-cell {
+  min-width: 0;
+}
+
+.nz-calendar-day {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+  transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.nz-calendar-day:hover:not(:disabled) {
+  transform: none;
+}
+
+.nz-calendar-day-outside {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.nz-calendar-day[aria-current="date"] {
+  border-color: var(--color-accent);
+}
+
+.nz-calendar-day-selected,
+.nz-calendar-day-selected:hover:not(:disabled) {
+  background: var(--color-button);
+  color: var(--color-button-text);
+}
+
+.nz-calendar-day:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  .nz-segmented-control label > span { min-height: var(--control-touch-height); }
+  /* Keep a real touch target even when a narrow container needs local scrolling. */
+  .nz-calendar-grid { min-width: calc(7 * var(--control-touch-height)); }
+  .nz-calendar-grid-row { column-gap: 0; }
 }

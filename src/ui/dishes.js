@@ -81,11 +81,11 @@ function reserveHeading(food) {
 
 function reservePlaces(places, current) {
   return (
-    '<fieldset class="reserve-places"><legend>Emplacement</legend><div>' +
+    '<fieldset class="nz-segmented-control reserve-places"><legend>Emplacement</legend>' +
     places
       .map(
         (place, index) =>
-          '<label class="reserve-place"><input class="nz-radio" type="radio" name="place" value="' +
+          '<label><input type="radio" name="place" value="' +
           esc(place) +
           '"' +
           ((current || places[0]) === place ? " checked" : "") +
@@ -96,7 +96,7 @@ function reservePlaces(places, current) {
           "</span></label>",
       )
       .join("") +
-    "</div></fieldset>"
+    "</fieldset>"
   );
 }
 
@@ -440,7 +440,7 @@ export function dishes(ctx) {
                   "<span>Marquer comme terminé</span>" +
                   icon("ChevronRight"),
                 key,
-                "plain app-row reserve-finish",
+                "plain nz-list-row reserve-finish",
               ) +
               "</div>"
             : "") +

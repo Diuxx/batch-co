@@ -1,4 +1,4 @@
-/* Vendored from nicolabz-design-system commit bd12491. Do not modify manually;
+/* Vendored from nicolabz-design-system commit 2956314. Do not modify manually;
    run `npm run sync:design-system` to update. */
 .nz-table-container { max-width: 100%; overflow: auto; }
 .nz-table-container:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }

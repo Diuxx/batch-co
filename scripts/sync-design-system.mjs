@@ -9,9 +9,8 @@
 //   node scripts/sync-design-system.mjs [path-to-nicolabz-design-system]
 //
 // Defaults to ../nicolabz-design-system next to this project. After running,
-// review the diff, bump the pinned commit SHA noted in each vendored file's
-// header comment, and run `npm run check`.
-import { cp, readFile } from "node:fs/promises";
+// review the diff and run `npm run check`.
+import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { execSync } from "node:child_process";
 
@@ -26,24 +25,28 @@ const files = [
   ["src/styles/layout.css", "styles/layout.css"],
   ["src/styles/icons.css", "styles/icons.css"],
   ["src/styles/decorations.css", "styles/decorations.css"],
+  // Use the CommonJS entry point of the dual-format helper in the ESM bundle.
+  ["src/calendar.js", "calendar.cjs"],
   ["src/components.js", "components.js"],
   ["src/theme.js", "theme.js"],
 ];
 
-let commit = "unknown";
-try {
-  commit = execSync("git rev-parse --short HEAD", { cwd: sourceRoot })
-    .toString()
-    .trim();
-} catch {
-  console.warn("Could not read the design system's git commit; leaving header comments as-is.");
+if (execSync("git status --porcelain -- src", { cwd: sourceRoot }).length) {
+  throw new Error("Commit or discard design system source changes before syncing.");
 }
+const commit = execSync("git rev-parse --short=7 HEAD", { cwd: sourceRoot })
+  .toString()
+  .trim();
 
 for (const [from, to] of files) {
-  await cp(resolve(sourceRoot, from), resolve(targetRoot, to));
+  const content = await readFile(resolve(sourceRoot, from), "utf8");
+  const header = to.endsWith(".css")
+    ? `/* Vendored from nicolabz-design-system commit ${commit}. Do not modify manually;
+   run \`npm run sync:design-system\` to update. */`
+    : `// Vendored from nicolabz-design-system (github.com/Diuxx/nicolabz-design-system)
+// commit ${commit}. Do not modify manually; run \`npm run sync:design-system\` to update.`;
+  await writeFile(resolve(targetRoot, to), header + "\n" + content);
   console.log(`Copied ${from} -> src/nz/${to}`);
 }
 
-console.log(
-  `\nDone. Source commit: ${commit}. Update the "Vendored from ... commit <sha>" header comment in each copied file if it changed, then run "npm run check".`,
-);
+console.log(`Source commit: ${commit}. Review the diff and run npm run check.`);

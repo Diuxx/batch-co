@@ -123,7 +123,7 @@ function foodRow(f) {
     "food",
     `${ingredientThumbnail(f)}<strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span>${icon("ChevronRight")}`,
     f.id,
-    "plain app-row food-row",
+    "plain nz-list-row food-row",
   );
 }
 // Foods grouped by aisle in the user's aisle order; empty groups are hidden.
