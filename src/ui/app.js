@@ -1,3 +1,4 @@
+import { prepareOffline } from "../services/offline.js";
 import { waterReminders } from "./water-reminders.js";
 import { waterActions } from "./hydration.js";
 import { initPhotoEditor, loadCover, disposePhotoEditor } from "./photos.js";
@@ -58,6 +59,7 @@ const ui = {
   metric: "actual",
   calendarMode: "week",
   persistence: "checking",
+  availability: "Préparation hors ligne…",
 };
 const state = () => ui.record.data;
 const main = document.querySelector("main"),
@@ -109,6 +111,7 @@ async function run(task) {
     report(error);
   } finally {
     busy = false;
+    if (reconnectPending) refreshSession();
   }
 }
 function close() {
@@ -163,7 +166,6 @@ function modal(
   return form;
 }
 function current() {
-  if (ui.offline) return "courses";
   const [route, key] = location.hash.slice(1).split("/");
   // The recipe editor lives in the URL so that a refresh keeps the same page.
   if (route === "editer-recette" && ui.recipeEdit?.key !== (key || null))
@@ -196,7 +198,7 @@ function renderStorageStatus() {
   let detail = "Données enregistrées sur cet appareil.";
   if (ui.saving === "drive") {
     label = "Synchronisation Drive…";
-    detail = "Synchronisation manuelle avec Drive en cours.";
+    detail = "Synchronisation avec Drive en cours.";
   } else if (ui.saving === "local") {
     label = "Enregistrement local…";
     detail = "Enregistrement sur cet appareil en cours.";
@@ -212,8 +214,28 @@ function renderStorageStatus() {
       detail =
         "Données locales conservées ; la connexion Drive n’a pas pu être vérifiée.";
     } else if (ui.driveConnected) {
-      label = "Drive connecté";
-      detail = "Drive autorisé ; la synchronisation est manuelle.";
+      const states = {
+        saved: [
+          "Drive synchronisé",
+          "Dernière sauvegarde confirmée sur Drive.",
+        ],
+        pending: [
+          "En attente",
+          "Sauvegarde locale effectuée. Synchronisation à venir.",
+        ],
+        conflict: [
+          "Choix nécessaire",
+          "Ouvre Compte et Drive pour comparer les copies.",
+        ],
+        error: [
+          "À réessayer",
+          "Données locales conservées. Réessaie dans Compte et Drive.",
+        ],
+      };
+      [label, detail] = states[ui.syncState] ?? [
+        "Drive connecté",
+        "Lance la première synchronisation dans Compte et Drive.",
+      ];
     } else {
       label = "Compte Google";
       detail = "Données locales ; Drive n’est pas autorisé.";
@@ -221,13 +243,19 @@ function renderStorageStatus() {
   }
   status.hidden = false;
   status.dataset.state =
-    ui.saving || ui.offline || !navigator.onLine || ui.driveConnected === null
+    ui.saving ||
+    ui.offline ||
+    !navigator.onLine ||
+    ui.driveConnected === null ||
+    (ui.driveConnected && ui.syncState !== "saved")
       ? ""
       : "success";
   status.title = detail;
   document.querySelector("#storage-status-label").textContent = label;
   const marker = status.firstElementChild;
   marker.className = ui.saving ? "nz-spinner nz-spinner-sm" : "nz-status-dot";
+  const availability = document.querySelector("#offline-ready");
+  if (availability) availability.textContent = ui.availability;
   const mode = document.querySelector("#profile-storage-mode");
   if (mode) mode.textContent = label + " · " + detail;
   const persistence = document.querySelector("#profile-persistence");
@@ -256,8 +284,12 @@ async function withSaving(kind, operation) {
     renderStorageStatus();
   }
 }
-const writeRecord = (key, previous, changes) =>
-  withSaving("local", () => write(key, previous, changes));
+async function writeRecord(key, previous, changes) {
+  const result = await withSaving("local", () => write(key, previous, changes));
+  if (previous?.anchor && !Object.hasOwn(changes, "anchor"))
+    account.scheduleSync();
+  return result;
+}
 const coverObserver = new IntersectionObserver(
   (entries) => {
     for (const { target, isIntersecting } of entries) {
@@ -282,6 +314,26 @@ function observeCovers() {
   for (const cover of main.querySelectorAll("[data-cover]"))
     coverObserver.observe(cover);
 }
+function renderAccount() {
+  const name = String(ui.owner);
+  document.querySelector("#account-panel").innerHTML =
+    '<div class="nz-profile-heading"><strong>' +
+    esc(name) +
+    '</strong><small id="profile-storage-mode"></small><small id="profile-persistence"></small><small id="offline-ready"></small></div><hr>' +
+    button("go", icon("Settings") + " Paramètres", "parametres") +
+    (!ui.offline && !ui.logoutPending && !ui.key.startsWith("user:")
+      ? button("login", icon("UserRound") + " Connexion Google")
+      : "") +
+    (ui.offline
+      ? button("connect", "Revérifier la session") +
+        button("guest", "Fermer cet espace")
+      : "");
+  renderStorageStatus();
+  const avatar = document.querySelector("#profile-avatar");
+  avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
+  if (ui.picture) avatar.setAttribute("image", ui.picture);
+  else avatar.removeAttribute("image");
+}
 function render() {
   if (!ui.record) return;
   const view = current();
@@ -294,7 +346,6 @@ function render() {
   if (view === "courses")
     sessionStorage.setItem("batch:date:" + ui.key, ui.date);
   document.querySelector("nav").innerHTML = navigation
-    .filter(([key]) => !ui.offline || key === "courses")
     .map(
       ([key, symbol, title]) =>
         '<a class="nz-nav-link" href="#' +
@@ -308,30 +359,11 @@ function render() {
         "</span></a>",
     )
     .join("");
-  const name = String(ui.owner);
-  document.querySelector("#account-panel").innerHTML =
-    '<div class="nz-profile-heading"><strong>' +
-    esc(name) +
-    '</strong><small id="profile-storage-mode"></small><small id="profile-persistence"></small></div><hr>' +
-    (ui.offline
-      ? ""
-      : button("go", icon("Settings") + " Paramètres", "parametres")) +
-    (!ui.offline && !ui.logoutPending && !ui.key.startsWith("user:")
-      ? button("login", icon("UserRound") + " Connexion Google")
-      : "") +
-    (ui.offline
-      ? button("connect", "Revérifier la session") +
-        button("guest", "Fermer cet espace")
-      : "");
-  renderStorageStatus();
-  const avatar = document.querySelector("#profile-avatar");
-  avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
-  if (ui.picture) avatar.setAttribute("image", ui.picture);
-  else avatar.removeAttribute("image");
+  renderAccount();
   const banner = ui.logoutPending
     ? "Déconnexion Google non confirmée. " + button("logout", "Réessayer")
     : ui.offline
-      ? "Courses hors ligne · " + button("connect", "Vérifier ma session")
+      ? "Profil hors ligne · " + button("connect", "Vérifier ma session")
       : "";
   if (weightChart) {
     weightChart.destroy();
@@ -343,8 +375,9 @@ function render() {
   }
   disposePhotoEditor(main);
   main.innerHTML =
-    (banner ? '<div class="banner">' + banner + "</div>" : "") +
-    pages[view](state(), ui);
+    (banner
+      ? '<div id="session-banner" class="banner">' + banner + "</div>"
+      : "") + pages[view](state(), ui);
   initFields(main);
   bindResults(view);
   const editor = main.querySelector(".recipe-form");
@@ -436,13 +469,20 @@ function openCalendar() {
   });
   // Selecting the current date again does not emit a change event.
   container.addEventListener("click", (event) => {
-    if (dialog.open && event.target.closest("[data-date], .nz-calendar-toolbar button"))
+    if (
+      dialog.open &&
+      event.target.closest("[data-date], .nz-calendar-toolbar button")
+    )
       close();
   });
-  dialog.addEventListener("wa-after-hide", () => {
-    ui.calendarMode = calendar.getMode();
-    calendar.destroy();
-  }, { once: true });
+  dialog.addEventListener(
+    "wa-after-hide",
+    () => {
+      ui.calendarMode = calendar.getMode();
+      calendar.destroy();
+    },
+    { once: true },
+  );
 }
 const actions = {
   filterReserve(place) {
@@ -461,7 +501,20 @@ const actions = {
     go("jour");
   },
 };
+function formOpen() {
+  return (
+    dialog.open ||
+    current() === "editer-recette" ||
+    document.activeElement?.matches("input, textarea, select")
+  );
+}
 const ctx = {
+  editing: () => busy || formOpen(),
+  formOpen,
+  sessionRestored() {
+    main.querySelector("#session-banner")?.remove();
+    renderAccount();
+  },
   startupStatus(message) {
     if (!ui.record) main.textContent = message;
   },
@@ -516,7 +569,7 @@ function queueGlass(delta) {
     try {
       while (glassQueue.length) {
         const item = glassQueue[0];
-        requireThat(item.profile === ui.key && !ui.offline, "Profil modifié.");
+        requireThat(item.profile === ui.key, "Profil modifié.");
         await actions.water(item.delta, item.date, item.now);
         glassQueue.shift();
       }
@@ -529,22 +582,10 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
   if (
-    ui.offline &&
-    ![
-      "close",
-      "account",
-      "guest",
-      "connect",
-      "shift",
-      "date",
-      "detail",
-      "check",
-      "unpack",
-      "extra",
-      "deleteExtra",
-    ].includes(el.dataset.action)
+    (!navigator.onLine || ui.offline) &&
+    ["sync", "login", "consent", "disconnect"].includes(el.dataset.action)
   )
-    return;
+    return toast("Connexion requise.");
   if (el.dataset.action === "water") return queueGlass(+el.dataset.key);
   run(() => actions[el.dataset.action](el.dataset.key, el));
 });
@@ -598,31 +639,46 @@ window.addEventListener("hashchange", (event) => {
 window.addEventListener("storage", (e) => {
   if (
     (e.key === "batch:pending-logout" && ui.logoutPending) ||
-    (["batch:google", "batch:offline"].includes(e.key) &&
+    (["batch:google", "batch:offline-full"].includes(e.key) &&
       ui.key?.startsWith("user:"))
   )
     location.reload();
 });
-window.addEventListener("focus", () => {
-  if (!busy && !ui.offline) account.refresh().catch(report);
+let reconnectPending = false;
+function refreshSession() {
+  if (!busy && navigator.onLine && ui.record) {
+    const resume = reconnectPending;
+    reconnectPending = false;
+    run(() => account.refresh(resume));
+  }
+}
+window.addEventListener("focus", refreshSession);
+window.addEventListener("offline", () => {
+  reconnectPending = true;
+  renderStorageStatus();
 });
-window.addEventListener("offline", renderStorageStatus);
 window.addEventListener("nicolabz-theme-change", () => {
   if (weightChart) updateWeightChartTheme(weightChart);
   if (calorieChart) updateCalorieChartTheme(calorieChart);
 });
 window.addEventListener("online", () => {
   renderStorageStatus();
-  if (!busy) run(account.refresh);
+  reconnectPending = true;
+  refreshSession();
 });
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
-account.start().catch((error) => {
-  main.textContent =
-    "Impossible d’ouvrir cet espace. Les données sont conservées. " +
-    error.message;
-});
+account
+  .start()
+  .then(() => {
+    if (reconnectPending) refreshSession();
+  })
+  .catch((error) => {
+    main.textContent =
+      "Impossible d’ouvrir cet espace. Les données sont conservées. " +
+      error.message;
+  });
 async function enablePersistentStorage() {
   try {
     ui.persistence = await requestPersistentStorage(navigator.storage);
@@ -633,7 +689,7 @@ async function enablePersistentStorage() {
   renderStorageStatus();
 }
 enablePersistentStorage();
-if ("serviceWorker" in navigator && location.port !== "8083")
-  navigator.serviceWorker
-    .register("./sw.js")
-    .catch(() => toast("Installation hors ligne impossible."));
+prepareOffline((message) => {
+  ui.availability = message;
+  renderStorageStatus();
+});

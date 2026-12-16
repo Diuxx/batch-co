@@ -120,13 +120,12 @@ export function shoppingActions(ctx) {
           (n) => "<p>" + esc(n.name) + " · " + qty(n.qty, item.unit) + "</p>",
         )
         .join("");
-      const verify =
-        item.verify && !ui.offline
-          ? stock(state(), item.food)
-              .filter((l) => l.qty === null)
-              .map((l) => button("lot", "Vérifier · " + esc(l.place), l.id))
-              .join("")
-          : "";
+      const verify = item.verify
+        ? stock(state(), item.food)
+            .filter((l) => l.qty === null)
+            .map((l) => button("lot", "Vérifier · " + esc(l.place), l.id))
+            .join("")
+        : "";
       modal(
         item.name,
         details +

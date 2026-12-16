@@ -131,3 +131,48 @@ test("Service worker updates remove only older caches for their own scope", asyn
   assert.deepEqual(deleted, [prefix + "old"]);
   assert.equal(claimed, true);
 });
+
+test("Only a complete current build cache reports offline readiness", async () => {
+  const handlers = {};
+  const scope = "https://example.test/batch/";
+  const urls = [scope + "index.html"];
+  const cache = {
+    keys: async () => urls.map((url) => ({ url })),
+    addAll: async (requests) => {
+      assert.ok(
+        requests.every(
+          (request) =>
+            request.redirect === "error" && request.credentials === "omit",
+        ),
+      );
+      throw Error("Failed asset");
+    },
+  };
+  runInNewContext(readFileSync(new URL("worker.js", source), "utf8"), {
+    self: {
+      registration: { scope },
+      addEventListener: (key, handler) => (handlers[key] = handler),
+    },
+    URL,
+    Request,
+    build: "test",
+    assets: ["index.html", "app.js"],
+    caches: { open: async () => cache },
+  });
+  let pending;
+  const waitUntil = (promise) => (pending = promise);
+  handlers.install({ waitUntil });
+  await assert.rejects(pending, /Failed asset/);
+  const responses = [];
+  const event = {
+    data: "check-offline",
+    ports: [{ postMessage: (value) => responses.push(value) }],
+    waitUntil,
+  };
+  handlers.message(event);
+  await pending;
+  urls.push(scope + "app.js");
+  handlers.message(event);
+  await pending;
+  assert.deepEqual(responses, [false, true]);
+});

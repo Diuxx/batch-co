@@ -6,18 +6,18 @@ const paths = new Set(
 );
 self.addEventListener("install", (event) =>
   event.waitUntil(
-    caches
-      .open(cacheName)
-      .then((cache) =>
-        cache.addAll(
-          assets.map(
-            (f) =>
-              new Request(new URL(f, self.registration.scope), {
-                cache: "reload",
-              }),
-          ),
+    caches.open(cacheName).then((cache) =>
+      cache.addAll(
+        assets.map(
+          (f) =>
+            new Request(new URL(f, self.registration.scope), {
+              cache: "reload",
+              redirect: "error",
+              credentials: "omit",
+            }),
         ),
       ),
+    ),
   ),
 );
 self.addEventListener("activate", (event) =>
@@ -42,4 +42,22 @@ self.addEventListener("fetch", (event) => {
         .then((cache) => cache.match(url.href))
         .then((hit) => hit || fetch(event.request)),
     );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data !== "check-offline" || !event.ports[0]) return;
+  event.waitUntil(
+    (async () => {
+      try {
+        const cache = await caches.open(cacheName);
+        const urls = new Set(
+          (await cache.keys()).map((request) => request.url),
+        );
+        event.ports[0].postMessage([...paths].every((url) => urls.has(url)));
+      } catch (error) {
+        console.warn("Offline cache verification failed", error);
+        event.ports[0].postMessage(false);
+      }
+    })(),
+  );
 });

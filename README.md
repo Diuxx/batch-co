@@ -49,7 +49,7 @@ Publier le contenu de dist sur un serveur statique HTTPS. Le serveur Node fourni
 
 Le manifeste `src/manifest.json`, les icônes de 192 et 512 px et l’icône adaptative `src/icon-maskable-512.png` sont copiés dans `dist/`. Leurs chemins relatifs permettent aussi une publication dans un sous-dossier. L’installation dépend du navigateur : utiliser son menu d’installation ou d’ajout à l’écran d’accueil (sur iOS, le menu Partager de Safari).
 
-Après une première visite en ligne et l’installation du service worker, l’application et les données locales invité/démo restent accessibles et modifiables hors ligne. Un profil Google autorisé sur cet appareil peut rouvrir ses courses hors ligne. La connexion et la synchronisation Drive manuelle nécessitent le réseau. Les URL avec paramètres, notamment les retours d’authentification, ne sont pas servies depuis le cache.
+After an online visit, check **Disponible hors ligne** in the account menu before going offline. The service worker verifies the public build cache. Authentication callbacks, URLs with query strings and private API requests bypass the cache.
 
 ## Architecture
 
@@ -82,13 +82,13 @@ Review the diff and update the revision link above. Local UI additions are track
 
 IndexedDB conserve un document complet par espace invité, démo ou identifiant utilisateur. Le code clone le document, applique le changement, le valide et vérifie sa révision dans la transaction. Un onglet périmé doit recharger la page. Les données restent dans le navigateur. Avant de remplacer les données locales par un import, une copie de l’espace invité ou une restauration Drive, exporte-les depuis Paramètres. L’application ne conserve pas de copie précédente.
 
-The app automatically requests persistent browser storage when available; the browser may prompt or refuse. The account menu reports whether it was granted. Manual deletion and other data loss remain possible, so keep external backups. Drive synchronization remains manual.
+The app automatically requests persistent browser storage when available; the browser may prompt or refuse. The account menu reports whether it was granted. Manual deletion and other data loss remain possible, so keep external backups.
 
 Le thème, le profil à revérifier et l’autorisation hors ligne sont dans localStorage. L’onglet mémorise la démo et la date de courses dans sessionStorage. Les jetons Google ne sont pas stockés par ce client.
 
 **Les espaces sont séparés dans l’interface, sans chiffrement local.** La déconnexion masque le profil et conserve ses données sur l’appareil. L’invité est accessible à toute personne utilisant le navigateur. Copier les données invitées vers un compte laisse l’original en place. Sur un appareil partagé, utiliser des profils système distincts. Exporter régulièrement le JSON dans un emplacement privé. Effacer les données du site supprime également les copies locales.
 
-Avec un compte Google, activer **Autoriser les courses hors ligne** sur un appareil de confiance pour rouvrir la liste si le service de session est inaccessible. Le redémarrage hors ligne de cet espace limite la navigation aux courses. Une page déjà ouverte peut rester visible. Le verrouillage de l’appareil reste nécessaire.
+On a trusted device, use **Paramètres → Compte et Drive → Autoriser l’accès hors ligne** to reopen the entire Google profile during network failures. This includes journal entries and weights. Previous shopping-only permission does not grant full access. Lock the device and disable offline access before sharing it. Guest and demo data remain local.
 
 ## Google et Drive facultatifs
 
@@ -110,7 +110,7 @@ Le ZIP contient le client. Le service [nodjs-google-auth](https://github.com/Diu
 
 L’identifiant batch-and-co est volontairement distinct de batch et de pecule. Le client utilise GET et PUT sur /api/sync/batch-and-co et envoie une enveloppe contenant le propriétaire et le document complet, journal et pesées inclus. Le propriétaire est vérifié à la lecture. L’API reste responsable du contrôle d’accès et des versions. L’application n’importe pas les anciens formats d’autres projets.
 
-**La synchronisation est manuelle.** Une empreinte SHA-256 et une version servent de référence. Si les deux copies ont changé, ou si la référence manque, choisir DRIVE pour restaurer la copie distante ou LOCAL pour remplacer la copie distante. Annuler conserve les deux. Il n’y a pas de fusion. Une remise à zéro locale retire la référence et ne déclenche aucun envoi. Un conflit serveur impose de relancer la synchronisation.
+After a first confirmed Drive sync, the open app checks for changes on startup, reconnection and two seconds after the last local edit. Previously synchronized profiles also use this behavior. Imports and resets clear the sync reference. Use **Synchroniser avec Drive** to establish it again or resolve conflicts. Choose DRIVE to replace local data, LOCAL to overwrite Drive or cancel to keep both. Automatic sync never resolves divergent changes or removes recipes with their local photos without confirmation.
 
 ## Limites de la V1
 

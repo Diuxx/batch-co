@@ -1,15 +1,16 @@
+import { autoSync } from "../services/auto-sync.js";
 import { clearReminders } from "../services/water-reminders.js";
 import { pickJson } from "./json-import.js";
 import { IdentityApi } from "../services/api.js";
 import { baseUrl, appId } from "../services/config.js";
 import { synchronize } from "../services/sync.js";
-import { read } from "../services/storage.js";
+import { read as readProfile } from "../services/storage.js";
 import { initial } from "../core/seed.js";
 import { validate } from "../core/schema.js";
 import { requireThat, dateKey } from "../core/model.js";
 import { esc, button, primary, input } from "./components.js";
-const api = new IdentityApi({ baseUrl, appId });
-const trusted = "batch:offline";
+
+const trusted = "batch:offline-full";
 const active = "batch:google";
 const pendingLogout = "batch:pending-logout";
 function userKey(session) {
@@ -19,14 +20,27 @@ function userKey(session) {
     (typeof id === "string" && id.length > 0);
   return session?.authenticated === true && validId ? "user:" + id : null;
 }
-export function profile(ctx) {
+export function profile(
+  ctx,
+  { api = new IdentityApi({ baseUrl, appId }), read = readProfile } = {},
+) {
   const { ui, modal, toast, render, write } = ctx;
   let session;
+  const automatic = autoSync({
+    ui,
+    online: () => navigator.onLine,
+    editing: ctx.editing,
+    synchronize: () => ctx.run(() => syncDrive(true)),
+    update: ctx.renderStorageStatus,
+  });
   function detach() {
+    automatic.cancel();
+    localStorage.removeItem("batch:offline");
     localStorage.removeItem(active);
     localStorage.removeItem(trusted);
   }
   async function open(key, offline = false) {
+    automatic.cancel();
     ctx.close();
     ctx.startupStatus("Ouverture de l’espace local…");
     const record =
@@ -39,6 +53,7 @@ export function profile(ctx) {
     Object.assign(ui, {
       key,
       record,
+      syncState: null,
       offline,
       driveConnected:
         key.startsWith("user:") && !offline && session.driveConnected,
@@ -50,7 +65,7 @@ export function profile(ctx) {
       nicknameAsked: sessionStorage.getItem("batch:nickname:" + key) === "seen",
       logoutPending: !!localStorage.getItem(pendingLogout),
       date:
-        location.hash === "#courses" || offline
+        location.hash === "#courses"
           ? sessionStorage.getItem("batch:date:" + key) || dateKey()
           : dateKey(),
       owner:
@@ -59,7 +74,7 @@ export function profile(ctx) {
           : key === "guest"
             ? "Invité"
             : offline
-              ? "Courses hors ligne"
+              ? "Profil hors ligne"
               : session.user.name || session.user.email || "Compte Google",
     });
     ui.picture =
@@ -68,8 +83,8 @@ export function profile(ctx) {
       /^https:\/\//.test(session.user.picture)
         ? session.user.picture
         : null;
-    if (offline) location.hash = "courses";
     render();
+    automatic.schedule();
   }
   async function sessionKey(signal) {
     session = await api.getSession(signal);
@@ -85,7 +100,7 @@ export function profile(ctx) {
     localStorage.setItem(active, key);
     return key;
   }
-  async function connect() {
+  async function reopenSession() {
     await open(await sessionKey());
   }
   function download(data) {
@@ -105,6 +120,8 @@ export function profile(ctx) {
       clearPhotos,
       anchor: null,
     });
+    automatic.cancel();
+    ui.syncState = null;
     render();
     toast("Import local terminé. Drive est inchangé.");
   }
@@ -128,10 +145,29 @@ export function profile(ctx) {
     ui.driveConnected = session.driveConnected;
     ctx.renderStorageStatus();
   }
-  async function sync() {
+  async function syncDrive(background) {
+    automatic.cancel();
+    try {
+      await ctx.withSaving("drive", () => sync(background));
+    } catch (error) {
+      ui.syncState =
+        error.code === "SYNC_CONFLICT" || error.status === 409
+          ? "conflict"
+          : "error";
+      ctx.renderStorageStatus();
+      throw error;
+    }
+  }
+  async function sync(background) {
     const key = ui.key,
       record = ui.record;
     const verify = async () => {
+      requireThat(
+        navigator.onLine &&
+          ui.key === key &&
+          localStorage.getItem(active) === key,
+        "Connexion ou profil modifié.",
+      );
       await verifySession();
       requireThat(session.driveConnected, "Réautorise Drive depuis le compte.");
       requireThat(
@@ -141,6 +177,7 @@ export function profile(ctx) {
       );
     };
     const choose = (exists) => {
+      if (background) return null;
       if (!exists)
         return confirm(
           "Envoyer ce profil à Drive, journal et pesées inclus, sans les photos locales ?",
@@ -160,19 +197,43 @@ export function profile(ctx) {
       choose,
     });
     if (!result) {
-      toast("Synchronisation annulée.");
+      ui.syncState = "conflict";
+      toast(
+        background
+          ? "Choix nécessaire dans Compte et Drive."
+          : "Copies conservées.",
+      );
       return;
     }
     const incomingIds = new Set(result.data.recipes.map((recipe) => recipe.id));
     if (
       record.data.recipes.some((recipe) => !incomingIds.has(recipe.id)) &&
-      !confirm(
-        "Des recettes sont absentes de Drive. Supprimer ces recettes et leurs photos locales de cet appareil ?",
-      )
-    )
+      (background ||
+        !confirm(
+          "Des recettes sont absentes de Drive. Supprimer ces recettes et leurs photos locales de cet appareil ?",
+        ))
+    ) {
+      ui.syncState = "conflict";
       return;
-    ui.record = await write(key, record, result);
-    render();
+    }
+    const pulled = result.data !== record.data;
+    if (background && pulled && ctx.formOpen()) {
+      automatic.schedule();
+      return;
+    }
+    requireThat(
+      ui.key === key && localStorage.getItem(active) === key,
+      "Profil modifié.",
+    );
+    if (
+      pulled ||
+      result.anchor.digest !== record.anchor?.digest ||
+      result.anchor.version !== record.anchor?.version
+    )
+      ui.record = await write(key, record, result);
+    ui.syncState = "saved";
+    if (pulled || !background) render();
+    if (background) return;
     toast("Drive synchronisé · version " + result.anchor.version);
   }
   function account() {
@@ -186,12 +247,15 @@ export function profile(ctx) {
       const last = ui.record.anchor;
       const allowed = localStorage.getItem(trusted) === ui.key;
       body +=
-        "<p>Synchronisation manuelle du document complet, journal et pesées inclus. " +
+        "<p>Après la première synchronisation, sauvegarde automatique du profil complet, journal et pesées inclus. " +
         (last
           ? "Dernière confirmation · " +
             new Date(last.at).toLocaleString("fr-FR")
           : "Aucune synchronisation confirmée.") +
         "</p>";
+      if (ui.syncState === "conflict")
+        body +=
+          "<p>Les deux copies sont conservées. Relance la synchronisation pour choisir la version à garder.</p>";
       body += session.driveConnected
         ? primary("sync", "Synchroniser avec Drive") +
           button("disconnect", "Dissocier Drive")
@@ -200,8 +264,8 @@ export function profile(ctx) {
         button(
           "trust",
           allowed
-            ? "Désactiver les courses hors ligne"
-            : "Autoriser les courses hors ligne",
+            ? "Désactiver l’accès hors ligne"
+            : "Autoriser l’accès hors ligne",
         ) +
         button("adopt", "Copier les données invitées") +
         button("logout", "Déconnexion Google");
@@ -245,7 +309,9 @@ export function profile(ctx) {
         accountKey = await sessionKey(AbortSignal.timeout(5000));
       } catch (error) {
         if (
-          key &&
+          key?.startsWith("user:") &&
+          localStorage.getItem(active) === key &&
+          !localStorage.getItem(pendingLogout) &&
           localStorage.getItem(trusted) === key &&
           error.code === "NETWORK_ERROR"
         )
@@ -259,17 +325,20 @@ export function profile(ctx) {
       // A local storage failure must not silently switch a signed-in user to guest.
       await open(accountKey);
     },
-    async refresh() {
+    scheduleSync: automatic.schedule,
+    async refresh(resume = false) {
       if (!ui.key?.startsWith("user:") || !navigator.onLine) return;
       await verifySession();
+      const reconnect = ui.offline;
       if (ui.offline) {
         ui.offline = false;
         ui.owner = session.user.name || session.user.email || "Compte Google";
         ui.picture = /^https:\/\//.test(session.user.picture)
           ? session.user.picture
           : null;
-        render();
+        ctx.sessionRestored();
       }
+      if (resume || reconnect || ui.syncState === "error") automatic.schedule();
     },
     account,
     nickname() {
@@ -277,7 +346,12 @@ export function profile(ctx) {
       sessionStorage.setItem("batch:nickname:" + ui.key, "seen");
       modal("Choisis ton pseudo", nicknameField(), saveNickname);
     },
-    connect,
+    connect() {
+      if (!ui.offline) return reopenSession();
+      if (!navigator.onLine) return toast("Connexion requise.");
+      ctx.close();
+      return ctx.actions.refresh(true);
+    },
     login() {
       location.assign(api.loginUrl(location.href));
     },
@@ -287,12 +361,12 @@ export function profile(ctx) {
     async sync() {
       ctx.close();
       toast("Vérification de Drive…");
-      await ctx.withSaving("drive", sync);
+      await syncDrive(false);
     },
     async disconnect() {
       if (!confirm("Dissocier Drive pour cette session ?")) return;
       await api.disconnectDrive();
-      await connect();
+      await reopenSession();
     },
     async logout() {
       localStorage.setItem(pendingLogout, "1");
@@ -312,7 +386,7 @@ export function profile(ctx) {
       if (localStorage.getItem(trusted)) localStorage.removeItem(trusted);
       else if (
         confirm(
-          "Sur cet appareil de confiance, autoriser la liste de courses sans vérification de session en cas de panne réseau ?",
+          "Sur cet appareil de confiance, autoriser tout le profil, journal et pesées inclus, sans vérification de session en cas de panne réseau ?",
         )
       )
         localStorage.setItem(trusted, ui.key);
@@ -372,6 +446,8 @@ export function profile(ctx) {
             clearPhotos: true,
             anchor: null,
           });
+          automatic.cancel();
+          ui.syncState = null;
           clearReminders(ui.key);
           if (leavingDemo) {
             sessionStorage.removeItem("batch:demo");

@@ -16,7 +16,7 @@ export function pickJson({ ui, run }, apply) {
       requireThat(file.size <= MAX_IMPORT_BYTES, "Limite de 5 Mio.");
       const text = await file.text();
       requireThat(
-        ui.key === key && ui.record.revision === revision && !ui.offline,
+        ui.key === key && ui.record.revision === revision,
         "Profil ou données modifiés. Relance l’import.",
       );
       let data;

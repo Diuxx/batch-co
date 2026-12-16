@@ -31,7 +31,6 @@ export function waterReminders(ctx, dialog) {
     return (
       !document.hidden &&
       !dialog.open &&
-      !ui.offline &&
       !ui.logoutPending &&
       current() !== "editer-recette"
     );
