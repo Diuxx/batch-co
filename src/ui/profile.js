@@ -1,3 +1,4 @@
+import { accountView } from "./account-view.js";
 import { clearReminders } from "../services/water-reminders.js";
 import { pickJson } from "./json-import.js";
 import { IdentityApi } from "../services/api.js";
@@ -141,12 +142,7 @@ export function profile(ctx) {
       );
     };
     const choose = (exists) => {
-      if (!exists)
-        return confirm(
-          "Envoyer ce profil à Drive, journal et pesées inclus, sans les photos locales ?",
-        )
-          ? "push"
-          : null;
+      if (!exists) return "push";
       const answer = prompt(
         "Les copies diffèrent. Saisis DRIVE pour remplacer la copie locale, ou LOCAL pour écraser Drive. Annuler conserve les deux.",
       );
@@ -175,45 +171,38 @@ export function profile(ctx) {
     render();
     toast("Drive synchronisé · version " + result.anchor.version);
   }
+  function updateOfflineAccess(key, enabled) {
+    requireThat(key === ui.key && !ui.offline, "Profil modifié.");
+    if (!enabled) {
+      if (localStorage.getItem(trusted) === key)
+        localStorage.removeItem(trusted);
+      return;
+    }
+    if (
+      confirm(
+        "Sur cet appareil de confiance, autoriser la liste de courses sans vérification de session en cas de panne réseau ?",
+      )
+    )
+      localStorage.setItem(trusted, key);
+  }
   function account() {
-    const user = ui.key.startsWith("user:");
-    let body = "<p>" + esc(ui.owner) + " · stockage sur cet appareil</p>";
-    if (ui.offline)
-      body +=
-        button("connect", "Revérifier la session") +
-        button("guest", "Fermer cet espace");
-    else if (user) {
-      const last = ui.record.anchor;
-      const allowed = localStorage.getItem(trusted) === ui.key;
-      body +=
-        "<p>Synchronisation manuelle du document complet, journal et pesées inclus. " +
-        (last
-          ? "Dernière confirmation · " +
-            new Date(last.at).toLocaleString("fr-FR")
-          : "Aucune synchronisation confirmée.") +
-        "</p>";
-      body += session.driveConnected
-        ? primary("sync", "Synchroniser avec Drive") +
-          button("disconnect", "Dissocier Drive")
-        : primary("consent", "Autoriser Drive");
-      body +=
-        button(
-          "trust",
-          allowed
-            ? "Désactiver les courses hors ligne"
-            : "Autoriser les courses hors ligne",
-        ) +
-        button("adopt", "Copier les données invitées") +
-        button("logout", "Déconnexion Google");
-    } else if (!ui.logoutPending) body += primary("login", "Connexion Google");
-    modal(
+    const key = ui.key;
+    const allowed = () => localStorage.getItem(trusted) === key;
+    const form = modal(
       "Mon espace",
-      '<div class="stack">' +
-        (ui.offline ? "" : nicknameField()) +
-        body +
-        "</div>",
-      ui.offline ? undefined : saveNickname,
+      accountView(ui, ctx.state().settings.nickname, allowed()),
     );
+    const access = form.elements.offlineAccess;
+    if (!access) return;
+    access.onchange = async () => {
+      const requested = access.checked;
+      // Keep the switch in its saved state if confirmation or storage fails.
+      access.checked = !requested;
+      await ctx.run(() => {
+        updateOfflineAccess(key, requested);
+        access.checked = allowed();
+      });
+    };
   }
   const nicknameField = () =>
     input(
@@ -285,6 +274,12 @@ export function profile(ctx) {
       location.assign(api.driveConsentUrl(location.href));
     },
     async sync() {
+      if (
+        !confirm(
+          "Synchroniser ce profil avec Drive, journal et pesées inclus ? Si le fichier est absent, il sera créé. Les photos restent sur cet appareil.",
+        )
+      )
+        return;
       ctx.close();
       toast("Vérification de Drive…");
       await ctx.withSaving("drive", sync);
@@ -308,15 +303,24 @@ export function profile(ctx) {
       render();
       toast("Déconnexion confirmée.");
     },
-    trust() {
-      if (localStorage.getItem(trusted)) localStorage.removeItem(trusted);
-      else if (
-        confirm(
-          "Sur cet appareil de confiance, autoriser la liste de courses sans vérification de session en cas de panne réseau ?",
-        )
-      )
-        localStorage.setItem(trusted, ui.key);
+    editNickname() {
+      const form = modal(
+        "Modifier mon pseudo",
+        nicknameField(),
+        async (values) => {
+          await saveNickname(values);
+          account();
+        },
+      );
+      form.elements.nickname.select();
+    },
+    async checkDrive() {
+      await verifySession();
       account();
+    },
+    confirmLogout() {
+      if (confirm("Te déconnecter de Google et revenir à l’espace invité ?"))
+        return ctx.actions.logout();
     },
     async guest() {
       sessionStorage.removeItem("batch:demo");
