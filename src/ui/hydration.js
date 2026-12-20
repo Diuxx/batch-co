@@ -62,9 +62,10 @@ export function waterActions({ state, modal, commit, ui }) {
             min: 1,
             step: 1,
           }) +
-          '<output for="glasses" aria-live="polite"></output><small>À partir d’aujourd’hui. Les jours précédents restent inchangés.</small>' +
-          button("waterSchedule", "Rappels sur cet appareil"),
+          '<output for="glasses" aria-live="polite"></output><small>À partir d’aujourd’hui. Les jours précédents restent inchangés.</small>',
         (v) => commit((s) => configureHydration(s, !!v.enabled, +v.glasses)),
+        "Enregistrer",
+        button("waterSchedule", "Rappels sur cet appareil"),
       );
       const input = form.elements.glasses;
       input.id = "glasses";

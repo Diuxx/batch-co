@@ -7,7 +7,6 @@ import {
   small,
   primary,
   day,
-  row,
   number,
   stepper,
   optional,
@@ -111,21 +110,6 @@ export function settings(s, ui) {
       "Sauvegarde et restauration",
       "Exporter ou importer un fichier JSON",
     ),
-    ui.key === "demo"
-      ? setting(
-          "guest",
-          "CookingPot",
-          "Quitter la démo",
-          "Revenir à l’espace invité",
-          "settings-meal",
-        )
-      : setting(
-          "discoverDemo",
-          "CookingPot",
-          "Découvrir la démo",
-          "Dans un espace séparé",
-          "settings-meal",
-        ),
     setting(
       "reset",
       "Trash2",
@@ -168,10 +152,8 @@ export function preferences(ctx) {
       const t = state().settings;
       modal(
         "Portions par repas",
-        row(
-          stepper("Portions au total", "people", t.people),
-          stepper("Ma part", "mine", t.mine, { min: 0 }),
-        ) +
+        stepper("Portions au total", "people", t.people) +
+          stepper("Ma part", "mine", t.mine, { min: 0 }) +
           toggle("Afficher le matin dans la semaine", "breakfast", t.breakfast),
         (v) =>
           commit((s) => {
@@ -198,8 +180,7 @@ export function preferences(ctx) {
             "targetWeight",
             t.targetWeight,
             true,
-          ) +
-          button("go", "Voir les tendances", "tendances"),
+          ),
         (v) =>
           commit((s) =>
             Object.assign(s.settings, {
@@ -208,6 +189,8 @@ export function preferences(ctx) {
               targetWeight: optional(v.targetWeight),
             }),
           ),
+        "Enregistrer",
+        button("go", "Voir les tendances", "tendances"),
       );
     },
     organization() {
@@ -215,13 +198,14 @@ export function preferences(ctx) {
       modal(
         "Réserves et courses",
         select("Emplacement par défaut", "place", places, places[0]) +
-          select("Premier rayon", "aisle", aisles, aisles[0]) +
-          button("lists", "Organiser toutes les listes"),
+          select("Premier rayon", "aisle", aisles, aisles[0]),
         (v) =>
           commit((s) => {
             moveFirst(s.settings.places, v.place);
             moveFirst(s.settings.aisles, v.aisle);
           }),
+        "Enregistrer",
+        button("lists", "Organiser toutes les listes"),
       );
     },
     backup() {
@@ -230,13 +214,6 @@ export function preferences(ctx) {
         "<p>Le fichier JSON contient ton journal et tes pesées. Garde-le dans un endroit privé.</p><p>Les photos restent sur cet appareil, y compris avec Drive.</p>" +
           button("export", "Exporter en JSON") +
           button("import", "Importer un fichier"),
-      );
-    },
-    discoverDemo() {
-      modal(
-        "Découvrir la démo",
-        "<p>Explore un planning d’exemple sans modifier tes repas. Les données de la démo sont réinitialisées à chaque ouverture.</p>" +
-          primary("demo", "Ouvrir la démo"),
       );
     },
     goals() {
@@ -267,13 +244,14 @@ export function preferences(ctx) {
         day("Date d’effet", date) +
           number("Cible quotidienne · kcal", "target", g.target, true) +
           number("Maintien estimé · kcal", "maintenance", g.maintenance, true) +
-          "<p>Un champ vide désactive ce repère. Une date passée recalcule les bilans à partir de cette date et jusqu’au repère suivant.</p>" +
-          button("goals", "Voir les repères datés"),
+          "<p>Un champ vide désactive ce repère. Une date passée recalcule les bilans à partir de cette date et jusqu’au repère suivant.</p>",
         (v) =>
           dated("goals", v.date, {
             target: optional(v.target),
             maintenance: optional(v.maintenance),
           }),
+        "Enregistrer",
+        button("goals", "Voir les repères datés"),
       );
     },
     weigh(date) {

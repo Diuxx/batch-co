@@ -327,18 +327,6 @@ export function profile(ctx) {
       detach();
       await open("guest");
     },
-    async demo() {
-      detach();
-      sessionStorage.setItem("batch:demo", "1");
-      // Opening the demo from settings restarts it from the current defaults.
-      await write("demo", await read("demo"), {
-        data: initial(true),
-        clearPhotos: true,
-        anchor: null,
-      });
-      await open("demo");
-      location.hash = "semaine";
-    },
     export: () => download(ui.record.data),
     async adopt() {
       const guest = await read("guest");

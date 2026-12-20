@@ -119,13 +119,14 @@ export function waterReminders(ctx, dialog) {
             "<small>Uniquement quand Batch & Co est ouvert à l’écran et le suivi actif. Aucun rappel après l’objectif ou dans les 30 minutes suivant un verre.</small>" +
             '<div class="stack" id="water-times">' +
             times.map(timeField).join("") +
-            "</div>" +
-            button("addTime", "Ajouter un horaire"),
+            "</div>",
           (v, form) => {
             requireThat(ui.key === key, "Profil modifié.");
             saveReminders(key, !!v.enabled, new FormData(form).getAll("time"));
             render();
           },
+          "Enregistrer",
+          button("addTime", "Ajouter un horaire"),
         );
       },
       addTime() {

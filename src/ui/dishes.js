@@ -447,16 +447,7 @@ export function dishes(ctx) {
                 "waste",
                 0,
               ) +
-              "</div></details>" +
-              button(
-                "deleteLot",
-                icon("CircleCheck") +
-                  "<span>Marquer comme terminé</span>" +
-                  icon("ChevronRight"),
-                key,
-                "plain nz-list-row reserve-finish",
-              ) +
-              "</div>"
+              "</div></details></div>"
             : "") +
           "</div>",
         (v) =>
@@ -485,7 +476,14 @@ export function dishes(ctx) {
               });
           }),
         "Enregistrer",
-        "",
+        key
+          ? button(
+              "deleteLot",
+              icon("CircleCheck") + " Marquer comme terminé",
+              key,
+              "reserve-finish",
+            )
+          : "",
         reserveHeading(selected),
         { fixedActions: true },
       );
@@ -533,10 +531,7 @@ export function dishes(ctx) {
             "Portions jetées à déduire · " + free(s, b) + " libres",
             "waste",
             0,
-          ) +
-          (!expired(b) && free(s, b)
-            ? button("planBatch", "Prévoir un repas", key)
-            : ""),
+          ),
         (v) =>
           commit((s) =>
             Object.assign(find(s.batches, key), {
@@ -545,6 +540,10 @@ export function dishes(ctx) {
               waste: round(b.waste + Number(v.waste)),
             }),
           ),
+        "Enregistrer",
+        !expired(b) && free(s, b)
+          ? button("planBatch", "Prévoir un repas", key)
+          : "",
       );
     },
   };

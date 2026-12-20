@@ -131,12 +131,15 @@ function modal(
       (fixedActions ? ' slot="footer"' : "") +
       ">" +
       extra +
+      (extra ? '<div class="dialog-confirm">' : "") +
       button("close", "Annuler") +
       '<button class="nz-button nz-button-primary" type="submit"' +
       (fixedActions ? ' form="dialog-form"' : "") +
       ">" +
       label +
-      "</button></footer>"
+      "</button>" +
+      (extra ? "</div>" : "") +
+      "</footer>"
     : "";
   dialog.innerHTML =
     (heading ? `<span slot="label">${heading}</span>` : "") +

@@ -262,7 +262,7 @@ export const foodLine = (entries, units, line = {}) =>
   small("removeLine", "X", "", "Retirer") +
   "</div>";
 export const toggle = (label, name, on = false) =>
-  `<label class="nz-switch"><input type="checkbox" role="switch" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
+  `<label class="nz-switch"><span>${esc(label)}</span><input type="checkbox" role="switch" name="${name}" ${on ? "checked" : ""}></label>`;
 export const checkbox = (label, name, on = false) =>
   `<label class="nz-choice"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const row = (...fields) =>

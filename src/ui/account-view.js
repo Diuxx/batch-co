@@ -63,6 +63,7 @@ function accountControls(ui, allowed) {
     );
   if (ui.logoutPending)
     return button("logout", "Réessayer la déconnexion Google");
+  if (ui.key === "demo") return button("guest", "Revenir à l’espace invité");
   if (!ui.key.startsWith("user:")) return primary("login", "Connexion Google");
   return `${driveCard(ui)}
     <label class="account-row nz-switch account-offline">

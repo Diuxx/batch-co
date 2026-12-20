@@ -198,8 +198,7 @@ small {
   border: 0;
   border-radius: 0;
 }
-.reserve-loss summary,
-.nz-form-panel .reserve-finish {
+.reserve-loss summary {
   display: flex;
   width: 100%;
   align-items: center;
@@ -214,8 +213,7 @@ small {
 .reserve-loss summary::-webkit-details-marker {
   display: none;
 }
-.reserve-loss summary > span,
-.reserve-finish > span {
+.reserve-loss summary > span {
   flex: 1;
 }
 .reserve-loss summary > svg:first-child {
@@ -697,6 +695,40 @@ form ol {
 .dialog-split > :first-child {
   margin-inline-end: auto;
 }
+.dialog-confirm {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+.nz-form-panel .nz-switch {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  gap: var(--space-3);
+}
+.nz-form-panel .nz-switch input {
+  margin-inline-start: auto;
+  width: 50px;
+  height: 30px;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--color-text-secondary) 60%, var(--color-surface));
+}
+.nz-form-panel .nz-switch input::before {
+  width: 22px;
+  height: 22px;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+}
+.nz-form-panel .nz-switch input:checked {
+  background: var(--color-success);
+}
+.nz-form-panel .nz-switch input:checked::before {
+  transform: translateX(20px);
+  background: white;
+}
 /* Let Web Awesome place the shared list above the field near dialog edges. */
 .nz-combobox wa-popup [role="listbox"] {
   position: static;
@@ -753,10 +785,9 @@ wa-dialog:has(.reserve-form)::part(footer) {
 }
 wa-dialog:has(.reserve-form) > [slot="footer"] {
   width: 100%;
-  flex-wrap: nowrap;
   margin: 0;
 }
-wa-dialog:has(.reserve-form) > [slot="footer"] button {
+wa-dialog:has(.reserve-form) > [slot="footer"] button:not(.reserve-finish) {
   flex: 1;
   min-height: var(--control-touch-height);
 }
