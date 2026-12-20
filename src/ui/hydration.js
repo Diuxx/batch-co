@@ -5,7 +5,7 @@ import {
   glassMl,
   hydrationSummary,
 } from "../core/hydration.js";
-import { button, checkbox, icon, num, stepper } from "./components.js";
+import { button, toggle, icon, num, stepper } from "./components.js";
 
 const liters = (ml) => num(ml / 1000) + " L";
 const glass = `<svg viewBox="0 0 32 40" aria-hidden="true">
@@ -57,12 +57,13 @@ export function waterActions({ state, modal, commit, ui }) {
       const { enabled, goal } = hydrationSummary(state(), dateKey());
       const form = modal(
         "Hydratation",
-        checkbox("Afficher le suivi de l’eau", "enabled", enabled) +
+        toggle("Afficher le suivi de l’eau", "enabled", enabled) +
           stepper("Objectif quotidien en verres de 25 cl", "glasses", goal, {
             min: 1,
             step: 1,
           }) +
-          '<output for="glasses" aria-live="polite"></output><small>À partir d’aujourd’hui. Les jours précédents restent inchangés.</small>',
+          '<output for="glasses" aria-live="polite"></output><small>À partir d’aujourd’hui. Les jours précédents restent inchangés.</small>' +
+          button("waterSchedule", "Rappels sur cet appareil"),
         (v) => commit((s) => configureHydration(s, !!v.enabled, +v.glasses)),
       );
       const input = form.elements.glasses;

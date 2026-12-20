@@ -8,7 +8,7 @@ import {
   reminderKey,
 } from "../services/water-reminders.js";
 import { read } from "../services/storage.js";
-import { button, checkbox, primary, small } from "./components.js";
+import { button, toggle, primary, small } from "./components.js";
 
 function timeField(value = "") {
   return `<div class="water-time"><input type="time" aria-label="Heure du rappel" name="time" value="${value}" required>${small("removeTime", "Trash2", "", "Retirer cet horaire")}</div>`;
@@ -115,7 +115,7 @@ export function waterReminders(ctx, dialog) {
         const { enabled, times } = loadReminders(key);
         modal(
           "Rappels d’eau",
-          checkbox("Activer sur cet appareil", "enabled", enabled) +
+          toggle("Activer sur cet appareil", "enabled", enabled) +
             "<small>Uniquement quand Batch & Co est ouvert à l’écran et le suivi actif. Aucun rappel après l’objectif ou dans les 30 minutes suivant un verre.</small>" +
             '<div class="stack" id="water-times">' +
             times.map(timeField).join("") +

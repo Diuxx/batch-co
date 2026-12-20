@@ -863,6 +863,7 @@ wa-avatar {
   wa-dialog {
     --spacing: var(--space-4);
   }
+  body:has(.settings) wa-dialog::part(dialog),
   wa-dialog:has(.reserve-form)::part(dialog) {
     inset: auto 0 0;
     width: 100%;
@@ -1308,4 +1309,153 @@ wa-dialog:has(.storage) .nz-dialog-actions {
 .recipe-nutrition .nz-table {
   font-size: 0.875rem;
   overflow-wrap: anywhere;
+}
+
+/* Settings */
+.nz-page-header:has(+ .settings) {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.nz-page-header:has(+ .settings) .nz-page-actions:empty {
+  display: none;
+}
+.settings-list > .settings-row + .settings-row {
+  margin: 0;
+}
+.nz-settings-grid.settings {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.settings h2 {
+  font-size: 1.125rem;
+  margin-bottom: var(--space-3);
+}
+.settings-list {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.settings-row,
+.settings-profile {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 0.96rem;
+  line-height: 1.4;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  position: relative;
+  outline-offset: -3px;
+}
+.settings .nz-button:hover:not(:disabled) {
+  transform: none;
+}
+.settings small {
+  margin-top: 3px;
+}
+.settings-row {
+  --tile-size: 40px;
+  min-height: 84px;
+  border: 0;
+  border-radius: 0;
+}
+.settings-row + .settings-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--space-4) auto calc(var(--tile-size) + 2 * var(--space-4));
+  border-top: 1px solid var(--color-border);
+}
+.settings-row > .nz-icon {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+.settings-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border-radius: var(--radius-md);
+  color: var(--color-success);
+  background: var(--color-success-surface);
+}
+.settings-icon .nz-icon {
+  width: 21px;
+  height: 21px;
+}
+.settings-meal .settings-icon {
+  color: var(--color-warning);
+  background: var(--color-warning-surface);
+}
+.settings-goal .settings-icon {
+  color: var(--color-error);
+  background: var(--color-error-surface);
+}
+.settings-water .settings-icon {
+  color: var(--color-info);
+  background: var(--color-info-surface);
+}
+.settings-tracking .settings-icon {
+  color: color-mix(in srgb, #8055ba 65%, var(--color-text));
+  background: color-mix(in srgb, #8055ba 14%, var(--color-surface));
+}
+.settings-reset,
+.settings-reset .settings-icon {
+  color: var(--color-error);
+  background: transparent;
+}
+.settings-profile,
+.settings-profile:hover:not(:disabled) {
+  min-height: 118px;
+  padding-right: 43%;
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  background: var(--color-success-surface);
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+.settings-profile:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+.settings-profile small {
+  color: var(--color-accent);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.settings-art {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 43%;
+  height: 100%;
+}
+@media (max-width: 800px) {
+  .nz-page-header:has(+ .settings),
+  .nz-settings-grid.settings {
+    max-width: 540px;
+  }
+  .nz-settings-grid.settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings h2 {
+    font-size: 1.06rem;
+    margin-bottom: var(--space-2);
+  }
+  .settings-row {
+    --tile-size: 36px;
+    min-height: 72px;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+  .settings-row + .settings-row::before {
+    left: calc(var(--tile-size) + 2 * var(--space-3));
+  }
+  .settings .settings-profile {
+    min-height: 96px;
+    margin-bottom: var(--space-3);
+  }
 }

@@ -19,6 +19,8 @@ import {
   Clock,
   Utensils,
   ChartLine,
+  Target,
+  ChartColumn,
   Scale,
   Moon,
   Cloud,
@@ -62,6 +64,8 @@ const symbols = {
   Clock,
   Utensils,
   ChartLine,
+  Target,
+  ChartColumn,
   Scale,
   Moon,
   Cloud,
@@ -251,6 +255,8 @@ export const foodLine = (entries, units, line = {}) =>
   `<span class="food-unit">${esc(units[line.food])}</span></span></div>` +
   small("removeLine", "X", "", "Retirer") +
   "</div>";
+export const toggle = (label, name, on = false) =>
+  `<label class="nz-switch"><input type="checkbox" role="switch" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const checkbox = (label, name, on = false) =>
   `<label class="nz-choice"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const row = (...fields) =>
