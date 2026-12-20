@@ -1,3 +1,4 @@
+import { showBackup, restorePreview } from "./backup.js";
 import { accountView } from "./account-view.js";
 import { clearReminders } from "../services/water-reminders.js";
 import { pickJson } from "./json-import.js";
@@ -88,17 +89,6 @@ export function profile(ctx) {
   }
   async function connect() {
     await open(await sessionKey());
-  }
-  function download(data) {
-    requireThat(data, "Aucune donnée à exporter.");
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data)], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "batch-and-co-" + dateKey() + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function replace(data, clearPhotos = false) {
     ui.record = await write(ui.key, ui.record, {
@@ -327,7 +317,9 @@ export function profile(ctx) {
       detach();
       await open("guest");
     },
-    export: () => download(ui.record.data),
+    backup() {
+      showBackup(modal, ui.record.data);
+    },
     async adopt() {
       const guest = await read("guest");
       requireThat(guest, "Aucun espace invité.");
@@ -341,14 +333,17 @@ export function profile(ctx) {
       }
     },
     import() {
-      pickJson(ctx, async (json) => {
+      pickJson(ctx, (json, file, ensureCurrent) => {
         const data = validate(json);
-        if (
-          confirm(
-            "Remplacer les données de cet espace ? Les photos des recettes absentes du fichier seront supprimées.",
-          )
-        )
-          await replace(data);
+        modal(
+          "Restaurer cette sauvegarde ?",
+          restorePreview(file, data),
+          () => {
+            ensureCurrent();
+            return replace(data);
+          },
+          "Restaurer",
+        );
       });
     },
     reset() {

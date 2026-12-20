@@ -208,14 +208,6 @@ export function preferences(ctx) {
         button("lists", "Organiser toutes les listes"),
       );
     },
-    backup() {
-      modal(
-        "Sauvegarde et restauration",
-        "<p>Le fichier JSON contient ton journal et tes pesées. Garde-le dans un endroit privé.</p><p>Les photos restent sur cet appareil, y compris avec Drive.</p>" +
-          button("export", "Exporter en JSON") +
-          button("import", "Importer un fichier"),
-      );
-    },
     goals() {
       modal(
         "Repères datés",

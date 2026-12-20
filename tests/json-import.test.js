@@ -21,7 +21,17 @@ test("An import cannot follow a profile change or overwrite a newer revision", a
   await assert.rejects(pending, /Profil/);
   assert.deepEqual(applied, []);
 
-  pickJson(ctx, (data) => applied.push(data));
+  let confirmRestore;
+  pickJson(ctx, (data, file, ensureCurrent) => {
+    assert.equal(file, picker.files[0]);
+    confirmRestore = () => {
+      ensureCurrent();
+      applied.push(data);
+    };
+  });
   await picker.onchange();
+  confirmRestore();
+  ui.record = { revision: "third" };
+  assert.throws(confirmRestore, /Profil/);
   assert.deepEqual(applied, [{}]);
 });

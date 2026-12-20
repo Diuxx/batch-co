@@ -1595,3 +1595,95 @@ wa-dialog:has(.account-view) {
 .account-logout {
   color: var(--color-error);
 }
+
+/* Local backup and restore preview */
+wa-dialog:has(.backup-view) {
+  --width: 500px;
+}
+.backup-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.backup-view p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.backup-card {
+  background: var(--color-success-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+.backup-file {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.backup-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+.backup-icon .nz-icon {
+  width: 26px;
+  height: 26px;
+}
+.backup-size {
+  color: var(--color-accent);
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.backup-card p {
+  margin-block: var(--space-4);
+}
+.backup-card :is(p, small) {
+  color: color-mix(in srgb, var(--color-text) 45%, var(--color-text-secondary));
+}
+.backup-card a[download] {
+  width: 100%;
+  min-height: 46px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  text-align: center;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+}
+.backup-restore {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 0.92rem;
+  padding-inline: var(--space-1);
+  gap: var(--space-3);
+}
+.backup-restore .nz-icon {
+  color: var(--color-accent);
+}
+.backup-restore .nz-icon:last-child {
+  margin-left: auto;
+}
+.backup-privacy {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+@media (max-width: 380px) {
+  .backup-file {
+    grid-template-columns: auto 1fr;
+    row-gap: 0;
+  }
+  .backup-icon {
+    grid-row: span 2;
+  }
+  .backup-size {
+    grid-column: 2;
+    font-size: 1rem;
+  }
+}
