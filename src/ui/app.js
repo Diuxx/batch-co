@@ -325,9 +325,9 @@ function render() {
       : "");
   renderStorageStatus();
   const avatar = document.querySelector("#profile-avatar");
-  avatar.setAttribute("initials", esc(name.slice(0, 1).toUpperCase()));
-  if (ui.picture) avatar.setAttribute("image", ui.picture);
-  else avatar.removeAttribute("image");
+  avatar.label = name;
+  avatar.initials = name.slice(0, 1).toUpperCase();
+  avatar.image = ui.picture || "";
   const banner = ui.logoutPending
     ? "Déconnexion Google non confirmée. " + button("logout", "Réessayer")
     : ui.offline
