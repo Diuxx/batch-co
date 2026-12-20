@@ -1035,6 +1035,9 @@ wa-avatar {
   gap: var(--space-2);
   align-items: center;
 }
+.nz-form-panel .water-time > input {
+  margin-bottom: 0;
+}
 
 /* Keep the existing dish icon underneath the tile if the asset is unavailable. */
 .catalog-thumbnail {
