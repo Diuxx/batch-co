@@ -1,0 +1,10 @@
+<resources>
+    <color name="nz_background">#FAFAF8</color>
+    <color name="nz_surface">#FFFFFF</color>
+    <color name="nz_surface_muted">#F2F3F0</color>
+    <color name="nz_text">#17191C</color>
+    <color name="nz_text_secondary">#656B6B</color>
+    <color name="nz_border">#E2E5E1</color>
+    <color name="nz_accent">#455E50</color>
+    <color name="nz_accent_contrast">#FFFFFF</color>
+</resources>
