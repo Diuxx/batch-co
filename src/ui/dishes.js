@@ -293,10 +293,10 @@ export function dishes(ctx) {
         const r = find(s.recipes, key);
         r.fav = !r.fav;
       }),
-    recipe(key, _, expanded = false) {
+    recipe(key, _, { portions, expanded = false } = {}) {
       const s = state(),
         r = find(s.recipes, key),
-        count = ui.count || s.settings.people;
+        count = portions || s.settings.people;
       const lines = scaled(r, count);
       const ingredients = lines
         .map((l) => {
@@ -346,10 +346,10 @@ export function dishes(ctx) {
       );
       form.elements.count.onchange = (e) => {
         if (+e.target.value > 0) {
-          ui.count = +e.target.value;
-          const open = form.querySelector(".recipe-nutrition")?.open;
-          ctx.render();
-          actions.recipe(key, null, open);
+          actions.recipe(key, null, {
+            portions: +e.target.value,
+            expanded: form.querySelector(".recipe-nutrition")?.open,
+          });
         }
       };
     },

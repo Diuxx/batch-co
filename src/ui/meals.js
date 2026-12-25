@@ -116,7 +116,7 @@ export function mealSelection(s, ui) {
     s,
     selection,
     ui.filter,
-    ui.count || s.settings.people,
+    s.settings.people,
     ui.query,
   );
   const results = groups
@@ -171,15 +171,18 @@ function mealDetailRow(action, symbol, label, key, destructive = false) {
   );
 }
 
+// Portions picked in the open recipe apply to that recipe only.
+const chosenPortions = (el) => Number(el.closest("form").elements.count.value);
+
 export function mealActions(ctx) {
   const { state, ui, modal, commit, actions } = ctx;
-  function schedule(date, slot, choice, replace = "", origin = "") {
+  function schedule(date, slot, choice, replace = "", origin = "", portions = 0) {
     const s = state(),
       { people, mine } = s.settings;
     const [type, key] = choice.split("/");
     const recipe = type === "recipe" && find(s.recipes, key);
     const batch = type === "batch" && find(s.batches, key);
-    const count = recipe ? ui.count || people : batch ? free(s, batch) : people;
+    const count = recipe ? portions || people : batch ? free(s, batch) : people;
     const total = Math.min(people, count);
     const extra = recipe
       ? stepper("Portions à préparer", "count", count) +
@@ -281,11 +284,11 @@ export function mealActions(ctx) {
           ". Elle suivra le premier créneau restant."
       : "";
   }
-  function prepare(recipe, m, combine) {
+  function prepare(recipe, m, combine, portions = 0) {
     const s = state(),
       b = m && find(s.batches, m.batch),
       dish = b || recipe;
-    const count = b ? b.count : ui.count || s.settings.people;
+    const count = b ? b.count : portions || s.settings.people;
     const today = dateKey();
     const preparedOn = !b
       ? today
@@ -358,8 +361,10 @@ export function mealActions(ctx) {
     addFreeMeal: (key) => schedule(...key.split("/"), "Repas libre"),
     addOutsideMeal: (key) => schedule(...key.split("/"), "Repas à l’extérieur"),
     planBatch: (key) => schedule(ui.date, "Midi", "batch/" + key),
-    planRecipe: (key) => schedule(ui.date, "Soir", "recipe/" + key),
-    cookRecipe: (key) => prepare(find(state().recipes, key)),
+    planRecipe: (key, el) =>
+      schedule(ui.date, "Soir", "recipe/" + key, "", "", chosenPortions(el)),
+    cookRecipe: (key, el) =>
+      prepare(find(state().recipes, key), null, false, chosenPortions(el)),
     cook: (key) => prepare(null, find(state().meals, key), false),
     combined: (key) => prepare(null, find(state().meals, key), true),
     meal(key) {

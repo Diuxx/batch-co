@@ -46,7 +46,13 @@ export function courses(s, ui) {
             (item.checked ? icon("Check") : "") +
             '</span><span class="nz-row-copy"><strong>' +
             esc(item.name) +
-            "</strong></span><span>" +
+            "</strong>" +
+            (item.inCart
+              ? "<small>En plus des " +
+                qty(item.inCart, item.unit) +
+                " au panier</small>"
+              : "") +
+            "</span><span>" +
             qty(item.qty, item.unit) +
             "</span>";
           return (
@@ -106,11 +112,14 @@ export function shoppingActions(ctx) {
   return {
     async check(key) {
       const date = week(),
-        item = lookup(key);
+        item = lookup(key),
+        previousCart = structuredClone(state().cart);
       await commit((s) => checkItem(s, date, item));
       ctx.close();
       ctx.toast(item.checked ? "Retiré du panier" : "Dans le panier", () =>
-        commit((s) => checkItem(s, date, { ...item, checked: !item.checked })),
+        commit((s) => {
+          s.cart = previousCart;
+        }),
       );
     },
     detail(key) {
@@ -132,6 +141,9 @@ export function shoppingActions(ctx) {
         details +
           (details
             ? "<p>Stock connu · " + qty(item.have, item.unit) + "</p>"
+            : "") +
+          (item.inCart
+            ? "<p>Déjà au panier · " + qty(item.inCart, item.unit) + "</p>"
             : "") +
           verify +
           "<h2>" +

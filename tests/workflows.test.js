@@ -556,20 +556,23 @@ test("Recipe time filters include preparation and cooking and exclude the limit"
   assert.deepEqual(names("quick"), s.recipes.slice(0, 3).map((r) => r.id));
   assert.equal(names("").length, 4);
 });
-test("Planning a recipe can still schedule its extra portions", () => {
+test("Planning a recipe keeps its chosen portions and can schedule the extra ones", () => {
   const s = initial();
-  let save;
+  let save, body;
   const actions = mealActions({
     state: () => s,
     ui: { date: day },
-    modal: (_, __, submit) => {
+    modal: (_, content, submit) => {
+      body = content;
       save = submit;
       return { elements: { reuse: {} } };
     },
     commit: (change) => change(s),
     actions: {},
   });
-  actions.planRecipe(s.recipes[0].id);
+  const openRecipe = { elements: { count: { value: "4" } } };
+  actions.planRecipe(s.recipes[0].id, { closest: () => openRecipe });
+  assert.match(body, /name="count" value="4"/);
   save({ date: day, slot: "Soir", count: "4", total: "2", mine: "1", reuse: "Demain midi" });
   assert.deepEqual(
     s.meals.map(({ date, slot, total, mine }) => ({ date, slot, total, mine })),
@@ -909,6 +912,41 @@ test("A remaining half portion can be scheduled and served without rounding up",
   serve(s, s.meals.at(-1), 0.5, 0.5);
   validate(s, next);
   assert.equal(remaining(s, batch), 0);
+});
+
+function planSingleFoodRecipe(s, date, qty) {
+  const recipe = s.recipes[0];
+  recipe.lines = [{ food: recipe.lines[0].food, qty }];
+  const batch = newBatch(s, recipe, date, recipe.count);
+  plan(s, date, "Midi", batch, 1, 1);
+  return recipe.lines[0].food;
+}
+
+test("A need added after checking a purchase stays on the shopping list", () => {
+  const s = initial();
+  const food = planSingleFoodRecipe(s, day, 100);
+  checkItem(s, day, shopping(s, day, day)[0]);
+  assert.equal(shopping(s, day, day).length, 1);
+  planSingleFoodRecipe(s, next, 250);
+  const rest = shopping(s, day, day).find((row) => !row.checked);
+  assert.equal(rest.food, food);
+  assert.equal(rest.qty, 250);
+  checkItem(s, day, rest);
+  validate(s, day);
+  const rows = shopping(s, day, day);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].checked, true);
+  assert.equal(rows[0].qty, 350);
+});
+
+test("Stock used by an earlier week is not available to a later one", () => {
+  const s = initial();
+  const nextWeek = "2026-12-14";
+  const food = planSingleFoodRecipe(s, day, 100);
+  planSingleFoodRecipe(s, nextWeek, 100);
+  s.lots.push({ id: id(), food, qty: 150, until: "", place: "Frigo" });
+  assert.deepEqual(shopping(s, day, day), []);
+  assert.equal(shopping(s, nextWeek, day)[0].qty, 50);
 });
 
 test("Only stock usable on each cooking date offsets shopping needs", () => {

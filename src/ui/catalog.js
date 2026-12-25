@@ -96,8 +96,7 @@ export function recipeEntries(
 }
 
 export function recipes(s, ui) {
-  const count = ui.count || s.settings.people;
-  const list = recipeEntries(s, ui.filter, count, ui.query);
+  const list = recipeEntries(s, ui.filter, s.settings.people, ui.query);
   const cards = list
     .map(({ r, missing, urgent }) => {
       const total = calories(s, r.lines);

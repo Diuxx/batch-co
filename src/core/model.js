@@ -224,8 +224,9 @@ export function summary(s, date, today = dateKey()) {
     valid: closed && !partial && !planned.length,
   };
 }
-// Project consumption in cooking order without changing actual stock.
-function missingQuantity(needs, lots) {
+// Project consumption in cooking order without changing actual stock. Needs
+// before the requested week use stock first, but only that week is counted.
+function missingQuantity(needs, lots, week) {
   const remaining = lots.map((lot) => lot.qty ?? 0);
   let missing = 0;
   for (const need of needs) {
@@ -237,7 +238,7 @@ function missingQuantity(needs, lots) {
       remaining[i] = round(remaining[i] - used);
       required = round(required - used);
     }
-    missing += required;
+    if (monday(need.date) === week) missing += required;
   }
   return round(missing);
 }
@@ -246,22 +247,28 @@ export function shopping(s, week, today = dateKey()) {
   const planned = s.batches
     .filter((batch) => !batch.ready)
     .map((batch) => ({ batch, date: preparationDate(s, batch, today) }))
-    .filter(({ date }) => date && monday(date) === week)
+    .filter(({ date }) => date && monday(date) <= week)
     .sort((a, b) => a.date.localeCompare(b.date));
+  // Keep checked purchases even when the plan changes before unpacking.
+  const basket = s.cart.filter((c) => c.week === week);
   const rows = [];
   for (const food of s.foods) {
-    const needs = planned.flatMap(({ batch: b, date }) =>
+    const allNeeds = planned.flatMap(({ batch: b, date }) =>
       b.lines
         .filter((l) => l.food === food.id)
         .map((l) => ({ name: b.name, qty: l.qty, date })),
     );
+    const needs = allNeeds.filter(({ date }) => monday(date) === week);
     if (!needs.length) continue;
-    const lots = stock(s, food.id, needs[0].date);
-    const qty = missingQuantity(needs, lots);
-    const have = round(sum(needs.map((n) => n.qty)) - qty);
+    const lots = stock(s, food.id, allNeeds[0].date);
+    const missing = missingQuantity(allNeeds, lots, week);
+    const have = round(sum(needs.map((n) => n.qty)) - missing);
+    const inCart = basket.find((c) => c.key === food.id)?.qty ?? 0;
+    const qty = round(missing - inCart);
     if (qty > 0)
       rows.push({
-        key: food.id,
+        // The checked part already uses the food id as its key.
+        key: inCart ? "rest:" + food.id : food.id,
         food: food.id,
         name: food.name,
         aisle: food.aisle,
@@ -269,21 +276,27 @@ export function shopping(s, week, today = dateKey()) {
         qty,
         needs: needs.map(({ name, qty }) => ({ name, qty })),
         have,
-        verify: lots.some((l) => l.qty === null),
+        inCart,
+        verify: lots.some(
+          (l) => l.qty === null && !expired(l, needs[0].date),
+        ),
       });
   }
   for (const extra of s.extras.filter((e) => e.week === week))
     rows.push({ ...extra, key: extra.id, needs: [] });
-  // Keep checked purchases even when the plan changes before unpacking.
-  const basket = s.cart.filter((c) => c.week === week);
   return [
     ...rows.filter((r) => !basket.some((c) => c.key === r.key)),
     ...basket.map((c) => ({ ...c, checked: true, needs: [] })),
   ];
 }
 export function checkItem(s, week, row) {
-  if (row.checked)
+  if (row.checked) {
     s.cart = s.cart.filter((c) => c.week !== week || c.key !== row.key);
+    return;
+  }
+  const checkedPart =
+    row.inCart && s.cart.find((c) => c.week === week && c.key === row.food);
+  if (checkedPart) checkedPart.qty = round(checkedPart.qty + row.qty);
   else
     s.cart.push({
       key: row.key,
