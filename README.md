@@ -129,3 +129,7 @@ L’identifiant batch-and-co est volontairement distinct de batch et de pecule. 
 Compilation Eleventy et six tests Node. Parcours dans Chromium sur ordinateur et en largeur mobile de 360 px. Vérifications du curry sur deux repas, création d’une recette, saisie du poids, journal, panier hors ligne après rechargement, export et réimport, écritures concurrentes entre onglets. Avec une API locale simulée, vérifications de l’envoi versionné, des courses hors ligne avec compte, de la remise à zéro et du changement de compte.
 
 Le consentement Google réel, le service en production, le lanceur Windows natif et l’installation sur un téléphone physique restent à vérifier dans ces environnements.
+
+## Android companion (P0)
+
+The native hydration demo widget is in [android/](android/README.md). It is independent of the web build and does not access Google or real account data yet.

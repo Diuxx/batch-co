@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Batch &amp; Co Widgets</string>
+    <string name="widget_hydration">Hydratation</string>
+    <string name="widget_hydration_demo">Eau · Démo</string>
+    <string name="widget_description">Aperçu de suivi de l’eau (démonstration).</string>
+    <string name="demo_label">Démo</string>
+    <string name="demo_notice">Données fictives · aucun compte connecté.</string>
+    <string name="widgets_title">Mes widgets</string>
+    <string name="add_widget">Ajouter à l’écran d’accueil</string>
+    <string name="pin_requested">Confirme l’ajout sur ton écran d’accueil.</string>
+    <string name="manual_pin">Appuie longuement sur l’écran d’accueil, ouvre Widgets, puis sélectionne Batch &amp; Co Widgets.</string>
+    <string name="hydration_value">%1$s L</string>
+    <string name="hydration_goal">%1$d / %2$d verres</string>
+    <string name="demo_read_only">Aperçu en lecture seule</string>
+</resources>
