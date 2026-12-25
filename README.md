@@ -12,7 +12,7 @@ npm start
 
 Ouvrir [localhost:8082](http://localhost:8082). Garder le terminal ouvert. Ctrl+C arrête le serveur. Le dossier dist est déjà compilé. Ouvrir directement index.html avec file:// ne suffit pas.
 
-L’invité et les nouveaux profils commencent avec 400 ingrédients et 74 recettes modifiables, sans repas, pesée ni cible. Les profils existants peuvent utiliser **Ingrédients → Ajouter … ingrédients** pour importer les aliments manquants de la sélection de 201 nouveautés (en grammes), y compris ceux qu’ils auraient supprimés. Les ingrédients de même nom sont conservés, même avec une autre unité. Utiliser **Compléter les valeurs nutritionnelles** pour renseigner les champs vides sans remplacer leurs valeurs ni modifier les calories des préparations déjà cuites.
+L’invité et les nouveaux profils commencent avec 400 ingrédients et 114 recettes modifiables, sans repas, pesée ni cible. Les profils existants peuvent utiliser **Ingrédients → Ajouter … ingrédients** pour importer les aliments manquants de la sélection de 201 nouveautés (en grammes), y compris ceux qu’ils auraient supprimés. Les ingrédients de même nom sont conservés, même avec une autre unité. Utiliser **Compléter les valeurs nutritionnelles** pour renseigner les champs vides sans remplacer leurs valeurs ni modifier les calories des préparations déjà cuites.
 
 ### Nutrition
 
@@ -129,3 +129,7 @@ L’identifiant batch-and-co est volontairement distinct de batch et de pecule. 
 Compilation Eleventy et six tests Node. Parcours dans Chromium sur ordinateur et en largeur mobile de 360 px. Vérifications du curry sur deux repas, création d’une recette, saisie du poids, journal, panier hors ligne après rechargement, export et réimport, écritures concurrentes entre onglets. Avec une API locale simulée, vérifications de l’envoi versionné, des courses hors ligne avec compte, de la remise à zéro et du changement de compte.
 
 Le consentement Google réel, le service en production, le lanceur Windows natif et l’installation sur un téléphone physique restent à vérifier dans ces environnements.
+
+## Android companion (P0)
+
+The native hydration demo widget is in [android/](android/README.md). It is independent of the web build and does not access Google or real account data yet.

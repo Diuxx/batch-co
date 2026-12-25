@@ -114,6 +114,11 @@ test("New ingredient fields and catalog imports distinguish unknown values from 
 test("Catalog update preserves personal entries, stock and recipes on legacy profiles", () => {
   const s = initial(true);
   s.foods = s.foods.slice(0, 199);
+  // Legacy profiles predate the express recipes that use the newer foods.
+  const legacyFoods = new Set(s.foods.map((food) => food.id));
+  s.recipes = s.recipes.filter((recipe) =>
+    recipe.lines.every((line) => legacyFoods.has(line.food)),
+  );
   assert.equal(missingFoods(s.foods).length, 201);
   const personal = {
     id: crypto.randomUUID(),
