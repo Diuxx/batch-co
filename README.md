@@ -51,6 +51,10 @@ Le manifeste `src/manifest.json`, les icônes de 192 et 512 px et l’icône ada
 
 Après une première visite en ligne et l’installation du service worker, l’application et les données locales invité/démo restent accessibles et modifiables hors ligne. Un profil Google autorisé sur cet appareil peut rouvrir ses courses hors ligne. La connexion et la synchronisation Drive manuelle nécessitent le réseau. Les URL avec paramètres, notamment les retours d’authentification, ne sont pas servies depuis le cache.
 
+## Deployment
+
+Deploy to an Nginx server with `bash ops/deploy.sh`. See the [deployment instructions](docs/DOC.md#deployment) before the first run.
+
 ## Architecture
 
 | Emplacement | Responsabilité |
