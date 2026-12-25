@@ -5,7 +5,7 @@ set -euo pipefail
 USAGE="Usage: bash ops/deploy.sh [--release] [--nginx] [--ssl] [--domain=example.com] [--email=me@example.com]"
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="batch-co"
-DOMAIN="${DOMAIN:-batch-co.nicolabz.dev}"
+DOMAIN="${DOMAIN:-batch.nicolabz.dev}"
 CERTBOT_EMAIL="${CERTBOT_EMAIL:-}"
 OUTPUT_DIR="$PROJECT_DIR/dist"
 SITE_ROOT="/var/www/$APP_NAME"

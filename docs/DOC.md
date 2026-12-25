@@ -17,7 +17,7 @@ dependencies, tests, builds, and publishes the static site under
 ### First deployment
 
 ```bash
-bash ops/deploy.sh --domain=batch-co.nicolabz.dev --email=me@example.com --ssl
+bash ops/deploy.sh --domain=batch.nicolabz.dev --email=me@example.com --ssl
 ```
 
 This configures Nginx and requests a certificate. HTTPS is required for the
@@ -29,7 +29,7 @@ For Google and Drive, add the exact HTTPS origin to the `batch-and-co` entry of
 ```json
 {
   "id": "batch-and-co",
-  "origins": ["https://batch-co.nicolabz.dev"],
+  "origins": ["https://batch.nicolabz.dev"],
   "requiresDrive": false
 }
 ```
@@ -47,7 +47,7 @@ bash ops/deploy.sh
 | `--release` | Create a new release and switch the `current` link to it |
 | `--nginx` | Configure Nginx without requesting a certificate |
 | `--ssl` | Configure Nginx and request a certificate |
-| `--domain=` | Domain, default `batch-co.nicolabz.dev` (or `DOMAIN`) |
+| `--domain=` | Domain, default `batch.nicolabz.dev` (or `DOMAIN`) |
 | `--email=` | Certbot email (or `CERTBOT_EMAIL`); without it, certbot may prompt |
 
 An existing HTTPS configuration for the same domain is preserved. Any other
@@ -66,6 +66,6 @@ ln -sfn /var/www/batch-co/releases/<release> /var/www/batch-co/current
 ### Checks
 
 ```bash
-curl -I https://batch-co.nicolabz.dev/
+curl -I https://batch.nicolabz.dev/
 sudo certbot renew --dry-run
 ```
