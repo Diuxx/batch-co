@@ -12,7 +12,7 @@ npm start
 
 Ouvrir [localhost:8082](http://localhost:8082). Garder le terminal ouvert. Ctrl+C arrête le serveur. Le dossier dist est déjà compilé. Ouvrir directement index.html avec file:// ne suffit pas.
 
-L’invité et les nouveaux profils commencent avec 400 ingrédients et 74 recettes modifiables, sans repas, pesée ni cible. Les profils existants peuvent utiliser **Ingrédients → Ajouter … ingrédients** pour importer les aliments manquants de la sélection de 201 nouveautés (en grammes), y compris ceux qu’ils auraient supprimés. Les ingrédients de même nom sont conservés, même avec une autre unité. Utiliser **Compléter les valeurs nutritionnelles** pour renseigner les champs vides sans remplacer leurs valeurs ni modifier les calories des préparations déjà cuites.
+L’invité et les nouveaux profils commencent avec 400 ingrédients et 114 recettes modifiables, sans repas, pesée ni cible. Les profils existants peuvent utiliser **Ingrédients → Ajouter … ingrédients** pour importer les aliments manquants de la sélection de 201 nouveautés (en grammes), y compris ceux qu’ils auraient supprimés. Les ingrédients de même nom sont conservés, même avec une autre unité. Utiliser **Compléter les valeurs nutritionnelles** pour renseigner les champs vides sans remplacer leurs valeurs ni modifier les calories des préparations déjà cuites.
 
 ### Nutrition
 

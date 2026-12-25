@@ -1,0 +1,1522 @@
+{
+  "ingredients": [
+    {
+      "id": "riz_basmati",
+      "nom": "Riz basmati",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "poulet_blanc",
+      "nom": "Blanc de poulet",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "huile_olive",
+      "nom": "Huile d’olive",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "thon",
+      "nom": "Thon au naturel égoutté",
+      "rayon": "Épicerie salée",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "jus_citron",
+      "nom": "Jus de citron",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "boeuf_hache",
+      "nom": "Bœuf haché",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "saumon",
+      "nom": "Pavé de saumon",
+      "unite": "g",
+      "rayon": "Poissonnerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "oeuf",
+      "nom": "Œuf",
+      "unite": "unité",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "huile",
+      "nom": "Huile de tournesol",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lait_coco",
+      "nom": "Lait de coco",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "curry",
+      "nom": "Curry en poudre",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "saucisse",
+      "nom": "Saucisse de Toulouse crue",
+      "unite": "unité",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "brocoli",
+      "nom": "Brocoli",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "penne",
+      "nom": "Pâtes sèches (penne)",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "beurre",
+      "nom": "Beurre doux",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "jambon",
+      "nom": "Jambon blanc en tranches",
+      "unite": "g",
+      "rayon": "Boucherie et charcuterie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pesto",
+      "nom": "Pesto au basilic",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "spaghetti",
+      "nom": "Pâtes sèches (spaghetti)",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sauce_tomate",
+      "nom": "Sauce tomate cuisinée",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "oignon",
+      "nom": "Oignon",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "creme",
+      "nom": "Crème fraîche entière",
+      "unite": "ml",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "coquillettes",
+      "nom": "Pâtes sèches (coquillettes)",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "emmental",
+      "nom": "Emmental râpé",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pomme_de_terre",
+      "nom": "Pomme de terre",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "frites",
+      "nom": "Frites surgelées",
+      "unite": "g",
+      "rayon": "Surgelés",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "herbes_provence",
+      "nom": "Herbes de Provence",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "lait",
+      "nom": "Lait",
+      "unite": "ml",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "wrap",
+      "nom": "Tortilla de blé",
+      "unite": "unité",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "mayonnaise",
+      "nom": "Mayonnaise",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "laitue",
+      "nom": "Laitue",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "baguette",
+      "nom": "Baguette",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "tomate",
+      "nom": "Tomate",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pain_mie",
+      "nom": "Pain de mie",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "haricots_verts",
+      "nom": "Haricots verts",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "sel",
+      "nom": "Sel fin",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "champignon",
+      "nom": "Champignon de Paris",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "semoule",
+      "nom": "Semoule de couscous précuite",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "paprika",
+      "nom": "Paprika",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "carotte",
+      "nom": "Carotte",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "mais",
+      "nom": "Maïs doux en conserve égoutté",
+      "unite": "g",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "vinaigre",
+      "nom": "Vinaigre de vin",
+      "unite": "ml",
+      "rayon": "Épicerie salée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "mozzarella",
+      "nom": "Mozzarella",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "basilic",
+      "nom": "Basilic frais",
+      "rayon": "Fruits et légumes",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "avoine",
+      "nom": "Flocons d’avoine",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "skyr",
+      "nom": "Skyr nature",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "fraise",
+      "nom": "Fraise",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "framboise",
+      "nom": "Framboise",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "myrtille",
+      "nom": "Myrtille",
+      "unite": "g",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "banane",
+      "nom": "Banane",
+      "unite": "unité",
+      "rayon": "Fruits et légumes",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "pain_complet",
+      "nom": "Pain complet",
+      "unite": "g",
+      "rayon": "Boulangerie",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "confiture",
+      "nom": "Confiture",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "fromage_blanc",
+      "nom": "Fromage blanc",
+      "unite": "g",
+      "rayon": "Frais",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "amandes_effilees",
+      "nom": "Amandes effilées",
+      "rayon": "Épicerie sucrée",
+      "unite": "g",
+      "kcal": null,
+      "source_kcal": null
+    },
+    {
+      "id": "miel",
+      "nom": "Miel",
+      "unite": "g",
+      "rayon": "Épicerie sucrée",
+      "kcal": null,
+      "source_kcal": null
+    }
+  ],
+  "recettes": [
+    {
+      "nom": "Riz poulet",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet.",
+        "Couper le poulet en morceaux et le faire dorer dans l’huile jusqu’à cuisson complète. Servir avec le riz."
+      ]
+    },
+    {
+      "nom": "Riz thon nature",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "thon",
+          "quantite": 120
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet et égoutter le thon.",
+        "Mélanger le riz avec le thon, l’huile et le jus de citron."
+      ]
+    },
+    {
+      "nom": "Riz steak haché",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "boeuf_hache",
+          "quantite": 150
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet.",
+        "Faire revenir le bœuf haché dans l’huile jusqu’à cuisson complète, puis servir avec le riz."
+      ]
+    },
+    {
+      "nom": "Riz saumon",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "saumon",
+          "quantite": 150
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet.",
+        "Poêler le saumon dans l’huile jusqu’à cuisson complète et arroser de citron. Servir avec le riz."
+      ]
+    },
+    {
+      "nom": "Riz œufs au plat",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet.",
+        "Faire cuire les œufs au plat dans l’huile puis les déposer sur le riz."
+      ]
+    },
+    {
+      "nom": "Riz poulet curry",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "lait_coco",
+          "quantite": 80
+        },
+        {
+          "id": "curry",
+          "quantite": 3
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet.",
+        "Faire revenir le poulet en dés dans l’huile, ajouter le curry et le lait de coco, puis laisser mijoter jusqu’à ce que le poulet soit cuit. Servir avec le riz."
+      ]
+    },
+    {
+      "nom": "Riz saucisses",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 20,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "saucisse",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Cuire le riz selon le paquet.",
+        "Faire cuire les saucisses à la poêle selon leur taille, en les retournant jusqu’à cuisson complète. Servir avec le riz."
+      ]
+    },
+    {
+      "nom": "Riz poulet brocoli",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "riz_basmati",
+          "quantite": 80
+        },
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "brocoli",
+          "quantite": 150
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire le riz et cuire les fleurettes de brocoli à la vapeur.",
+        "Faire dorer le poulet en dés dans l’huile jusqu’à cuisson complète. Réunir le tout dans l’assiette."
+      ]
+    },
+    {
+      "nom": "Pâtes au thon",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "penne",
+          "quantite": 90
+        },
+        {
+          "id": "thon",
+          "quantite": 120
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet et égoutter le thon.",
+        "Mélanger les pâtes égouttées avec le thon, l’huile et le citron."
+      ]
+    },
+    {
+      "nom": "Pâtes au beurre",
+      "portions": 1,
+      "preparation_min": 1,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "penne",
+          "quantite": 90
+        },
+        {
+          "id": "beurre",
+          "quantite": 15
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet.",
+        "Égoutter et mélanger avec le beurre jusqu’à ce qu’il fonde."
+      ]
+    },
+    {
+      "nom": "Pâtes au jambon",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "penne",
+          "quantite": 90
+        },
+        {
+          "id": "jambon",
+          "quantite": 80
+        },
+        {
+          "id": "beurre",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet et couper le jambon en morceaux.",
+        "Égoutter les pâtes, ajouter le beurre et le jambon puis mélanger."
+      ]
+    },
+    {
+      "nom": "Pâtes au pesto",
+      "portions": 1,
+      "preparation_min": 1,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "penne",
+          "quantite": 90
+        },
+        {
+          "id": "pesto",
+          "quantite": 30
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet en réservant un peu d’eau de cuisson.",
+        "Égoutter puis mélanger avec le pesto et un peu d’eau réservée."
+      ]
+    },
+    {
+      "nom": "Pâtes bolognaises",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "spaghetti",
+          "quantite": 90
+        },
+        {
+          "id": "boeuf_hache",
+          "quantite": 120
+        },
+        {
+          "id": "sauce_tomate",
+          "quantite": 150
+        },
+        {
+          "id": "oignon",
+          "quantite": 40
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet.",
+        "Faire revenir l’oignon émincé et le bœuf haché dans l’huile. Ajouter la sauce tomate et laisser mijoter jusqu’à cuisson complète de la viande. Servir sur les pâtes."
+      ]
+    },
+    {
+      "nom": "Pâtes au saumon et à la crème",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "penne",
+          "quantite": 90
+        },
+        {
+          "id": "saumon",
+          "quantite": 130
+        },
+        {
+          "id": "creme",
+          "quantite": 60
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet.",
+        "Cuire le saumon en morceaux à la poêle, ajouter la crème et le citron, puis mélanger avec les pâtes égouttées."
+      ]
+    },
+    {
+      "nom": "Pâtes au poulet et à la crème",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "penne",
+          "quantite": 90
+        },
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "creme",
+          "quantite": 60
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire les pâtes selon le paquet.",
+        "Faire dorer le poulet en dés dans l’huile jusqu’à cuisson complète. Ajouter la crème, chauffer doucement puis mélanger aux pâtes."
+      ]
+    },
+    {
+      "nom": "Coquillettes jambon-fromage",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "coquillettes",
+          "quantite": 90
+        },
+        {
+          "id": "jambon",
+          "quantite": 80
+        },
+        {
+          "id": "emmental",
+          "quantite": 30
+        },
+        {
+          "id": "beurre",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Cuire les coquillettes selon le paquet.",
+        "Égoutter, ajouter le beurre, le jambon coupé et l’emmental râpé. Mélanger pour faire fondre le fromage."
+      ]
+    },
+    {
+      "nom": "Steak haché pommes de terre",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "boeuf_hache",
+          "quantite": 150
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 250
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Couper les pommes de terre en petits dés et les faire dorer à la poêle avec la majeure partie de l’huile jusqu’à tendreté.",
+        "Former un steak avec le bœuf haché et le cuire à cœur dans le reste d’huile. Servir ensemble."
+      ]
+    },
+    {
+      "nom": "Steak haché frites",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "boeuf_hache",
+          "quantite": 150
+        },
+        {
+          "id": "frites",
+          "quantite": 200
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire les frites au four selon le paquet.",
+        "Former un steak avec le bœuf haché et le cuire à cœur dans l’huile. Servir avec les frites."
+      ]
+    },
+    {
+      "nom": "Poulet pommes de terre au four",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 35,
+      "ingredients": [
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 250
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 10
+        },
+        {
+          "id": "herbes_provence",
+          "quantite": 2
+        }
+      ],
+      "etapes": [
+        "Préchauffer le four à 200 °C. Couper les pommes de terre en petits morceaux, mélanger avec l’huile et les herbes puis enfourner.",
+        "Après 15 minutes, ajouter le blanc de poulet. Poursuivre la cuisson jusqu’à ce que les pommes de terre soient tendres et le poulet cuit à cœur."
+      ]
+    },
+    {
+      "nom": "Saucisses purée",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "saucisse",
+          "quantite": 2
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 250
+        },
+        {
+          "id": "lait",
+          "quantite": 60
+        },
+        {
+          "id": "beurre",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Éplucher et couper les pommes de terre, les cuire à l’eau jusqu’à tendreté puis les écraser avec le lait chaud et le beurre.",
+        "Cuire les saucisses à la poêle jusqu’à cuisson complète. Servir avec la purée."
+      ]
+    },
+    {
+      "nom": "Pommes de terre sautées aux œufs",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 20,
+      "ingredients": [
+        {
+          "id": "pomme_de_terre",
+          "quantite": 250
+        },
+        {
+          "id": "oeuf",
+          "quantite": 2
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Couper les pommes de terre en petits dés et les faire revenir dans l’huile jusqu’à ce qu’elles soient dorées et tendres.",
+        "Casser les œufs sur les pommes de terre et couvrir jusqu’à cuisson des blancs."
+      ]
+    },
+    {
+      "nom": "Saumon pommes de terre vapeur",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 25,
+      "ingredients": [
+        {
+          "id": "saumon",
+          "quantite": 150
+        },
+        {
+          "id": "pomme_de_terre",
+          "quantite": 250
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Couper les pommes de terre et les cuire à la vapeur jusqu’à tendreté.",
+        "Ajouter le saumon au panier vapeur en fin de cuisson et le cuire jusqu’à ce que sa chair soit opaque et se détache. Servir avec huile et citron."
+      ]
+    },
+    {
+      "nom": "Wrap thon-mayonnaise",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "wrap",
+          "quantite": 1
+        },
+        {
+          "id": "thon",
+          "quantite": 100
+        },
+        {
+          "id": "mayonnaise",
+          "quantite": 20
+        },
+        {
+          "id": "laitue",
+          "quantite": 25
+        }
+      ],
+      "etapes": [
+        "Égoutter le thon et le mélanger à la mayonnaise.",
+        "Garnir la tortilla avec la laitue et le thon, puis rouler."
+      ]
+    },
+    {
+      "nom": "Wrap steak haché",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 8,
+      "ingredients": [
+        {
+          "id": "wrap",
+          "quantite": 1
+        },
+        {
+          "id": "boeuf_hache",
+          "quantite": 120
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        },
+        {
+          "id": "laitue",
+          "quantite": 25
+        },
+        {
+          "id": "emmental",
+          "quantite": 25
+        }
+      ],
+      "etapes": [
+        "Cuire le bœuf haché dans l’huile jusqu’à cuisson complète.",
+        "Garnir la tortilla de laitue, de viande et d’emmental. Replier et rouler."
+      ]
+    },
+    {
+      "nom": "Wrap jambon-fromage",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "wrap",
+          "quantite": 1
+        },
+        {
+          "id": "jambon",
+          "quantite": 80
+        },
+        {
+          "id": "emmental",
+          "quantite": 30
+        },
+        {
+          "id": "laitue",
+          "quantite": 25
+        }
+      ],
+      "etapes": [
+        "Répartir le jambon, le fromage et la laitue sur la tortilla.",
+        "Replier les côtés puis rouler."
+      ]
+    },
+    {
+      "nom": "Sandwich jambon-beurre",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "baguette",
+          "quantite": 120
+        },
+        {
+          "id": "jambon",
+          "quantite": 80
+        },
+        {
+          "id": "beurre",
+          "quantite": 15
+        }
+      ],
+      "etapes": [
+        "Ouvrir la baguette dans la longueur et étaler le beurre.",
+        "Garnir de jambon et refermer."
+      ]
+    },
+    {
+      "nom": "Sandwich thon-crudités",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "baguette",
+          "quantite": 120
+        },
+        {
+          "id": "thon",
+          "quantite": 100
+        },
+        {
+          "id": "mayonnaise",
+          "quantite": 15
+        },
+        {
+          "id": "tomate",
+          "quantite": 60
+        },
+        {
+          "id": "laitue",
+          "quantite": 20
+        }
+      ],
+      "etapes": [
+        "Mélanger le thon égoutté et la mayonnaise. Laver les légumes et couper la tomate.",
+        "Ouvrir la baguette, garnir de laitue, de tomate et de thon puis refermer."
+      ]
+    },
+    {
+      "nom": "Croque-monsieur express",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 7,
+      "ingredients": [
+        {
+          "id": "pain_mie",
+          "quantite": 70
+        },
+        {
+          "id": "jambon",
+          "quantite": 60
+        },
+        {
+          "id": "emmental",
+          "quantite": 35
+        },
+        {
+          "id": "beurre",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Garnir deux tranches de pain de jambon et d’emmental puis beurrer les faces extérieures.",
+        "Faire dorer à la poêle à feu moyen des deux côtés jusqu’à ce que le fromage fonde."
+      ]
+    },
+    {
+      "nom": "Poulet haricots verts",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "haricots_verts",
+          "quantite": 200
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Cuire les haricots verts à l’eau ou à la vapeur jusqu’à tendreté.",
+        "Faire dorer le poulet dans l’huile jusqu’à cuisson complète. Servir avec les haricots."
+      ]
+    },
+    {
+      "nom": "Steak haché haricots verts",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "boeuf_hache",
+          "quantite": 150
+        },
+        {
+          "id": "haricots_verts",
+          "quantite": 200
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        }
+      ],
+      "etapes": [
+        "Cuire les haricots verts à l’eau ou à la vapeur.",
+        "Former un steak avec le bœuf haché et le cuire à cœur dans l’huile. Servir avec les haricots."
+      ]
+    },
+    {
+      "nom": "Saumon brocoli",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 15,
+      "ingredients": [
+        {
+          "id": "saumon",
+          "quantite": 150
+        },
+        {
+          "id": "brocoli",
+          "quantite": 200
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        },
+        {
+          "id": "jus_citron",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Cuire les fleurettes de brocoli à la vapeur.",
+        "Poêler le saumon dans l’huile jusqu’à cuisson complète. Servir avec le brocoli et le citron."
+      ]
+    },
+    {
+      "nom": "Omelette nature",
+      "portions": 1,
+      "preparation_min": 2,
+      "cuisson_min": 5,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "beurre",
+          "quantite": 8
+        },
+        {
+          "id": "sel",
+          "quantite": 0.5
+        }
+      ],
+      "etapes": [
+        "Battre les œufs avec le sel.",
+        "Verser dans une poêle beurrée, cuire à feu moyen puis plier quand les œufs sont pris."
+      ]
+    },
+    {
+      "nom": "Omelette aux champignons",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "oeuf",
+          "quantite": 3
+        },
+        {
+          "id": "champignon",
+          "quantite": 100
+        },
+        {
+          "id": "beurre",
+          "quantite": 10
+        }
+      ],
+      "etapes": [
+        "Émincer les champignons et les faire revenir dans le beurre jusqu’à évaporation de leur eau.",
+        "Battre les œufs, les verser sur les champignons et cuire jusqu’à ce qu’ils soient pris."
+      ]
+    },
+    {
+      "nom": "Semoule poulet",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 12,
+      "ingredients": [
+        {
+          "id": "semoule",
+          "quantite": 80
+        },
+        {
+          "id": "poulet_blanc",
+          "quantite": 150
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 5
+        },
+        {
+          "id": "paprika",
+          "quantite": 2
+        },
+        {
+          "id": "carotte",
+          "quantite": 80
+        }
+      ],
+      "etapes": [
+        "Préparer la semoule selon le paquet.",
+        "Faire revenir le poulet en dés et la carotte coupée finement dans l’huile avec le paprika jusqu’à cuisson complète. Servir avec la semoule."
+      ]
+    },
+    {
+      "nom": "Salade thon-maïs",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "thon",
+          "quantite": 120
+        },
+        {
+          "id": "mais",
+          "quantite": 100
+        },
+        {
+          "id": "tomate",
+          "quantite": 120
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        },
+        {
+          "id": "vinaigre",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Égoutter le thon et le maïs. Laver et couper la tomate.",
+        "Mélanger le tout avec l’huile et le vinaigre."
+      ]
+    },
+    {
+      "nom": "Salade tomate-mozzarella",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "tomate",
+          "quantite": 200
+        },
+        {
+          "id": "mozzarella",
+          "quantite": 100
+        },
+        {
+          "id": "huile_olive",
+          "quantite": 8
+        },
+        {
+          "id": "basilic",
+          "quantite": 3
+        }
+      ],
+      "etapes": [
+        "Laver les tomates et les couper en rondelles avec la mozzarella.",
+        "Disposer dans une assiette, arroser d’huile et parsemer de basilic."
+      ]
+    },
+    {
+      "nom": "Overnight oats aux fruits rouges",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 0,
+      "ingredients": [
+        {
+          "id": "avoine",
+          "quantite": 45
+        },
+        {
+          "id": "skyr",
+          "quantite": 150
+        },
+        {
+          "id": "lait",
+          "quantite": 100
+        },
+        {
+          "id": "fraise",
+          "quantite": 40
+        },
+        {
+          "id": "framboise",
+          "quantite": 30
+        },
+        {
+          "id": "myrtille",
+          "quantite": 30
+        }
+      ],
+      "etapes": [
+        "Mélanger les flocons, le skyr et le lait dans un récipient fermé. Réfrigérer au moins 6 heures.",
+        "Laver les fruits et couper les fraises. Ajouter les fruits au moment de servir."
+      ]
+    },
+    {
+      "nom": "Pancakes banane-avoine",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 10,
+      "ingredients": [
+        {
+          "id": "banane",
+          "quantite": 1
+        },
+        {
+          "id": "oeuf",
+          "quantite": 1
+        },
+        {
+          "id": "avoine",
+          "quantite": 50
+        },
+        {
+          "id": "lait",
+          "quantite": 30
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Écraser la banane puis mélanger avec l’œuf, les flocons et le lait.",
+        "Verser de petites portions dans une poêle huilée. Cuire sur les deux faces jusqu’à ce que les pancakes soient pris."
+      ]
+    },
+    {
+      "nom": "Tartines beurre-confiture",
+      "portions": 1,
+      "preparation_min": 3,
+      "cuisson_min": 2,
+      "ingredients": [
+        {
+          "id": "pain_complet",
+          "quantite": 70
+        },
+        {
+          "id": "beurre",
+          "quantite": 15
+        },
+        {
+          "id": "confiture",
+          "quantite": 25
+        }
+      ],
+      "etapes": [
+        "Griller le pain si souhaité.",
+        "Étaler le beurre et la confiture."
+      ]
+    },
+    {
+      "nom": "Fromage blanc, granola et miel",
+      "portions": 1,
+      "preparation_min": 5,
+      "cuisson_min": 8,
+      "ingredients": [
+        {
+          "id": "fromage_blanc",
+          "quantite": 200
+        },
+        {
+          "id": "avoine",
+          "quantite": 40
+        },
+        {
+          "id": "amandes_effilees",
+          "quantite": 10
+        },
+        {
+          "id": "miel",
+          "quantite": 15
+        },
+        {
+          "id": "huile",
+          "quantite": 5
+        }
+      ],
+      "etapes": [
+        "Mélanger les flocons, les amandes, l’huile et la moitié du miel. Faire dorer à feu doux à la poêle en remuant puis laisser refroidir.",
+        "Verser le fromage blanc dans un bol, ajouter le granola maison et le reste du miel."
+      ]
+    }
+  ]
+}
