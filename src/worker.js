@@ -4,22 +4,22 @@ const cacheName = prefix + build;
 const paths = new Set(
   assets.map((f) => new URL(f, self.registration.scope).href),
 );
-self.addEventListener("install", (event) =>
+self.addEventListener("install", (event) => {
+  // Without this, a new build waits until every open tab is closed.
+  self.skipWaiting();
   event.waitUntil(
-    caches
-      .open(cacheName)
-      .then((cache) =>
-        cache.addAll(
-          assets.map(
-            (f) =>
-              new Request(new URL(f, self.registration.scope), {
-                cache: "reload",
-              }),
-          ),
+    caches.open(cacheName).then((cache) =>
+      cache.addAll(
+        assets.map(
+          (f) =>
+            new Request(new URL(f, self.registration.scope), {
+              cache: "reload",
+            }),
         ),
       ),
-  ),
-);
+    ),
+  );
+});
 self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
