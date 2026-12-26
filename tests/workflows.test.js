@@ -361,8 +361,9 @@ test("New shopping articles create a reusable ingredient and can be unpacked", (
   assert.equal(food.name, "Thé de jardin");
   assert.equal(food.kcal, null);
   checkItem(s, day, { ...extra, key: extra.id });
-  unpack(s, day, new Map([[extra.id, { qty: 2, place: s.settings.places[0] }]]));
+  unpack(s, day, new Map([[extra.id, { qty: 2, place: s.settings.places[0], until: next }]]));
   assert.equal(s.lots[0].food, food.id);
+  assert.equal(s.lots[0].until, next);
   validate(s);
 });
 

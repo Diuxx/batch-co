@@ -310,8 +310,8 @@ export function checkItem(s, week, row) {
 }
 export function unpack(s, week, items) {
   for (const c of s.cart.filter((c) => c.week === week)) {
-    const { qty, place } = items.get(c.key);
-    if (c.food) s.lots.push({ id: id(), food: c.food, qty, place, until: "" });
+    const { qty, place, until = "" } = items.get(c.key);
+    if (c.food) s.lots.push({ id: id(), food: c.food, qty, place, until });
     s.extras = s.extras.filter((e) => e.id !== c.key);
   }
   s.cart = s.cart.filter((c) => c.week !== week);

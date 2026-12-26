@@ -172,6 +172,9 @@ function linkSolo(form, solo) {
   form.elements.solo.onchange = total.oninput;
 }
 
+// Anses reports that less than three days is often recommended for cooked dishes.
+const fridgeDays = 2;
+
 // Portions picked in the open recipe apply to that recipe only.
 const chosenPortions = (el) =>
   Number(el.closest("dialog").querySelector("form").elements.count.value);
@@ -311,7 +314,8 @@ export function mealActions(ctx) {
       row(
         number("Poids final en g · facultatif", "grams", "", true),
         select("Emplacement", "place", s.settings.places),
-      );
+      ) +
+      `<div class="until-field">${day("À consommer jusqu’au · facultatif", "", "until", true)}${button("suggestUntil", `${fridgeDays} jours au frigo`)}</div>`;
     const form = modal(
       dish.name,
       fields +
@@ -322,8 +326,12 @@ export function mealActions(ctx) {
           "missing",
         ) +
         (combine ? parts(m.total, m.mine) : ""),
-      (v, form) =>
-        commit((s) => {
+      (v, form) => {
+        requireThat(
+          !v.until || v.until >= v.date,
+          "La date limite précède la préparation.",
+        );
+        return commit((s) => {
           const current = b
             ? find(s.batches, b.id)
             : newBatch(s, recipe, v.date, +v.count);
@@ -331,12 +339,14 @@ export function mealActions(ctx) {
             date: v.date,
             count: +v.count,
             place: v.place,
+            until: v.until,
             grams: optional(v.grams),
             lines: readLines(s, form),
           });
           cook(s, current, !!v.missing);
           if (combine) serve(s, find(s.meals, m.id), +v.total, +v.mine);
-        }),
+        });
+      },
       combine ? "Cuisiné et servi" : "Confirmer la préparation",
     );
     if (combine) linkSolo(form, s.settings.people === 1 && m.total === m.mine);
@@ -370,6 +380,12 @@ export function mealActions(ctx) {
       schedule(ui.date, "Soir", "recipe/" + key, "", "", chosenPortions(el)),
     cookRecipe: (key, el) =>
       prepare(find(state().recipes, key), null, false, chosenPortions(el)),
+    suggestUntil(_, el) {
+      const { date, until } = el.closest("form").elements;
+      requireThat(date.value, "Indique d’abord la date de préparation.");
+      until.value = add(date.value, fridgeDays);
+      until.dispatchEvent(new Event("change", { bubbles: true }));
+    },
     cook: (key) => prepare(null, find(state().meals, key), false),
     combined: (key) => prepare(null, find(state().meals, key), true),
     meal(key) {
