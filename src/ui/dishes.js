@@ -16,6 +16,7 @@ import {
   free,
   requireThat,
   round,
+  unreserved,
 } from "../core/model.js";
 import {
   input,
@@ -314,9 +315,11 @@ export function dishes(ctx) {
       const ingredients = lines
         .map((l) => {
           const f = find(s.foods, l.food),
-            have = available(s, f.id);
-          const missing = Math.max(0, l.qty - have);
-          return `<li class="need"><span class="nz-row-copy"><strong>${esc(f.name)}</strong><small>En stock · ${qty(have, f.unit)}${missing ? " · manque " + qty(missing, f.unit) : ""}</small></span><span class="nz-row-amount">${qty(l.qty, f.unit)}</span></li>`;
+            have = available(s, f.id),
+            spare = unreserved(s, f.id);
+          const reserved = round(have - spare);
+          const missing = round(Math.max(0, l.qty - spare));
+          return `<li class="need"><span class="nz-row-copy"><strong>${esc(f.name)}</strong><small>En stock · ${qty(have, f.unit)}${reserved ? " · réservé " + qty(reserved, f.unit) : ""}${missing ? " · manque " + qty(missing, f.unit) : ""}</small></span><span class="nz-row-amount">${qty(l.qty, f.unit)}</span></li>`;
         })
         .join("");
       const steps = r.steps
