@@ -525,7 +525,6 @@ Object.assign(
   reminders.actions,
   account,
 );
-document.querySelector("#brand-mark").innerHTML = icon("CookingPot");
 document.querySelector("[data-theme-moon]").innerHTML = icon("Moon");
 document.querySelector("[data-theme-sun]").innerHTML = icon("Sun");
 window.nicolabzTheme.initializeToggle(

@@ -31,6 +31,7 @@ Business rules, storage and French labels stay in the application.
 | Save bar | No offset above the mobile navigation. |
 | Combobox | The list is clipped in a scrolling dialog. Web Awesome's popup positions it. |
 | Navigation list | No danger variant for an item. |
+| Brand mark | No variant without a tile for an illustrated or animated logo. |
 | Check toggle | Only the control is clickable, not the full row. |
 
 ## Now covered by the design system
