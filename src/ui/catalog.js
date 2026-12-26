@@ -113,7 +113,7 @@ export function recipes(s, ui) {
       "Recettes",
       button("go", "Ingrédients", "ingredients") +
         button("importRecipes", "Importer") +
-        primary("editRecipe", icon("BookOpen") + " Créer une recette"),
+        primary("editRecipe", icon("Plus") + " Créer une recette"),
       "Recettes de départ et calories indicatives · ajuste les valeurs dans Ingrédients.",
     ) +
     `<div class="catalog-filters">${search("Rechercher un plat ou un ingrédient", ui.query)}${chips("filter", "Filtrer les recettes", recipeFilters, ui.filter)}</div>` +
@@ -161,7 +161,7 @@ export function ingredients(s, ui) {
   const missing = missingFoods(s.foods).length;
   return (
     button("go", icon("ChevronLeft") + " Recettes", "recettes", "plain back") +
-    head("Ingrédients", primary("food", icon("Pencil") + " Créer")) +
+    head("Ingrédients", primary("food", icon("Plus") + " Créer")) +
     catalogOffer(
       missing,
       "Compléter le catalogue",
@@ -248,7 +248,7 @@ export function reserves(s, ui) {
     head(
       "Mes réserves",
       button("food", "Créer un ingrédient") +
-        primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
+        primary("lot", icon("Plus") + " Ajouter un aliment"),
     ) +
     `<div class="catalog-filters">${search("Rechercher un plat ou un ingrédient", ui.query)}</div>` +
     '<div id="results" class="nz-panel-stack">' +

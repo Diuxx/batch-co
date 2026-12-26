@@ -423,7 +423,7 @@ test("Ingredient deletion is offered in the dialog actions only when editing", (
   assert.match(dialog.extra, /data-action="deleteFood"/);
 });
 
-test("Day shortcuts plan custom meals in the selected slot", async () => {
+test("Custom meals chosen from a day keep the selected slot", async () => {
   const s = initial();
   let dialog;
   const ui = { date: day };
@@ -439,12 +439,14 @@ test("Day shortcuts plan custom meals in the selected slot", async () => {
     commit: (change) => change(s),
     actions: navigation,
   });
-  actions.addFreeMeal(day + "/Matin");
+  actions.addMeal(day + "/Matin");
+  actions.selectMeal("Repas libre");
   assert.equal(dialog.title, "Repas libre");
   await dialog.save({
     date: day, slot: "Matin", name: "Petit-déjeuner", total: "2", mine: "1", kcal: "",
   });
-  actions.addOutsideMeal(next + "/Soir");
+  actions.addMeal(next + "/Soir");
+  actions.selectMeal("Repas à l’extérieur");
   assert.equal(dialog.title, "Repas à l’extérieur");
   assert.match(dialog.body, /value="Repas à l’extérieur"/);
   await dialog.save({
@@ -459,10 +461,6 @@ test("Day shortcuts plan custom meals in the selected slot", async () => {
       { date: next, slot: "Soir", name: "Repas à l’extérieur", kcal: 450, done: false },
     ],
   );
-  actions.addDayMeal(day + "/Midi");
-  assert.equal(ui.mealSelection.includeCustom, false);
-  actions.addMeal(day + "/Midi");
-  assert.equal(ui.mealSelection.includeCustom, true);
 });
 test("Meal selection preserves the planning context", async () => {
   const s = initial();
@@ -480,7 +478,7 @@ test("Meal selection preserves the planning context", async () => {
     actions: { go: (view) => { destination = view; } },
   });
   actions.addMeal(next + "/Soir");
-  assert.match(destination, /^choisir-repas\/\d{4}-\d{2}-\d{2}\/Soir\/\/1\/semaine$/);
+  assert.match(destination, /^choisir-repas\/\d{4}-\d{2}-\d{2}\/Soir\/\/semaine$/);
   actions.selectMeal("recipe/" + s.recipes[0].id);
   await save({ date: next, slot: "Soir", count: "2", total: "2", mine: "1", reuse: "Garder en réserve" });
   assert.equal(s.meals[0].date, next);
