@@ -12,6 +12,8 @@ function product(item) {
       <input type="checkbox" class="nz-checkbox" aria-label="Sélectionner ${name}"></label>
     <label class="storage-amount"><input type="number" inputmode="decimal" min="0.000001" max="100000000" step="any" required
       name="${item.key}" value="${item.qty}" aria-label="Quantité de ${name} en ${esc(item.unit)}">${esc(item.unit)}</label>
+    <label class="storage-until"><span>Date facultative</span><input type="date" min="1900-01-01" max="2199-12-31"
+      name="until:${item.key}" aria-label="Date de péremption de ${name}, facultative"></label>
   </div>`;
 }
 
@@ -44,7 +46,11 @@ export function openStorage({ state, modal, commit }, week) {
     const entries = new Map(
       basket.map(({ key }) => [
         key,
-        { qty: Number(values[key]), place: draft.place(key) },
+        {
+          qty: Number(values[key]),
+          place: draft.place(key),
+          until: values["until:" + key],
+        },
       ]),
     );
     return commit((s) => unpack(s, week, entries));
@@ -128,6 +134,8 @@ export function openStorage({ state, modal, commit }, week) {
       group.map((row) => row.dataset.product),
       place,
     );
+    // Destinations are lost with the dialog, like any other input.
+    form.dispatchEvent(new Event("change", { bubbles: true }));
     render();
   }
 

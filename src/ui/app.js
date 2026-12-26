@@ -74,6 +74,8 @@ const main = document.querySelector("main"),
   notice = document.querySelector("#notice");
 // Page on screen, with the page it returns to when it has one.
 let shown = {};
+// The open dialog holds input that closing it would lose.
+let unsaved = false;
 let busy = false,
   weightChart,
   calorieChart;
@@ -126,6 +128,40 @@ async function run(task) {
 function close() {
   if (dialog.open) dialog.close();
 }
+async function dismiss() {
+  if (
+    unsaved &&
+    !(await askDanger(
+      "Fermer sans enregistrer ?",
+      "Les modifications seront perdues.",
+      "Fermer",
+    ))
+  )
+    return;
+  close();
+}
+function markUnsaved() {
+  if (dialog.querySelector('[type="submit"]')) unsaved = true;
+}
+dialog.addEventListener("input", markUnsaved);
+dialog.addEventListener("change", markUnsaved);
+dialog.addEventListener("click", (event) => {
+  if (
+    event.target.closest(
+      '[data-action="removeLine"], [data-action="removeTime"]',
+    )
+  )
+    markUnsaved();
+});
+dialog.addEventListener("cancel", (event) => {
+  // A file field also emits this event, which bubbles.
+  if (event.target !== dialog || !unsaved) return;
+  event.preventDefault();
+  dismiss().catch(report);
+});
+dialog.addEventListener("close", () => {
+  unsaved = false;
+});
 /**
  * Fills and opens the shared dialog. `footer` replaces the default Cancel and
  * Save actions; `extra` adds a secondary action before them.
@@ -144,11 +180,12 @@ function modal(
       `<button class="nz-button nz-button-primary" type="submit" form="dialog-form">${label}</button>`
     : footer;
   dialog.innerHTML =
-    `<div class="nz-dialog-header"><h2 id="dialog-title" tabindex="-1" autofocus>${heading}</h2>${round("close", "X", "", "Fermer")}</div>` +
+    `<div class="nz-dialog-header"><h2 id="dialog-title" tabindex="-1" autofocus>${heading}</h2>${round("dismiss", "X", "", "Fermer")}</div>` +
     `<form class="nz-form-panel" id="dialog-form">${body}<div class="nz-alert nz-alert-error" role="alert"></div></form>` +
     (actions ? `<footer class="nz-dialog-actions">${actions}</footer>` : "");
   const form = dialog.querySelector("form");
   initFields(form);
+  unsaved = false;
   form.onsubmit = (e) => {
     e.preventDefault();
     if (save)
@@ -389,15 +426,6 @@ function render() {
       bindResults(view);
     });
   }
-  if (
-    view === "jour" &&
-    !ui.offline &&
-    !ui.nicknameAsked &&
-    !state().settings.nickname
-  ) {
-    ui.nicknameAsked = true;
-    actions.nickname();
-  }
   reminders.schedule();
 }
 async function commit(change, date, photo) {
@@ -479,6 +507,7 @@ const actions = {
     bar.scrollIntoView({ block: "nearest" });
   },
   close,
+  dismiss,
   go,
   shift: (n) => setDate(add(ui.date, +n)),
   date: openCalendar,
@@ -564,6 +593,7 @@ document.addEventListener("click", (e) => {
     ui.offline &&
     ![
       "close",
+      "dismiss",
       "account",
       "guest",
       "connect",

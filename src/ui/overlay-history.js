@@ -47,7 +47,10 @@ function onPopState() {
   }
   owned = false;
   // The last dialog is on top. Any dialog below it stays open.
-  dialogs.findLast((dialog) => dialog.open)?.close();
+  const top = dialogs.findLast((dialog) => dialog.open);
+  // Same path as Escape, so that a dialog can hold back to protect its input.
+  if (top?.dispatchEvent(new Event("cancel", { cancelable: true })))
+    top.close();
   if (isOpen()) overlayOpened();
 }
 

@@ -50,7 +50,6 @@ export function profile(ctx) {
       views: {},
       mealSelection: null,
       recipeEdit: null,
-      nicknameAsked: sessionStorage.getItem("batch:nickname:" + key) === "seen",
       logoutPending: !!localStorage.getItem(pendingLogout),
       date:
         location.hash === "#courses" || offline
@@ -260,11 +259,6 @@ export function profile(ctx) {
       }
     },
     account,
-    nickname() {
-      // Dismissal is a tab preference. Only submitting changes the profile.
-      sessionStorage.setItem("batch:nickname:" + ui.key, "seen");
-      modal("Choisis ton pseudo", nicknameField(), saveNickname);
-    },
     connect,
     login() {
       location.assign(api.loginUrl(location.href));
