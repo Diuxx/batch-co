@@ -22,6 +22,7 @@ Business rules, storage and French labels stay in the application.
 | Sortable rows and destination tiles | [storage.js](src/ui/storage.js), `.storage-row`, `.place-tiles`, `.place-tile` | Drag handle, multiple selection and drop targets that also work by touch and keyboard. |
 | Numbered steps | `.steps` | Ordered list with number markers. |
 | Animated seasonal background | [src/ui/background](src/ui/background/), `#background` | Canvas scenes for the seasons and events, ported from Cortex. Both applications now hold a copy of the calendar and drawings. |
+| Animated scene card | [landscape.js](src/ui/landscape.js), `.landscape`, `.day-scene` | `.nz-scene` with the Pécule landscape: swaying trees, flying birds and a sun that follows a progress value. The shared `landscape.svg` is static. Pécule and Batch & Co now hold a copy of the animations. |
 | Illustrated profile card | [settings.js](src/ui/settings.js), `.profile-card` | Action card with a decorative image. |
 
 ## Gaps in existing components

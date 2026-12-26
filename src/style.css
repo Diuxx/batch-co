@@ -728,6 +728,168 @@ form.nz-form-panel {
   }
 }
 
+/* Daily summary: the landscape of Pécule, whose sun follows the energy intake. */
+.day-scene .nz-panel-header h2 .nz-icon {
+  color: var(--color-scene-accent);
+}
+.day-scene .nz-panel-header h2,
+.day-scene .nz-round-button {
+  color: inherit;
+}
+.day-scene :is(.nz-button, .nz-round-button:hover) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-scene-text) 14%, transparent);
+  color: inherit;
+}
+.day-scene .nz-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-scene-text) 22%, transparent);
+}
+.day-scene .nz-scene-value {
+  margin-bottom: 0;
+}
+.day-status {
+  margin: 0;
+  color: var(--color-scene-text-secondary);
+  font-size: 14px;
+}
+.day-scene .nz-scene-metrics {
+  margin-bottom: var(--space-4);
+}
+.landscape {
+  inset-block-end: auto;
+  width: min(82%, 460px);
+  height: auto;
+  aspect-ratio: 400 / 210;
+}
+.landscape .sun {
+  fill: var(--color-scene-sun);
+}
+.landscape .sun-halo {
+  opacity: 0.22;
+}
+.landscape .sun-forecast {
+  fill: none;
+  stroke: var(--color-scene-accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+}
+.landscape .hill-1 {
+  fill: var(--color-scene-hill1);
+}
+.landscape .hill-2 {
+  fill: var(--color-scene-hill2);
+}
+.landscape .hill-3 {
+  fill: var(--color-scene-hill3);
+}
+.landscape .hill-4 {
+  fill: var(--color-scene-hill4);
+}
+.landscape .trees {
+  fill: var(--color-scene-trees);
+}
+.landscape .birds {
+  fill: none;
+  stroke: var(--color-scene-birds);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* Only transforms are animated, so browsers can run the scenery off the main thread. */
+@media (prefers-reduced-motion: no-preference) {
+  .landscape :is(.tree, .bird, .bird-drift, .wing) {
+    will-change: transform;
+    animation: 7s ease-in-out var(--scene-time, 0s) infinite;
+  }
+  .landscape .tree {
+    animation-name: tree-sway;
+    /* The offset grows along the slope, so gusts travel through the forest. */
+    animation-delay: calc(var(--scene-time, 0s) - 7s + var(--tree) * 0.13s);
+  }
+  .landscape .bird {
+    animation-name: bird-roam;
+    animation-duration: 38s;
+  }
+  .landscape .bird-drift {
+    animation-name: bird-drift;
+    animation-duration: 11s;
+  }
+  .landscape .wing {
+    --wing-side: 1;
+    animation-name: wing-flap;
+    animation-duration: 3.4s;
+  }
+  .landscape .wing-right {
+    --wing-side: -1;
+  }
+  .landscape .bird + .bird {
+    animation-duration: 47s;
+  }
+  .landscape .bird + .bird .bird-drift {
+    animation-duration: 8.5s;
+  }
+  .landscape .bird + .bird .wing {
+    animation-duration: 2.9s;
+  }
+}
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  20% {
+    transform: skewX(-9deg);
+  }
+  34% {
+    transform: skewX(-4deg);
+  }
+  50% {
+    transform: skewX(-11deg);
+  }
+  78% {
+    transform: skewX(3deg);
+  }
+}
+/* The range keeps the birds clear of the trends button on the right. */
+@keyframes bird-roam {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(105px);
+  }
+  80% {
+    transform: translateX(-75px);
+  }
+}
+@keyframes bird-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-22px);
+  }
+  70% {
+    transform: translateY(9px);
+  }
+}
+/* A few wing beats followed by a glide. */
+@keyframes wing-flap {
+  0%,
+  16%,
+  32%,
+  48%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8%,
+  24%,
+  40% {
+    transform: rotate(calc(var(--wing-side) * -38deg));
+  }
+}
+
 /* Hydration: one glass per 25 cl. */
 .water-glasses {
   display: grid;
