@@ -786,6 +786,77 @@ form.nz-form-panel {
   margin-top: 0;
 }
 
+/* Animated brand pot, drawn in icon.svg. */
+.nz-brand .nz-brand-mark {
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+.nz-brand-mark svg {
+  width: 100%;
+  overflow: visible;
+}
+:is(.pot-body, .pot-lid) {
+  fill: var(--color-focus);
+}
+.pot-handles {
+  stroke: var(--color-focus);
+}
+.pot-soup {
+  fill: var(--color-data3);
+}
+.pot-steam {
+  stroke: var(--color-text-secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pot-lid {
+    transform-origin: 24px 22px;
+    animation: pot-simmer 4s ease-in-out infinite;
+  }
+  .pot-steam path {
+    animation: pot-steam 4s ease-in-out infinite;
+  }
+  .pot-steam path:last-child {
+    animation-delay: 0.5s;
+  }
+}
+@keyframes pot-simmer {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+  14% {
+    transform: translateY(-1px) rotate(4deg);
+  }
+  22% {
+    transform: translateY(-3.5px) rotate(6deg);
+  }
+  31% {
+    transform: translateY(-1px) rotate(-3deg);
+  }
+}
+@keyframes pot-steam {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  30%,
+  50% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* Draggable rows and their destinations. */
 .storage {
   display: grid;

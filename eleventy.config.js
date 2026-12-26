@@ -8,6 +8,7 @@ export default function (config) {
     config.addPassthroughCopy({ ["src/catalog/" + image]: image });
   for (const file of [
     "manifest.json",
+    "icon.svg",
     "icon-192.png",
     "icon-512.png",
     "icon-maskable-512.png",
@@ -37,6 +38,7 @@ export default function (config) {
       "app.css",
       "theme.js",
       "manifest.json",
+      "icon.svg",
       "icon-192.png",
       "icon-512.png",
       "icon-maskable-512.png",

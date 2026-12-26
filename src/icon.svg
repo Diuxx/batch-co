@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<g class="pot-steam" fill="none" stroke="#8aa597" stroke-width="2.4" stroke-linecap="round"><path d="M15 11q-2.5-2.5 0-5t0-5"/><path d="M33 11q-2.5-2.5 0-5t0-5"/></g>
+<g class="pot-handles" fill="none" stroke="#2f7a5c" stroke-width="3.5" stroke-linecap="round"><path d="M9 28H6.5a3 3 0 0 0 0 6H9M39 28h2.5a3 3 0 0 1 0 6H39"/></g>
+<path class="pot-soup" fill="#dbab65" d="M10 25q0-3.5 3.5-3.5h21q3.5 0 3.5 3.5v3H10Z"/>
+<path class="pot-body" fill="#2f7a5c" d="M8 25.5h32V36q0 10-10 10H18Q8 46 8 36Z"/>
+<path class="pot-shine" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" d="M13 31v5q0 3.5 2.5 4.8"/>
+<g class="pot-lid" fill="#2f7a5c"><circle cx="24" cy="9.5" r="2.7"/><path d="M9.5 21Q9.5 11.5 24 11.5T38.5 21Z"/><rect x="7" y="18.8" width="34" height="3.4" rx="1.7"/></g>
+</svg>
