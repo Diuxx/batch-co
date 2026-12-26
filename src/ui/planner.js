@@ -1,4 +1,5 @@
 import { hydrationPanel } from "./hydration.js";
+import { landscape } from "./landscape.js";
 import { recipeCover } from "./photos.js";
 import {
   slots,
@@ -173,51 +174,67 @@ export function balance(info) {
   }
   return results.join("<br>");
 }
+const weighing = (weight) =>
+  weight
+    ? ["Poids · " + fmt(weight.date), num(weight.kg) + " kg"]
+    : ["Poids", "Aucune pesée"];
+function dayStatus(info, date) {
+  if (info.valid) return "Journée complète<br>" + balance(info);
+  if (info.closed) return "Bilan indisponible · valeurs manquantes";
+  if (date < dateKey()) return "Journée non confirmée";
+  const left = Math.round(info.goals.target - info.actual);
+  if (!info.goals.target || info.partial) return "";
+  if (!left) return "Cible atteinte";
+  return left > 0
+    ? "Encore " + kcal(left) + " jusqu’à la cible"
+    : kcal(-left) + " au-dessus de la cible";
+}
+function dayScene(info, date, { weighing, trends, actions }) {
+  const { target } = info.goals;
+  // Without a target, the sun follows the share of the projection already eaten.
+  const progress = (n) => Math.min(1, n / (target || info.forecast || 1));
+  const status = dayStatus(info, date);
+  const metrics = [
+    [
+      "Projection" + (info.forecastPartial ? " (partielle)" : ""),
+      kcal(info.forecast),
+    ],
+    target && ["Cible", kcal(target)],
+    weighing,
+  ].filter(Boolean);
+  return `<section class="nz-scene day-scene">
+    ${landscape(progress(info.actual), progress(info.forecast))}
+    <div class="nz-panel-header"><h2>${icon("Flame")} Bilan du jour</h2>${trends}</div>
+    <p class="nz-scene-label">Calories enregistrées</p>
+    <p class="nz-scene-value">${kcal(info.actual)}</p>
+    ${info.partial ? `<span class="nz-scene-level">Total partiel</span>` : ""}
+    ${status ? `<p class="day-status">${status}</p>` : ""}
+    <dl class="nz-scene-metrics">${metrics.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+    ${actions}</section>`;
+}
 export function today(s, ui) {
   const d = ui.date,
     info = summary(s, d),
     target = info.goals.target,
     closed = info.closed;
-  const percent = (n) => Math.min(100, (n / target) * 100);
-  const bar = target
-    ? `<div class="nz-progress nz-progress-dual" role="progressbar"
-        aria-label="Progression vers la cible" aria-valuemin="0" aria-valuemax="100"
-        aria-valuenow="${Math.round(percent(info.actual))}"
-        aria-valuetext="${kcal(info.actual)} enregistrées, projection ${kcal(info.forecast)}, cible ${kcal(target)}"
-        style="--nz-progress-value:${percent(info.actual)}%; --nz-progress-forecast:${percent(info.forecast)}%">
-        <span class="nz-progress-forecast" aria-hidden="true"></span>
-        <span class="nz-progress-fill" aria-hidden="true"></span>
-      </div>`
-    : "";
   const weight = s.weights
     .filter((w) => w.date <= d)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
-  const status = info.valid
-    ? "Journée complète<br>" + balance(info)
-    : closed
-      ? "Bilan indisponible · valeurs manquantes"
-      : d < dateKey()
-        ? "Journée non confirmée"
-        : "";
-  const forecast =
-    "Projection · " +
-    kcal(info.forecast) +
-    (info.forecastPartial ? " (partielle)" : "") +
-    (target ? " · cible " + kcal(target) : "");
-  const calories = s.settings.nutrition
-    ? `<p class="figure"><strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}</p>${bar}<p class="nz-kpi-caption">${forecast}</p>${status ? `<p>${status}</p>` : ""}`
-    : "";
-  const weighing = weight
-    ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date)
-    : "Aucune pesée à cette date";
-  const overview =
-    s.settings.nutrition || s.settings.weight
-      ? panel(
-          icon(s.settings.nutrition ? "Flame" : "Scale") + " Bilan du jour",
-          `${calories}${s.settings.weight ? `<p class="nz-kpi-caption">${weighing}</p>` : ""}<div class="nz-control-row">${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition && d <= dateKey() ? button("complete", s.complete.includes(d) ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div>`,
-          round("go", "ChartLine", "tendances", "Voir les tendances"),
-        )
-      : "";
+  const actions = `<div class="nz-control-row">${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition && d <= dateKey() ? button("complete", closed ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div>`;
+  const trends = round("go", "ChartLine", "tendances", "Voir les tendances");
+  let overview = "";
+  if (s.settings.nutrition)
+    overview = dayScene(info, d, {
+      weighing: s.settings.weight && weighing(weight),
+      trends,
+      actions,
+    });
+  else if (s.settings.weight)
+    overview = panel(
+      icon("Scale") + " Bilan du jour",
+      `<p class="nz-kpi-caption">${weight ? weighing(weight).join(" · ") : "Aucune pesée à cette date"}</p>${actions}`,
+      trends,
+    );
   const meals = s.meals.filter((m) => m.date === d);
   const next = slots.flatMap((slot) =>
     meals.filter((m) => m.slot === slot && isPending(m)),
