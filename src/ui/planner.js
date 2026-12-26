@@ -26,7 +26,6 @@ import {
   dates,
   fmt,
   head,
-  small,
   round,
   panel,
 } from "./components.js";
@@ -235,14 +234,13 @@ export function today(s, ui) {
               (next === m ? primary("meal", "Confirmer le repas", m.id) : ""),
           )
           .join(""),
-        small("addDayMeal", "Utensils", d + "/" + slot, "Ajouter un repas") +
-          small("addFreeMeal", "Pencil", d + "/" + slot, "Repas libre") +
-          small(
-            "addOutsideMeal",
-            "Store",
-            d + "/" + slot,
-            "Repas à l’extérieur",
-          ),
+        button(
+          "addMeal",
+          icon("Plus") + " Ajouter",
+          d + "/" + slot,
+          "",
+          "Ajouter · " + titles[i],
+        ),
       ),
     )
     .join("");

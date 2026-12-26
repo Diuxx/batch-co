@@ -52,21 +52,14 @@ import { filterItems, searchMatcher } from "./combobox.js";
 import { recipeCover, loadCover } from "./photos.js";
 import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
 
-function mealChoices(
-  s,
-  { date, replace, includeCustom },
-  filter = "",
-  count,
-  query = "",
-) {
+function mealChoices(s, { date, replace }, filter = "", count, query = "") {
   const replacedBatch = s.meals.find((m) => m.id === replace)?.batch;
-  const custom =
-    includeCustom && !filter
-      ? [
-          ["Repas libre", "Repas libre"],
-          ["Repas à l’extérieur", "Repas à l’extérieur"],
-        ]
-      : [];
+  const custom = !filter
+    ? [
+        ["Repas libre", "Repas libre"],
+        ["Repas à l’extérieur", "Repas à l’extérieur"],
+      ]
+    : [];
   const matchesQuery = searchMatcher(query);
   const batches = (filter ? [] : s.batches)
     .filter((b) => {
@@ -271,12 +264,11 @@ export function mealActions(ctx) {
           e.target.value !== "Choisir un créneau");
     linkSolo(form, people === 1 && total === 1);
   }
-  function pick(date, slot, replace = "", includeCustom = true) {
+  function pick(date, slot, replace = "") {
     ui.mealSelection = {
       date,
       slot,
       replace,
-      includeCustom,
       origin: ctx.current(),
     };
     ui.query = "";
@@ -284,7 +276,7 @@ export function mealActions(ctx) {
     const { origin, ...rest } = ui.mealSelection;
     actions.go(
       "choisir-repas/" +
-        [rest.date, rest.slot, rest.replace, rest.includeCustom ? 1 : 0, origin]
+        [rest.date, rest.slot, rest.replace, origin]
           .map((part) => encodeURIComponent(part ?? ""))
           .join("/"),
     );
@@ -351,7 +343,6 @@ export function mealActions(ctx) {
   }
   return {
     addMeal: (key) => pick(...key.split("/")),
-    addDayMeal: (key) => pick(...key.split("/"), "", false),
     cancelMealSelection() {
       const origin = ui.mealSelection?.origin ?? "semaine";
       ui.mealSelection = null;
@@ -374,8 +365,6 @@ export function mealActions(ctx) {
         selection.origin,
       );
     },
-    addFreeMeal: (key) => schedule(...key.split("/"), "Repas libre"),
-    addOutsideMeal: (key) => schedule(...key.split("/"), "Repas à l’extérieur"),
     planBatch: (key) => schedule(ui.date, "Midi", "batch/" + key),
     planRecipe: (key, el) =>
       schedule(ui.date, "Soir", "recipe/" + key, "", "", chosenPortions(el)),

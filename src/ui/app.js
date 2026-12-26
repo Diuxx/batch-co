@@ -172,18 +172,16 @@ function current() {
   if (route === "choisir-repas" && !ui.mealSelection) restoreMealSelection();
   return Object.hasOwn(pages, route) ? route : "jour";
 }
-// The meal choice is encoded in the URL as date/slot/replace/includeCustom/origin.
+// The meal choice is encoded in the URL as date/slot/replace/origin.
 function restoreMealSelection() {
   const parts = location.hash.slice(1).split("/").slice(1);
-  if (parts.length !== 5) return;
-  const [date, slot, replace, includeCustom, origin] =
-    parts.map(decodeURIComponent);
+  if (parts.length !== 4) return;
+  const [date, slot, replace, origin] = parts.map(decodeURIComponent);
   if (!date || !slot) return;
   ui.mealSelection = {
     date,
     slot,
     replace,
-    includeCustom: includeCustom === "1",
     origin: origin || "semaine",
   };
 }
