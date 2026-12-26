@@ -47,6 +47,7 @@ export function profile(ctx) {
         key.startsWith("user:") && !offline && session.driveConnected,
       query: "",
       filter: "",
+      views: {},
       mealSelection: null,
       recipeEdit: null,
       nicknameAsked: sessionStorage.getItem("batch:nickname:" + key) === "seen",

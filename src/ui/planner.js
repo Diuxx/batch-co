@@ -137,7 +137,7 @@ export function week(s, ui) {
   return (
     head(
       "Ma semaine",
-      dates(start),
+      button("thisWeek", "Aujourd’hui") + dates(start),
       meals.length + " repas au planning · " + cooking + " préparations",
     ) +
     '<section class="planner" style="--columns:' +

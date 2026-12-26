@@ -1,4 +1,5 @@
 import { esc } from "./components.js";
+import { overlayOpened } from "./overlay-history.js";
 
 /**
  * Asks a question in a small dialog and resolves with the chosen value, or null
@@ -15,6 +16,7 @@ export function choose(title, detail, choices) {
     </form>`;
   dialog.returnValue = "";
   dialog.showModal();
+  overlayOpened();
   return new Promise((resolve) => {
     dialog.addEventListener(
       "close",
