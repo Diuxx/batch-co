@@ -292,6 +292,9 @@ small {
   gap: var(--space-3);
   align-items: center;
 }
+.week-row.now {
+  scroll-margin-top: var(--space-3);
+}
 .week-row > * + * {
   margin-top: 0 !important;
 }

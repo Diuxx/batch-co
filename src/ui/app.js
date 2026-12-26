@@ -18,6 +18,11 @@ import { requestPersistentStorage } from "../services/persistence.js";
 import { dateKey, add, requireThat } from "../core/model.js";
 import { avatar, button, icon, esc, navItem, round } from "./components.js";
 import { askDanger } from "./question.js";
+import {
+  initializeOverlayHistory,
+  navigate,
+  overlayOpened,
+} from "./overlay-history.js";
 import { today, week } from "./planner.js";
 import { bindReserveMoves, reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
@@ -67,6 +72,8 @@ const state = () => ui.record.data;
 const main = document.querySelector("main"),
   dialog = document.querySelector("#dialog"),
   notice = document.querySelector("#notice");
+// Page on screen, with the page it returns to when it has one.
+let shown = {};
 let busy = false,
   weightChart,
   calorieChart;
@@ -152,6 +159,7 @@ function modal(
   };
   if (dialog.open) dialog.querySelector("h2").focus();
   else dialog.showModal();
+  overlayOpened();
   reminders.schedule();
   return form;
 }
@@ -284,6 +292,7 @@ function render() {
     "choisir-repas": ui.mealSelection?.origin ?? "semaine",
   };
   const active = parentOf[view] ?? view;
+  shown = { view, parent: parentOf[view] };
   if (view === "courses")
     sessionStorage.setItem("batch:date:" + ui.key, ui.date);
   document.querySelector(".nz-top-nav").innerHTML = navigation
@@ -409,7 +418,16 @@ async function remove(title, detail, label, change) {
 function go(view) {
   close();
   if (location.hash === "#" + view) render();
-  else location.hash = view;
+  else navigate(view);
+}
+function showToday() {
+  const row = main.querySelector(".week-row.now");
+  if (!row) return;
+  const { top, bottom } = row.getBoundingClientRect();
+  const { scrollPaddingBottom } = getComputedStyle(document.documentElement);
+  const visibleEnd = innerHeight - (parseFloat(scrollPaddingBottom) || 0);
+  if (top < 0 || bottom > visibleEnd)
+    row.scrollIntoView({ block: "start", behavior: "instant" });
 }
 const calendarBounds = { min: "1900-01-01", max: "2199-12-31" };
 function setDate(date) {
@@ -466,6 +484,11 @@ const actions = {
   go,
   shift: (n) => setDate(add(ui.date, +n)),
   date: openCalendar,
+  thisWeek() {
+    setDate(dateKey());
+    showToday();
+    main.querySelector(".now .day-label").focus({ preventScroll: true });
+  },
   openDay(d) {
     setDate(d);
     go("jour");
@@ -596,6 +619,9 @@ window.addEventListener("beforeunload", (event) => {
   event.preventDefault();
   event.returnValue = true;
 });
+history.scrollRestoration = "manual";
+initializeOverlayHistory([dialog, document.querySelector("#question")]);
+const markVisited = () => history.replaceState({ visited: true }, "");
 window.addEventListener("hashchange", async (event) => {
   const recipe = dirtyRecipe();
   if (recipe) {
@@ -609,15 +635,27 @@ window.addEventListener("hashchange", async (event) => {
     );
     if (!leave) return;
     delete recipe.dataset.dirty;
-    location.hash = destination;
+    navigate(destination.slice(1));
     return;
   }
-  ui.filter = "";
-  ui.query = "";
+  if (!ui.record) return;
+  ui.views[shown.view] = {
+    query: ui.query,
+    filter: ui.filter,
+    top: window.scrollY,
+  };
+  // Going back restores the page as it was. Opening it anew starts fresh.
+  const view = current();
+  const returning = history.state?.visited || shown.parent === view;
+  const saved = returning ? ui.views[view] : undefined;
+  ui.filter = saved?.filter ?? "";
+  ui.query = saved?.query ?? "";
   endBackgroundPreview();
   close();
+  markVisited();
   render();
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: saved?.top ?? 0, behavior: "instant" });
+  if (!saved && view === "semaine") showToday();
 });
 window.addEventListener("storage", (e) => {
   if (
@@ -642,11 +680,17 @@ window.addEventListener("online", () => {
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
-account.start().catch((error) => {
-  main.textContent =
-    "Impossible d’ouvrir cet espace. Les données sont conservées. " +
-    error.message;
-});
+if (!history.state?.overlay) markVisited();
+account
+  .start()
+  .then(() => {
+    if (current() === "semaine") showToday();
+  })
+  .catch((error) => {
+    main.textContent =
+      "Impossible d’ouvrir cet espace. Les données sont conservées. " +
+      error.message;
+  });
 async function enablePersistentStorage() {
   try {
     ui.persistence = await requestPersistentStorage(navigator.storage);
