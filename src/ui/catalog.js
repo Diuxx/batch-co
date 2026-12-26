@@ -5,7 +5,6 @@ import { bindDrag, destination } from "./storage-places.js";
 import { ingredientThumbnail } from "./catalog-images.js";
 import { recipeCover } from "./photos.js";
 import {
-  available,
   expired,
   scaled,
   calories,
@@ -14,6 +13,7 @@ import {
   free,
   remaining,
   requireThat,
+  unreserved,
   add,
   dateKey,
 } from "../core/model.js";
@@ -68,10 +68,11 @@ export function recipeEntries(
   count = s.settings.people,
   query = "",
 ) {
+  const spare = new Map(s.foods.map((f) => [f.id, unreserved(s, f.id)]));
   const list = s.recipes
     .map((r) => {
       const lines = scaled(r, count);
-      const missing = lines.filter((l) => available(s, l.food) < l.qty).length;
+      const missing = lines.filter((l) => spare.get(l.food) < l.qty).length;
       const urgent = lines.some((l) =>
         stock(s, l.food).some((t) => soon(t.until)),
       );

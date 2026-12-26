@@ -235,9 +235,12 @@ export function today(s, ui) {
       trends,
     );
   const meals = s.meals.filter((m) => m.date === d);
-  const next = slots.flatMap((slot) =>
-    meals.filter((m) => m.slot === slot && isPending(m)),
-  )[0];
+  // Only today's next meal can be confirmed: a future one is not eaten yet.
+  const next =
+    d === dateKey() &&
+    slots.flatMap((slot) =>
+      meals.filter((m) => m.slot === slot && isPending(m)),
+    )[0];
   const titles = ["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"];
   const sections = slots
     .map((slot, i) =>

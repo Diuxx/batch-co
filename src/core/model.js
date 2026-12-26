@@ -224,12 +224,10 @@ export function summary(s, date, today = dateKey()) {
     valid: closed && !partial && !planned.length,
   };
 }
-// Project consumption in cooking order without changing actual stock. Needs
-// before the requested week use stock first, but only that week is counted.
-function missingQuantity(needs, lots, week) {
+// Project consumption in cooking order without changing actual stock.
+function allocate(needs, lots) {
   const remaining = lots.map((lot) => lot.qty ?? 0);
-  let missing = 0;
-  for (const need of needs) {
+  const missing = needs.map((need) => {
     let required = need.qty;
     for (const [i, lot] of lots.entries()) {
       if (!required) break;
@@ -238,30 +236,48 @@ function missingQuantity(needs, lots, week) {
       remaining[i] = round(remaining[i] - used);
       required = round(required - used);
     }
-    if (monday(need.date) === week) missing += required;
-  }
-  return round(missing);
+    return required;
+  });
+  return { remaining, missing };
+}
+
+const plannedBatches = (s, today) =>
+  s.batches
+    .filter((batch) => !batch.ready)
+    .map((batch) => ({ batch, date: preparationDate(s, batch, today) }))
+    .filter(({ date }) => date)
+    .sort((a, b) => a.date.localeCompare(b.date));
+const needsFor = (planned, food) =>
+  planned.flatMap(({ batch, date }) =>
+    batch.lines
+      .filter((l) => l.food === food)
+      .map((l) => ({ name: batch.name, qty: l.qty, date })),
+  );
+
+// Stock usable today that no planned dish needs.
+export function unreserved(s, key, today = dateKey()) {
+  const lots = stock(s, key, today);
+  return sum(allocate(needsFor(plannedBatches(s, today), key), lots).remaining);
 }
 
 export function shopping(s, week, today = dateKey()) {
-  const planned = s.batches
-    .filter((batch) => !batch.ready)
-    .map((batch) => ({ batch, date: preparationDate(s, batch, today) }))
-    .filter(({ date }) => date && monday(date) <= week)
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const planned = plannedBatches(s, today).filter(
+    ({ date }) => monday(date) <= week,
+  );
   // Keep checked purchases even when the plan changes before unpacking.
   const basket = s.cart.filter((c) => c.week === week);
   const rows = [];
   for (const food of s.foods) {
-    const allNeeds = planned.flatMap(({ batch: b, date }) =>
-      b.lines
-        .filter((l) => l.food === food.id)
-        .map((l) => ({ name: b.name, qty: l.qty, date })),
-    );
+    const allNeeds = needsFor(planned, food.id);
     const needs = allNeeds.filter(({ date }) => monday(date) === week);
     if (!needs.length) continue;
     const lots = stock(s, food.id, allNeeds[0].date);
-    const missing = missingQuantity(allNeeds, lots, week);
+    // Earlier weeks use stock first, but only this week's shortage counts.
+    const missing = sum(
+      allocate(allNeeds, lots).missing.filter(
+        (_, i) => monday(allNeeds[i].date) === week,
+      ),
+    );
     const have = round(sum(needs.map((n) => n.qty)) - missing);
     const inCart = basket.find((c) => c.key === food.id)?.qty ?? 0;
     const qty = round(missing - inCart);

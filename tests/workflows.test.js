@@ -18,6 +18,9 @@ import {
   unpack,
   checkItem,
   available,
+  unreserved,
+  add,
+  dateKey,
   id,
   monthGrid,
   weekOf,
@@ -28,6 +31,7 @@ import { calorieSeries, weightSeries } from "../src/ui/trends.js";
 import { mealActions } from "../src/ui/meals.js";
 import { shoppingActions } from "../src/ui/shopping.js";
 import { dishes } from "../src/ui/dishes.js";
+import { today as dayView } from "../src/ui/planner.js";
 import { recipeEntries } from "../src/ui/catalog.js";
 import { importCatalog } from "../src/core/recipe-import.js";
 import { filterItems, initCombobox, addOption } from "../src/ui/combobox.js";
@@ -920,6 +924,35 @@ test("Stock used by an earlier week is not available to a later one", () => {
   s.lots.push({ id: id(), food, qty: 150, until: "", place: "Frigo" });
   assert.deepEqual(shopping(s, day, day), []);
   assert.equal(shopping(s, nextWeek, day)[0].qty, 50);
+});
+
+test("Recipes count only the stock that planned meals leave free", () => {
+  const s = initial();
+  const today = dateKey();
+  const food = planSingleFoodRecipe(s, today, 100);
+  const recipe = s.recipes.find((r) => r.id === s.batches[0].recipe);
+  s.recipes = [recipe];
+  s.lots.push({ id: id(), food, qty: 150, until: "", place: "Frigo" });
+  const ready = () => recipeEntries(s, "ready", recipe.count).length;
+  assert.equal(available(s, food), 150);
+  assert.equal(unreserved(s, food), 50);
+  assert.equal(ready(), 0);
+  s.lots[0].qty = 200;
+  assert.equal(ready(), 1);
+  s.lots[0].qty = 100;
+  removeMeal(s, s.meals[0]);
+  assert.equal(unreserved(s, food), 100);
+  assert.equal(ready(), 1);
+});
+
+test("Only today's next meal offers a confirmation", () => {
+  const s = initial();
+  const today = dateKey();
+  for (const date of [today, add(today, 1)])
+    plan(s, date, "Midi", null, 1, 1, "Repas", 500);
+  const view = (date) => dayView(s, { date });
+  assert.match(view(today), /Confirmer le repas/);
+  assert.doesNotMatch(view(add(today, 1)), /Confirmer le repas/);
 });
 
 test("Only stock usable on each cooking date offsets shopping needs", () => {
