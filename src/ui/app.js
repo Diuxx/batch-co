@@ -32,6 +32,10 @@ import { mealActions, mealSelection } from "./meals.js";
 import { dishes, recipeEditor } from "./dishes.js";
 import { initFields } from "./fields.js";
 import { profile } from "./profile.js";
+import {
+  endBackgroundPreview,
+  initializeBackground,
+} from "./background/background.js";
 
 const pages = {
   jour: today,
@@ -505,6 +509,7 @@ window.nicolabzTheme.initializeToggle(
   document.querySelector("[data-theme-toggle]"),
 );
 window.nicolabzSelectMenu.initializeSelectMenus();
+initializeBackground();
 window.nicolabzComponents.initializeDropdown(
   document.querySelector("#account-menu"),
 );
@@ -609,6 +614,7 @@ window.addEventListener("hashchange", async (event) => {
   }
   ui.filter = "";
   ui.query = "";
+  endBackgroundPreview();
   close();
   render();
   window.scrollTo(0, 0);

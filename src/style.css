@@ -63,6 +63,19 @@ small {
   --nz-layout-gap: var(--space-3);
 }
 
+/* Animated background, faded to keep the content readable. */
+#background {
+  position: fixed;
+  inset: 0 0 var(--nz-mobile-nav-space, 0px);
+  width: 100%;
+  height: calc(100% - var(--nz-mobile-nav-space, 0px));
+  opacity: 0.5;
+}
+/* The canvas replaces the static color halo. */
+.nz-app-decoration:has(#background:not([hidden])) .nz-spectrum {
+  display: none;
+}
+
 /* Shared arrangements. */
 .between {
   display: flex;

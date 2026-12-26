@@ -20,7 +20,19 @@ import {
   icon,
   panel,
   rowList,
+  segmented,
 } from "./components.js";
+import {
+  BACKGROUND_MODES,
+  backgroundMode,
+  previewBackground,
+  setBackgroundMode,
+} from "./background/background.js";
+import {
+  SCENE_NAMES,
+  SEASON_PERIODS,
+  eventPeriods,
+} from "./background/calendar.js";
 const profileArt = `<svg class="settings-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <circle cx="128" cy="103" r="95" fill="#c7e4c9"/>
 <g fill="#418462"><path d="M93 99Q8 89 18 40Q67 39 93 99"/><path d="M93 99Q43 60 72 9Q113 27 93 99"/><path d="M149 93Q148 33 202 37Q211 77 149 93"/></g>
@@ -108,6 +120,13 @@ export function settings(s, ui) {
   );
   const space = [
     setting(
+      "background",
+      "Snowflake",
+      "Fond animé",
+      BACKGROUND_MODES.find(([mode]) => mode === backgroundMode())[1],
+      "nz-tone-7",
+    ),
+    setting(
       "backup",
       "Database",
       "Sauvegarde et restauration",
@@ -167,6 +186,31 @@ export function preferences(ctx) {
             });
           }),
       );
+    },
+    background() {
+      const periods = { ...SEASON_PERIODS, ...eventPeriods(new Date()) };
+      const scenes = Object.entries(SCENE_NAMES).map(([scene, name]) => [
+        scene,
+        periods[scene] ? `${name} · ${periods[scene]}` : name,
+      ]);
+      modal(
+        "Fond animé",
+        segmented("Affichage", "mode", BACKGROUND_MODES, backgroundMode()) +
+          "<p>Dessiné derrière les pages selon la date. Réglage propre à cet appareil.</p>" +
+          select("Aperçu d’un fond", "scene", scenes, scenes[0][0]),
+        (v) => {
+          setBackgroundMode(v.mode);
+          ctx.render();
+        },
+        "Enregistrer",
+        button("previewBackground", "Voir l’aperçu"),
+      );
+    },
+    previewBackground(_, el) {
+      previewBackground(
+        el.closest("dialog").querySelector("[name=scene]").value,
+      );
+      ctx.close();
     },
     tracking() {
       const t = state().settings;

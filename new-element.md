@@ -21,6 +21,7 @@ Business rules, storage and French labels stay in the application.
 | Unit tracker | [hydration.js](src/ui/hydration.js), `.water-glasses` | Row of toggle units, with a progress bar for large targets. |
 | Sortable rows and destination tiles | [storage.js](src/ui/storage.js), `.storage-row`, `.place-tiles`, `.place-tile` | Drag handle, multiple selection and drop targets that also work by touch and keyboard. |
 | Numbered steps | `.steps` | Ordered list with number markers. |
+| Animated seasonal background | [src/ui/background](src/ui/background/), `#background` | Canvas scenes for the seasons and events, ported from Cortex. Both applications now hold a copy of the calendar and drawings. |
 | Illustrated profile card | [settings.js](src/ui/settings.js), `.profile-card` | Action card with a decorative image. |
 
 ## Gaps in existing components
