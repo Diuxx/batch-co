@@ -2,7 +2,7 @@ import { requireThat, unpack } from "../core/model.js";
 import { storageDraft } from "../core/storage.js";
 import { ingredientThumbnail } from "./catalog-images.js";
 import { bindDrag, destination } from "./storage-places.js";
-import { esc, icon } from "./components.js";
+import { esc, icon, progress } from "./components.js";
 
 function product(item) {
   const name = esc(item.name);
@@ -27,11 +27,11 @@ export function openStorage({ state, modal, commit }, week) {
   const free = basket.filter((item) => !item.food);
   const body = `<div class="storage">
     <div class="between"><strong role="status"></strong>
-      <button type="button" class="nz-button nz-button-secondary" data-undo>${icon("Undo2")} Annuler le déplacement</button></div>
-    <progress max="${items.length || 1}" value="0"></progress>
+      <button type="button" class="nz-button nz-button-secondary nz-control-sm" data-undo>${icon("Undo2")} Annuler</button></div>
+    ${progress("Articles rangés", 0, items.length || 1)}
     <button type="button" class="nz-button nz-button-secondary" data-auto></button>
     <button type="button" class="nz-button nz-button-ghost" data-back>${icon("ChevronLeft")} Retour à la liste</button>
-    <div class="between"><h2></h2><button type="button" class="nz-button nz-button-ghost" data-all></button></div>
+    <div class="between"><h3></h3><button type="button" class="nz-button nz-button-ghost nz-control-sm" data-all></button></div>
     <small data-help></small>
     ${items.map(product).join("")}
     ${free.length ? `<p>Retirés de la liste sans ajout en réserve · ${free.map((i) => esc(i.name)).join(", ")}</p>` : ""}
@@ -49,19 +49,11 @@ export function openStorage({ state, modal, commit }, week) {
     );
     return commit((s) => unpack(s, week, entries));
   }
-  const form = modal(
-    "Ranger mes achats",
-    body,
-    save,
-    "Enregistrer le rangement",
-    "",
-    "",
-    { fixedActions: true },
-  );
+  const form = modal("Ranger mes achats", body, save, "Enregistrer");
   const footer = form.nextElementSibling;
   footer.insertAdjacentHTML(
     "afterbegin",
-    `<div class="storage-places">${places.map((place) => destination(place)).join("")}</div>`,
+    `<div class="place-tiles">${places.map((place) => destination(place)).join("")}</div>`,
   );
   const targets = [...footer.querySelectorAll("[data-place]")];
   const rows = [...form.querySelectorAll("[data-product]")];
@@ -116,7 +108,7 @@ export function openStorage({ state, modal, commit }, week) {
     form.querySelector("progress").value = draft.count();
     form.querySelector('[role="status"]').textContent =
       `${draft.count()} sur ${items.length} rangés`;
-    form.querySelector("h2").textContent =
+    form.querySelector("h3").textContent =
       view ?? (visible().length ? "À ranger" : "Tout est rangé");
     all.hidden = !visible().length;
     undo.disabled = !draft.canUndo();
@@ -167,8 +159,6 @@ export function openStorage({ state, modal, commit }, week) {
       if (form.reportValidity()) render(view === place ? undefined : place);
     },
   );
-  form
-    .closest("wa-dialog")
-    .addEventListener("wa-after-hide", dispose, { once: true });
+  form.closest("dialog").addEventListener("close", dispose, { once: true });
   render();
 }

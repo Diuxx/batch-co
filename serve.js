@@ -8,12 +8,13 @@ const types = {
   webp: "image/webp",
   png: "image/png",
   json: "application/manifest+json",
+  woff2: "font/woff2",
 };
 createServer(async (req, res) => {
   try {
     const path = new URL(req.url, "http://localhost").pathname;
     const file = path === "/" ? "index.html" : path.slice(1);
-    if (!/^[\w-]+\.(js|css|html|png|webp|json)$/.test(file))
+    if (!/^[\w-]+\.(js|css|html|png|webp|json|woff2)$/.test(file))
       throw Error();
     const content = await readFile(new URL("./dist/" + file, import.meta.url));
     res.writeHead(200, {

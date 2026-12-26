@@ -24,7 +24,9 @@ export function updateWeightChartTheme(chart) {
   const accent = styles.getPropertyValue("--color-accent").trim();
   const text = styles.getPropertyValue("--color-text-secondary").trim();
   const border = styles.getPropertyValue("--color-border").trim();
-  chart.data.datasets[0].pointBackgroundColor = accent;
+  const weighing = styles.getPropertyValue("--color-data3").trim();
+  chart.data.datasets[0].pointBackgroundColor = weighing;
+  chart.data.datasets[0].pointBorderColor = weighing;
   chart.data.datasets[1].borderColor = accent;
   chart.options.scales.x.ticks.color = text;
   chart.options.scales.y.ticks.color = text;
@@ -35,6 +37,7 @@ export function updateWeightChartTheme(chart) {
 
 export function createWeightChart(canvas, weights, date, span, openDay) {
   const points = weightSeries(weights, date, span);
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   const chart = new Chart(canvas, {
     type: "line",
     data: {

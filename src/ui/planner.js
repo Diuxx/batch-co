@@ -27,6 +27,8 @@ import {
   fmt,
   head,
   small,
+  round,
+  panel,
 } from "./components.js";
 function mealCard(s, m, daily) {
   const b = m.batch && find(s.batches, m.batch);
@@ -65,13 +67,13 @@ function mealCard(s, m, daily) {
   return button(
     "meal",
     (recipe ? recipeCover(recipe) : dishIcon(null)) +
-      "<span><strong>" +
+      '<span class="nz-row-copy"><strong>' +
       esc(m.name) +
-      "</strong>" +
+      '</strong><span class="badges">' +
       detail +
-      "</span>",
+      "</span></span>",
     m.id,
-    "meal",
+    "item meal",
   );
 }
 export function week(s, ui) {
@@ -92,32 +94,40 @@ export function week(s, ui) {
       const cells = shown
         .map((slot) => {
           const entries = meals.filter((m) => m.slot === slot && m.date === d);
-          const addButton = button(
-            "addMeal",
-            icon("Utensils") + (entries.length ? "" : "Ajouter"),
-            d + "/" + slot,
-            entries.length ? "append" : "dashed",
-            "Ajouter · " + slot + " du " + fmt(d),
-          );
+          const target = d + "/" + slot;
+          const title = "Ajouter · " + slot + " du " + fmt(d);
+          const addButton = entries.length
+            ? round("addMeal", "Plus", target, title)
+            : button(
+                "addMeal",
+                icon("Plus") + "Ajouter",
+                target,
+                "plain slot-add",
+                title,
+              );
           return (
             '<div class="slot"><span class="mobile-label">' +
             slot +
-            "</span><div>" +
-            entries.map((m) => mealCard(s, m)).join("") +
+            "</span>" +
+            (entries.length
+              ? '<div class="slot-meals">' +
+                entries.map((m) => mealCard(s, m)).join("") +
+                "</div>"
+              : "") +
             addButton +
-            "</div></div>"
+            "</div>"
           );
         })
         .join("");
       return (
-        '<div class="week-row ' +
-        (d === dateKey() ? "now" : "") +
+        '<div class="nz-panel nz-panel-compact week-row' +
+        (d === dateKey() ? " now" : "") +
         '">' +
         button(
           "openDay",
           fmt(d, { weekday: "short" }) + " <b>" + Number(d.slice(-2)) + "</b>",
           d,
-          "day-label",
+          "plain day-label",
         ) +
         cells +
         "</div>"
@@ -130,9 +140,9 @@ export function week(s, ui) {
       dates(start),
       meals.length + " repas au planning · " + cooking + " préparations",
     ) +
-    '<section class="calendar" style="--columns:' +
+    '<section class="planner" style="--columns:' +
     shown.length +
-    '"><div class="week-row labels"><span>Jour</span>' +
+    '"><div class="week-row labels" aria-hidden="true"><span>Jour</span>' +
     shown.map((slot) => "<span>" + slot + "</span>").join("") +
     "</div>" +
     rows +
@@ -177,33 +187,63 @@ export function today(s, ui) {
         style="--nz-progress-value:${percent(info.actual)}%; --nz-progress-forecast:${percent(info.forecast)}%">
         <span class="nz-progress-forecast" aria-hidden="true"></span>
         <span class="nz-progress-fill" aria-hidden="true"></span>
-      </div><p>Cible · ${kcal(target)}</p>`
+      </div>`
     : "";
   const weight = s.weights
     .filter((w) => w.date <= d)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const status = info.valid
+    ? "Journée complète<br>" + balance(info)
+    : closed
+      ? "Bilan indisponible · valeurs manquantes"
+      : d < dateKey()
+        ? "Journée non confirmée"
+        : "";
+  const forecast =
+    "Projection · " +
+    kcal(info.forecast) +
+    (info.forecastPartial ? " (partielle)" : "") +
+    (target ? " · cible " + kcal(target) : "");
   const calories = s.settings.nutrition
-    ? `<strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}${bar}<p>Projection · ${kcal(info.forecast)} ${info.forecastPartial ? "(partielle)" : ""}</p><p>${info.valid ? "Journée complète<br>" + balance(info) : closed ? "Bilan indisponible · valeurs manquantes" : d < dateKey() ? "Journée non confirmée" : ""}</p>`
+    ? `<p class="figure"><strong class="nz-kpi-value">${kcal(info.actual)}</strong> enregistrées ${info.partial ? badge("Total partiel", "gold") : ""}</p>${bar}<p class="nz-kpi-caption">${forecast}</p>${status ? `<p>${status}</p>` : ""}`
     : "";
+  const weighing = weight
+    ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date)
+    : "Aucune pesée à cette date";
   const overview =
     s.settings.nutrition || s.settings.weight
-      ? `<section class="nz-panel nz-panel-compact${s.settings.nutrition ? " accent" : ""}"><div class="between"><h2>${icon(s.settings.nutrition ? "Flame" : "Scale")} Bilan du jour</h2>${s.settings.weight ? `<small>${weight ? "Poids · " + num(weight.kg) + " kg · " + fmt(weight.date) : "Aucune pesée à cette date"}</small>` : ""}</div>${calories}<div class="journal-actions">${small("go", "ChartLine", "tendances", "Voir les tendances")}${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition && d <= dateKey() ? button("complete", s.complete.includes(d) ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div></section>`
+      ? panel(
+          icon(s.settings.nutrition ? "Flame" : "Scale") + " Bilan du jour",
+          `${calories}${s.settings.weight ? `<p class="nz-kpi-caption">${weighing}</p>` : ""}<div class="nz-control-row">${s.settings.weight ? button("weigh", "Saisir mon poids", d) : ""}${s.settings.nutrition && d <= dateKey() ? button("complete", s.complete.includes(d) ? "Rouvrir la journée" : icon("Check") + " Journée complète") : ""}</div>`,
+          round("go", "ChartLine", "tendances", "Voir les tendances"),
+        )
       : "";
   const meals = s.meals.filter((m) => m.date === d);
   const next = slots.flatMap((slot) =>
     meals.filter((m) => m.slot === slot && isPending(m)),
   )[0];
+  const titles = ["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"];
   const sections = slots
-    .map(
-      (slot, i) =>
-        `<section class="nz-panel nz-panel-compact"><div class="between"><h2>${["Petit-déjeuner", "Déjeuner", "Dîner", "Collations"][i]}</h2><div class="nz-control-row">${small("addDayMeal", "Utensils", d + "/" + slot, "Ajouter un repas")}${small("addFreeMeal", "Pencil", d + "/" + slot, "Repas libre")}${small("addOutsideMeal", "Store", d + "/" + slot, "Repas à l’extérieur")}</div></div>${meals
+    .map((slot, i) =>
+      panel(
+        titles[i],
+        meals
           .filter((m) => m.slot === slot)
           .map(
             (m) =>
               mealCard(s, m, true) +
               (next === m ? primary("meal", "Confirmer le repas", m.id) : ""),
           )
-          .join("")}</section>`,
+          .join(""),
+        small("addDayMeal", "Utensils", d + "/" + slot, "Ajouter un repas") +
+          small("addFreeMeal", "Pencil", d + "/" + slot, "Repas libre") +
+          small(
+            "addOutsideMeal",
+            "Store",
+            d + "/" + slot,
+            "Repas à l’extérieur",
+          ),
+      ),
     )
     .join("");
   const nickname = esc(s.settings.nickname || "Invité");
@@ -213,7 +253,7 @@ export function today(s, ui) {
       greeting(d === dateKey() ? "Aujourd’hui" : "Ta journée"),
       dates(d, false),
     ) +
-    '<div class="split"><aside class="nz-panel-stack">' +
+    '<div class="day-layout"><aside class="nz-panel-stack">' +
     overview +
     hydrationPanel(s, d) +
     '</aside><div class="nz-panel-stack">' +

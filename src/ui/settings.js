@@ -18,6 +18,8 @@ import {
   num,
   fmt,
   icon,
+  panel,
+  rowList,
 } from "./components.js";
 const profileArt = `<svg class="settings-art" viewBox="0 0 190 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <circle cx="128" cy="103" r="95" fill="#c7e4c9"/>
@@ -28,15 +30,15 @@ const profileArt = `<svg class="settings-art" viewBox="0 0 190 120" preserveAspe
 <path d="M128 120Q139 71 195 76V120" fill="#70ac61"/><path d="M144 120l42-35m-25 21 24-2m-13-7 2-13" stroke="#cee5a6" stroke-width="2" fill="none"/>
 </svg>`;
 
-function setting(action, symbol, title, detail, tone = "", key = "") {
-  return button(
+function setting(action, symbol, title, detail, tone, key = "") {
+  return `<li>${button(
     action,
-    `<span class="settings-icon">${icon(symbol)}</span>
-    <span>${title}<small>${esc(detail)}</small></span>
+    `<span class="nz-icon-badge ${tone}">${icon(symbol)}</span>
+    <span class="nz-row-copy"><strong>${title}</strong><small>${esc(detail)}</small></span>
     ${icon("ChevronRight")}`,
     key,
-    "plain settings-row " + tone,
-  );
+    "item",
+  )}</li>`;
 }
 
 function waterDetail(water, key) {
@@ -66,14 +68,14 @@ export function settings(s, ui) {
       "Utensils",
       "Portions par repas",
       `${num(people)} au total · ${num(mine)} pour moi`,
-      "settings-meal",
+      "nz-tone-3",
     ),
     setting(
       "goal",
       "Target",
       "Objectif calorique",
       target == null ? "Cible non définie" : kcal(target) + " par jour",
-      "settings-goal",
+      "nz-tone-6",
       today,
     ),
     setting(
@@ -81,27 +83,28 @@ export function settings(s, ui) {
       "Droplet",
       "Hydratation",
       waterDetail(hydrationSummary(s, today), ui.key),
-      "settings-water",
+      "nz-tone-8",
     ),
     setting(
       "tracking",
       "ChartColumn",
       "Suivi et historique",
       tracking || "Suivi désactivé",
-      "settings-tracking",
+      "nz-tone-4",
     ),
     setting(
       "organization",
       "ShoppingBasket",
       "Réserves et courses",
       "Emplacements et ordre des rayons",
+      "nz-tone-1",
     ),
   ];
   const profile = button(
     "account",
-    `<span><strong>${esc(nickname || ui.owner)}</strong><small>Compte et Drive →</small></span>${profileArt}`,
+    `<span class="nz-row-copy"><strong>${esc(nickname || ui.owner)}</strong><small>Compte et Drive</small></span>${profileArt}`,
     "",
-    "plain settings-profile",
+    "item profile-card",
   );
   const space = [
     setting(
@@ -109,26 +112,22 @@ export function settings(s, ui) {
       "Database",
       "Sauvegarde et restauration",
       "Exporter ou importer un fichier JSON",
+      "nz-tone-2",
     ),
     setting(
       "reset",
       "Trash2",
       "Réinitialiser cet espace",
       "Les données Drive sont conservées",
-      "settings-reset",
+      "tone-danger",
     ),
   ];
   return (
     head("Paramètres") +
     `
-    <div class="nz-settings-grid settings">
-      <section><h2>Mon quotidien</h2>
-        <div class="nz-panel settings-list">${daily.join("")}</div>
-      </section>
-      <section><h2>Mon espace</h2>
-        ${profile}
-        <div class="nz-panel settings-list">${space.join("")}</div>
-      </section>
+    <div class="nz-settings-grid">
+      ${panel("Mon quotidien", rowList(daily))}
+      <div class="nz-panel-stack">${profile}${panel("Mon espace", rowList(space))}</div>
     </div>`
   );
 }
@@ -205,28 +204,27 @@ export function preferences(ctx) {
             moveFirst(s.settings.aisles, v.aisle);
           }),
         "Enregistrer",
-        button("lists", "Organiser toutes les listes"),
+        button("lists", "Toutes les listes"),
       );
     },
     goals() {
       modal(
         "Repères datés",
         primary("goal", "Ajouter ou modifier un repère", dateKey()) +
+          '<ul class="nz-row-list">' +
           state()
             .goals.toSorted((a, b) => b.date.localeCompare(a.date))
-            .map((g) =>
-              button(
-                "goal",
-                g.date +
-                  " · cible " +
-                  (g.target ?? "—") +
-                  " · maintien " +
-                  (g.maintenance ?? "—"),
-                g.date,
-                "item",
-              ),
+            .map(
+              (g) =>
+                `<li>${button(
+                  "goal",
+                  `<span class="nz-row-copy"><strong>${fmt(g.date, { day: "numeric", month: "long", year: "numeric" })}</strong><small>Cible ${g.target ?? "—"} · maintien ${g.maintenance ?? "—"}</small></span>${icon("ChevronRight")}`,
+                  g.date,
+                  "item",
+                )}</li>`,
             )
-            .join(""),
+            .join("") +
+          "</ul>",
       );
     },
     goal(date) {
@@ -243,7 +241,7 @@ export function preferences(ctx) {
             maintenance: optional(v.maintenance),
           }),
         "Enregistrer",
-        button("goals", "Voir les repères datés"),
+        button("goals", "Repères datés"),
       );
     },
     weigh(date) {
@@ -257,9 +255,14 @@ export function preferences(ctx) {
       );
     },
     deleteWeight: (date) =>
-      ctx.remove("Supprimer la pesée ?", (s) => {
-        s.weights = s.weights.filter((w) => w.date !== date);
-      }),
+      ctx.remove(
+        "Supprimer la pesée ?",
+        "Pesée du " + fmt(date) + ".",
+        "Supprimer",
+        (s) => {
+          s.weights = s.weights.filter((w) => w.date !== date);
+        },
+      ),
     lists() {
       const fields = ["places", "aisles"].map((key, i) =>
         field(

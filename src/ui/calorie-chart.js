@@ -15,7 +15,7 @@ export function updateCalorieChartTheme(chart) {
   const styles = getComputedStyle(document.documentElement);
   const accent = styles.getPropertyValue("--color-accent").trim();
   const text = styles.getPropertyValue("--color-text-secondary").trim();
-  const success = styles.getPropertyValue("--color-success").trim();
+  const success = styles.getPropertyValue("--color-data1").trim();
   const border = styles.getPropertyValue("--color-border").trim();
   chart.data.datasets[0].backgroundColor = (context) => {
     const point = context.raw;
@@ -30,6 +30,7 @@ export function updateCalorieChartTheme(chart) {
 
 export function createCalorieChart(canvas, state, date, span, mode, openDay) {
   const points = calorieSeries(state, date, span, mode);
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   const chart = new Chart(canvas, {
     type: "bar",
     data: {
@@ -43,6 +44,8 @@ export function createCalorieChart(canvas, state, date, span, mode, openDay) {
             incomplete: !point.info.valid,
           })),
           minBarLength: 2,
+          borderRadius: 6,
+          maxBarThickness: 48,
         },
       ],
     },

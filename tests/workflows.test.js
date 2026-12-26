@@ -33,19 +33,15 @@ import { importCatalog } from "../src/core/recipe-import.js";
 import { filterItems, initCombobox, addOption } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
-test("Daily meal details preserve actions for planned, served and free meals", (t) => {
-  const originalDocument = globalThis.document;
-  globalThis.document = {
-    createElementNS: () => ({
-      setAttribute() {},
-      appendChild() {},
-      outerHTML: "<svg></svg>",
-    }),
-  };
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document;
-    else globalThis.document = originalDocument;
-  });
+// Icons are rendered as strings through the only DOM call the views need.
+globalThis.document = {
+  createElementNS: () => ({
+    setAttribute() {},
+    appendChild() {},
+    outerHTML: "<svg></svg>",
+  }),
+};
+test("Daily meal details preserve actions for planned, served and free meals", () => {
   const s = initial();
   const recipe = s.recipes[0];
   const batch = newBatch(s, recipe, day, 2);
@@ -55,7 +51,7 @@ test("Daily meal details preserve actions for planned, served and free meals", (
     state: () => s,
     ui: {},
     current: () => "jour",
-    modal: (title, body, save, label, extra, heading) => {
+    modal: (title, body, save, label, extra, { heading } = {}) => {
       dialog = { body, heading };
       return { parentElement: { querySelector: () => null } };
     },
@@ -97,19 +93,7 @@ test("Daily meal details preserve actions for planned, served and free meals", (
   assert.doesNotMatch(dialog.body, /data-action="recipe"/);
 });
 
-test("Adding stock selects an existing ingredient without creating one", (t) => {
-  const originalDocument = globalThis.document;
-  globalThis.document = {
-    createElementNS: () => ({
-      setAttribute() {},
-      appendChild() {},
-      outerHTML: "<svg></svg>",
-    }),
-  };
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document;
-    else globalThis.document = originalDocument;
-  });
+test("Adding stock selects an existing ingredient without creating one", () => {
   const s = initial(false);
   const food = s.foods.find((item) => item.unit === "g");
   let dialog;
@@ -126,13 +110,13 @@ test("Adding stock selects an existing ingredient without creating one", (t) => 
     parentElement: {
       querySelector: () => ({
         querySelector: (selector) =>
-          selector === ".reserve-heading-image" ? preview : headingName,
+          selector === ".reserve-image" ? preview : headingName,
       }),
     },
   };
   const actions = dishes({
     state: () => s,
-    modal: (title, body, save, label, extra, heading) => {
+    modal: (title, body, save, label, extra, { heading } = {}) => {
       dialog = { body, save, heading };
       return form;
     },
@@ -173,19 +157,7 @@ test("Adding stock selects an existing ingredient without creating one", (t) => 
   assert.equal(headingName.textContent, custom.name);
 });
 
-test("Reserve edits retain unknown quantities, conversions, loss and confirmation", (t) => {
-  const originalDocument = globalThis.document;
-  globalThis.document = {
-    createElementNS: () => ({
-      setAttribute() {},
-      appendChild() {},
-      outerHTML: "<svg></svg>",
-    }),
-  };
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document;
-    else globalThis.document = originalDocument;
-  });
+test("Reserve edits retain unknown quantities, conversions, loss and confirmation", () => {
   const s = initial(false);
   const food = s.foods.find((item) => item.unit === "g");
   s.settings.places.push("Cave", "constructor");
@@ -221,8 +193,8 @@ test("Reserve edits retain unknown quantities, conversions, loss and confirmatio
       return form;
     },
     commit: (change) => change(s),
-    remove: (message, change) => {
-      confirmation = { message, change };
+    remove: (title, detail, label, change) => {
+      confirmation = { title, change };
     },
   });
   actions.lot(lot.id);
@@ -255,7 +227,7 @@ test("Reserve edits retain unknown quantities, conversions, loss and confirmatio
   assert.equal(s.lots[0].until, next);
   validate(s);
   actions.deleteLot(lot.id);
-  assert.match(confirmation.message, /terminé/);
+  assert.match(confirmation.title, /terminé/);
   assert.equal(s.lots.length, 1);
   confirmation.change(s);
   assert.equal(s.lots.length, 0);
@@ -571,7 +543,9 @@ test("Planning a recipe keeps its chosen portions and can schedule the extra one
     actions: {},
   });
   const openRecipe = { elements: { count: { value: "4" } } };
-  actions.planRecipe(s.recipes[0].id, { closest: () => openRecipe });
+  actions.planRecipe(s.recipes[0].id, {
+    closest: () => ({ querySelector: () => openRecipe }),
+  });
   assert.match(body, /name="count" value="4"/);
   save({ date: day, slot: "Soir", count: "4", total: "2", mine: "1", reuse: "Demain midi" });
   assert.deepEqual(

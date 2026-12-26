@@ -20,7 +20,12 @@ import {
   row,
   select,
   combo,
-  small,
+  round,
+  checkToggle,
+  panel,
+  count,
+  progress,
+  rowList,
 } from "./components.js";
 import { openStorage } from "./storage.js";
 import { foodOptions } from "./dishes.js";
@@ -32,52 +37,17 @@ export function courses(s, ui) {
   const week = monday(ui.date),
     items = shopping(s, week);
   const checked = items.filter((i) => i.checked);
-  function group(title, rows) {
-    if (!rows.length) return "";
-    return (
-      '<section class="nz-panel nz-panel-compact"><h2>' +
-      esc(title) +
-      "</h2>" +
-      rows
-        .map((item) => {
-          const action = item.verify ? "detail" : "check";
-          const content =
-            '<span class="box">' +
-            (item.checked ? icon("Check") : "") +
-            '</span><span class="nz-row-copy"><strong>' +
-            esc(item.name) +
-            "</strong>" +
-            (item.inCart
-              ? "<small>En plus des " +
-                qty(item.inCart, item.unit) +
-                " au panier</small>"
-              : "") +
-            "</span><span>" +
-            qty(item.qty, item.unit) +
-            "</span>";
-          return (
-            '<div class="nz-row-actions purchase">' +
-            button(
-              action,
-              content,
-              item.key,
-              item.checked
-                ? "item nz-list-row-detail checked"
-                : "item nz-list-row-detail",
-            ) +
-            small(
-              "detail",
-              "ChevronRight",
-              item.key,
-              "Détail de " + item.name,
-            ) +
-            "</div>"
-          );
-        })
-        .join("") +
-      "</section>"
-    );
+  function row(item) {
+    const name = esc(item.name);
+    const copy = `<span class="nz-row-copy"><strong>${name}</strong>${item.inCart ? `<small>En plus des ${qty(item.inCart, item.unit)} au panier</small>` : ""}</span><span class="nz-row-amount">${qty(item.qty, item.unit)}</span>`;
+    if (item.verify)
+      return `<li>${button("detail", copy + icon("ChevronRight"), item.key, "item")}</li>`;
+    return `<li class="purchase">${checkToggle("check", item.key, item.name, !!item.checked)}${copy}${round("detail", "ChevronRight", item.key, "Détail de " + item.name)}</li>`;
   }
+  const group = (title, rows) =>
+    rows.length
+      ? panel(esc(title), rowList(rows.map(row)), count(rows.length))
+      : "";
   const aisles = new Set([...s.settings.aisles, ...items.map((i) => i.aisle)]);
   return (
     head(
@@ -87,8 +57,11 @@ export function courses(s, ui) {
     ) +
     '<div class="nz-panel-stack">' +
     (items.length
-      ? `<div class="nz-panel nz-panel-compact accent"><div class="between"><strong>${checked.length} sur ${items.length} cochés</strong>${checked.length ? primary("unpack", icon("PackageCheck") + " Ranger mes achats") : ""}</div><progress value="${checked.length}" max="${items.length}"></progress></div>`
-      : empty("Rien à acheter pour les préparations de cette semaine.")) +
+      ? `<div class="nz-panel nz-panel-compact"><div class="between"><strong>${checked.length} sur ${items.length} cochés</strong>${checked.length ? primary("unpack", icon("PackageCheck") + " Ranger mes achats") : ""}</div>${progress("Articles cochés", checked.length, items.length)}</div>`
+      : empty(
+          "Rien à acheter pour les préparations de cette semaine.",
+          "ShoppingBasket",
+        )) +
     group(
       "À vérifier chez moi",
       items.filter((i) => i.verify),
@@ -101,7 +74,7 @@ export function courses(s, ui) {
         ),
       )
       .join("") +
-    group("Dans le panier · toucher pour décocher", checked) +
+    group("Dans le panier", checked) +
     "</div>"
   );
 }
@@ -124,11 +97,8 @@ export function shoppingActions(ctx) {
     },
     detail(key) {
       const item = lookup(key);
-      const details = item.needs
-        .map(
-          (n) => "<p>" + esc(n.name) + " · " + qty(n.qty, item.unit) + "</p>",
-        )
-        .join("");
+      const amount = (label, value) =>
+        `<div><dt>${esc(label)}</dt><dd>${qty(value, item.unit)}</dd></div>`;
       const verify =
         item.verify && !ui.offline
           ? stock(state(), item.food)
@@ -138,23 +108,27 @@ export function shoppingActions(ctx) {
           : "";
       modal(
         item.name,
-        details +
-          (details
-            ? "<p>Stock connu · " + qty(item.have, item.unit) + "</p>"
-            : "") +
-          (item.inCart
-            ? "<p>Déjà au panier · " + qty(item.inCart, item.unit) + "</p>"
-            : "") +
-          verify +
-          "<h2>" +
-          qty(item.qty, item.unit) +
-          "</h2>" +
-          primary(
-            "check",
-            item.checked ? "Décocher" : "Mettre au panier",
-            key,
-          ) +
-          (item.id ? button("deleteExtra", "Supprimer", key) : ""),
+        '<dl class="nz-summary-list">' +
+          item.needs.map((n) => amount(n.name, n.qty)).join("") +
+          (item.needs.length ? amount("Stock connu", item.have) : "") +
+          (item.inCart ? amount("Déjà au panier", item.inCart) : "") +
+          amount(item.checked ? "Au panier" : "À acheter", item.qty) +
+          "</dl>" +
+          verify,
+        undefined,
+        undefined,
+        undefined,
+        {
+          footer:
+            (item.id
+              ? button("deleteExtra", icon("Trash2") + " Supprimer", key)
+              : "") +
+            primary(
+              "check",
+              item.checked ? "Décocher" : "Mettre au panier",
+              key,
+            ),
+        },
       );
     },
     extra() {
@@ -223,9 +197,14 @@ export function shoppingActions(ctx) {
       form.elements.food.onchange = () => update();
     },
     deleteExtra: (key) =>
-      ctx.remove("Supprimer cet article ?", (s) => {
-        s.extras = s.extras.filter((e) => e.id !== key);
-      }),
+      ctx.remove(
+        "Supprimer cet article ?",
+        "Il sera retiré de la liste de courses.",
+        "Supprimer",
+        (s) => {
+          s.extras = s.extras.filter((e) => e.id !== key);
+        },
+      ),
     unpack: () => openStorage(ctx, week()),
   };
 }

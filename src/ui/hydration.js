@@ -5,7 +5,16 @@ import {
   glassMl,
   hydrationSummary,
 } from "../core/hydration.js";
-import { button, toggle, icon, num, stepper } from "./components.js";
+import {
+  button,
+  toggle,
+  icon,
+  num,
+  stepper,
+  round,
+  progress,
+  badge,
+} from "./components.js";
 
 const liters = (ml) => num(ml / 1000) + " L";
 const glass = `<svg viewBox="0 0 32 40" aria-hidden="true">
@@ -13,8 +22,7 @@ const glass = `<svg viewBox="0 0 32 40" aria-hidden="true">
 <path d="M3 4H29L25 35Q25 37 22 37H10Q7 37 7 35Z M9 10L11 25"/></svg>`;
 
 function glassRow({ goal, count }) {
-  if (goal > 16)
-    return `<progress aria-label="Objectif d’eau" max="${goal}" value="${Math.min(count, goal)}"></progress>`;
+  if (goal > 16) return progress("Objectif d’eau", Math.min(count, goal), goal);
   const buttons = Array.from({ length: goal }, (_, i) => {
     const full = i < count;
     const label = full ? "rempli, retirer 25 cl" : "vide, ajouter 25 cl";
@@ -41,12 +49,12 @@ export function hydrationPanel(s, date) {
       : remainingMl
         ? ` · Encore ${remainingMl / 10} cl`
         : "";
-  const header = `<div class="between"><h2>${icon("Droplet")} Hydratation</h2>${date === today ? button("waterGoal", icon("Settings2") + " Objectif", "", "nz-control-sm") : `<small>Objectif · ${target}</small>`}</div>`;
+  const header = `<div class="nz-panel-header"><h2>${icon("Droplet")} Hydratation</h2>${date === today ? round("waterGoal", "Settings2", "", "Modifier l’objectif") : `<small>Objectif · ${target}</small>`}</div>`;
   if (date > today)
     return `<section class="nz-panel nz-panel-compact water">${header}<small>Saisie disponible le jour même.</small></section>`;
   return `<section class="nz-panel nz-panel-compact water">${header}
  <div aria-live="polite" aria-atomic="true">
- <div class="between"><span><strong class="nz-kpi-value">${liters(ml)}</strong> / ${target}</span><span class="nz-badge">${count >= goal ? "Objectif atteint" : percent + " %"}</span></div>
+ <div class="between"><p class="figure"><strong class="nz-kpi-value">${liters(ml)}</strong> / ${target}</p>${badge(count >= goal ? "Objectif atteint" : percent + " %", "blue")}</div>
  <small>${count} verre${count > 1 ? "s" : ""} sur ${goal}${detail}</small></div>
  ${glassRow(info)}</section>`;
 }
@@ -65,7 +73,7 @@ export function waterActions({ state, modal, commit, ui }) {
           '<output for="glasses" aria-live="polite"></output><small>À partir d’aujourd’hui. Les jours précédents restent inchangés.</small>',
         (v) => commit((s) => configureHydration(s, !!v.enabled, +v.glasses)),
         "Enregistrer",
-        button("waterSchedule", "Rappels sur cet appareil"),
+        button("waterSchedule", "Rappels"),
       );
       const input = form.elements.glasses;
       input.id = "glasses";

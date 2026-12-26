@@ -4,7 +4,9 @@ import {
   fmt,
   head,
   button,
-  options,
+  panel,
+  segmented,
+  selectField,
   num,
   kcal,
   empty,
@@ -71,33 +73,72 @@ export function trends(s, ui) {
         .join(" : "),
     )
     .join(" ; ");
+  const chart = (id, label, legend) =>
+    label
+      ? `<div class="trend-chart"><canvas id="${id}" role="img" aria-label="${esc(label)}"></canvas></div>
+        <ul class="nz-legend">${legend.map(([style, text]) => `<li><span class="nz-dot ${style}"></span><span>${text}</span></li>`).join("")}</ul>`
+      : empty("Aucune valeur sur la période.", "ChartLine");
+  const average = valid.length
+    ? `Moyenne · ${kcal(mean(valid.map((r) => r.info.actual)))} sur ${valid.length} jours complets`
+    : "Aucune journée complète";
   const calories = nutrition
-    ? `<section class="nz-panel nz-panel-compact"><div class="between nz-form-panel"><h2>Apports</h2><select id="metric" aria-label="Indicateur">${options(
-        [
-          ["actual", "Calories enregistrées"],
-          ["target", "Écart à la cible"],
-          ["maintenance", "Écart au maintien estimé"],
-        ],
-        mode,
-      )}</select></div><p>${valid.length ? "Moyenne · " + kcal(mean(valid.map((r) => r.info.actual))) + " sur " + valid.length + " jours complets" : "Aucune journée complète"}</p><small>Gris · incomplet. Écarts sur jours complets avec repère uniquement. Vert · sous le repère.</small>${calorieLabel ? `<div class="trend-chart"><canvas id="calorie-chart" role="img" aria-label="${esc("Évolution des apports : " + calorieLabel)}"></canvas></div>` : empty("Aucune valeur sur la période.")}</section>`
+    ? panel(
+        "Apports",
+        `<p>${average}</p>${chart(
+          "calorie-chart",
+          calorieLabel && "Évolution des apports : " + calorieLabel,
+          mode === "actual"
+            ? [
+                ["dot-accent", "Jour complet"],
+                ["", "Jour incomplet"],
+              ]
+            : [
+                ["dot-accent", "Au-dessus du repère"],
+                ["nz-tone-1", "Sous le repère"],
+              ],
+        )}`,
+        selectField(
+          'id="metric" aria-label="Indicateur"',
+          [
+            ["actual", "Calories enregistrées"],
+            ["target", "Écart à la cible"],
+            ["maintenance", "Écart au maintien estimé"],
+          ],
+          mode,
+        ),
+        "nz-form-panel",
+      )
     : "";
   const scale = weight
-    ? `<section class="nz-panel nz-panel-compact"><div class="between"><h2>Poids</h2>${button("weigh", icon("Scale") + " Pesée", ui.date)}</div><p>Points · pesées &nbsp; Courbe · moyenne sur 7 jours ${targetWeight ? " · objectif " + num(targetWeight) + " kg" : ""}</p>${weightLabel ? `<div class="trend-chart"><canvas id="weight-chart" role="img" aria-label="${esc("Évolution du poids et moyenne sur sept jours : " + weightLabel)}"></canvas></div>` : empty("Aucune valeur sur la période.")}</section>`
+    ? panel(
+        "Poids",
+        (targetWeight ? `<p>Objectif · ${num(targetWeight)} kg</p>` : "") +
+          chart(
+            "weight-chart",
+            weightLabel &&
+              "Évolution du poids et moyenne sur sept jours : " + weightLabel,
+            [
+              ["nz-tone-3", "Pesées"],
+              ["dot-accent", "Moyenne sur 7 jours"],
+            ],
+          ),
+        button("weigh", icon("Scale") + " Pesée", ui.date),
+      )
     : "";
   return (
     head(
       "Tendances",
-      '<select id="span" aria-label="Période">' +
-        options(
-          [
-            ["7", "7 jours"],
-            ["30", "30 jours"],
-            ["90", "3 mois · 90 jours"],
-          ],
-          String(ui.span),
-        ) +
-        "</select>" +
-        dates(ui.date, false),
+      segmented(
+        "Période",
+        "span",
+        [
+          ["7", "7 jours"],
+          ["30", "30 jours"],
+          ["90", "90 jours"],
+        ],
+        String(ui.span),
+        'id="span"',
+      ) + dates(ui.date, false),
       "Période se terminant le " + fmt(ui.date),
     ) +
     (scale || calories

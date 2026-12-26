@@ -10,6 +10,7 @@ import { initial } from "../core/seed.js";
 import { validate } from "../core/schema.js";
 import { requireThat, dateKey } from "../core/model.js";
 import { esc, button, primary, input } from "./components.js";
+import { ask, askDanger, choose } from "./question.js";
 const api = new IdentityApi({ baseUrl, appId });
 const trusted = "batch:offline";
 const active = "batch:google";
@@ -130,19 +131,23 @@ export function profile(ctx) {
         "Profil ou données modifiés. Recharge la page.",
       );
     };
-    const choose = (exists) => {
+    const resolveConflict = (exists) => {
       if (!exists) return "push";
-      const answer = prompt(
-        "Les copies diffèrent. Saisis DRIVE pour remplacer la copie locale, ou LOCAL pour écraser Drive. Annuler conserve les deux.",
+      return choose(
+        "Les deux copies diffèrent",
+        "Choisis la copie à garder : elle remplacera l’autre. Annuler conserve les deux.",
+        [
+          ["pull", "Garder Drive", "secondary"],
+          ["push", "Garder cet appareil", "secondary"],
+        ],
       );
-      return answer === "DRIVE" ? "pull" : answer === "LOCAL" ? "push" : null;
     };
     const result = await synchronize({
       api,
       owner: key,
       record,
       verify,
-      choose,
+      choose: resolveConflict,
     });
     if (!result) {
       toast("Synchronisation annulée.");
@@ -151,16 +156,18 @@ export function profile(ctx) {
     const incomingIds = new Set(result.data.recipes.map((recipe) => recipe.id));
     if (
       record.data.recipes.some((recipe) => !incomingIds.has(recipe.id)) &&
-      !confirm(
-        "Des recettes sont absentes de Drive. Supprimer ces recettes et leurs photos locales de cet appareil ?",
-      )
+      !(await askDanger(
+        "Supprimer des recettes de cet appareil ?",
+        "Des recettes sont absentes de Drive. Elles seront supprimées avec leurs photos locales.",
+        "Supprimer",
+      ))
     )
       return;
     ui.record = await write(key, record, result);
     render();
     toast("Drive synchronisé · version " + result.anchor.version);
   }
-  function updateOfflineAccess(key, enabled) {
+  async function updateOfflineAccess(key, enabled) {
     requireThat(key === ui.key && !ui.offline, "Profil modifié.");
     if (!enabled) {
       if (localStorage.getItem(trusted) === key)
@@ -168,8 +175,10 @@ export function profile(ctx) {
       return;
     }
     if (
-      confirm(
-        "Sur cet appareil de confiance, autoriser la liste de courses sans vérification de session en cas de panne réseau ?",
+      await ask(
+        "Autoriser les courses hors ligne ?",
+        "En cas de panne réseau, la liste s’ouvrira sans vérifier la session. À réserver à un appareil de confiance.",
+        "Autoriser",
       )
     )
       localStorage.setItem(trusted, key);
@@ -187,8 +196,8 @@ export function profile(ctx) {
       const requested = access.checked;
       // Keep the switch in its saved state if confirmation or storage fails.
       access.checked = !requested;
-      await ctx.run(() => {
-        updateOfflineAccess(key, requested);
+      await ctx.run(async () => {
+        await updateOfflineAccess(key, requested);
         access.checked = allowed();
       });
     };
@@ -264,9 +273,11 @@ export function profile(ctx) {
     },
     async sync() {
       if (
-        !confirm(
-          "Synchroniser ce profil avec Drive, journal et pesées inclus ? Si le fichier est absent, il sera créé. Les photos restent sur cet appareil.",
-        )
+        !(await ask(
+          "Synchroniser avec Drive ?",
+          "Le journal et les pesées sont inclus. Si le fichier est absent, il sera créé. Les photos restent sur cet appareil.",
+          "Synchroniser",
+        ))
       )
         return;
       ctx.close();
@@ -274,7 +285,14 @@ export function profile(ctx) {
       await ctx.withSaving("drive", sync);
     },
     async disconnect() {
-      if (!confirm("Dissocier Drive pour cette session ?")) return;
+      if (
+        !(await askDanger(
+          "Dissocier Google Drive ?",
+          "La dissociation concerne cette session.",
+          "Dissocier",
+        ))
+      )
+        return;
       await api.disconnectDrive();
       await connect();
     },
@@ -307,8 +325,14 @@ export function profile(ctx) {
       await verifySession();
       account();
     },
-    confirmLogout() {
-      if (confirm("Te déconnecter de Google et revenir à l’espace invité ?"))
+    async confirmLogout() {
+      if (
+        await ask(
+          "Te déconnecter de Google ?",
+          "Tu reviendras à l’espace invité.",
+          "Se déconnecter",
+        )
+      )
         return ctx.actions.logout();
     },
     async guest() {
@@ -323,8 +347,10 @@ export function profile(ctx) {
       const guest = await read("guest");
       requireThat(guest, "Aucun espace invité.");
       if (
-        confirm(
-          "Remplacer les données locales du compte par celles de l’invité, journal inclus ? Les photos du compte seront effacées. Les photos invitées restent dans l’espace invité.",
+        await askDanger(
+          "Remplacer les données du compte ?",
+          "Les données locales du compte, journal inclus, seront remplacées par celles de l’invité. Les photos du compte seront effacées. Les photos invitées restent dans l’espace invité.",
+          "Remplacer",
         )
       ) {
         await replace(guest.data, true);

@@ -1,6 +1,6 @@
 import sheets from "./src/catalog/images.json" with { type: "json" };
 import { build } from "esbuild";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 export default function (config) {
   const images = Object.values(sheets).flatMap(Object.keys);
@@ -23,8 +23,14 @@ export default function (config) {
       minify: true,
       format: "esm",
       target: "es2022",
+      loader: { ".woff2": "file" },
+      assetNames: "[name]",
     });
+    const fonts = (await readdir("dist")).filter((file) =>
+      file.endsWith(".woff2"),
+    );
     const assets = [
+      ...fonts,
       ...images,
       "index.html",
       "app.js",
