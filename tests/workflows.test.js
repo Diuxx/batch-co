@@ -33,19 +33,15 @@ import { importCatalog } from "../src/core/recipe-import.js";
 import { filterItems, initCombobox, addOption } from "../src/ui/combobox.js";
 const day = "2026-12-07",
   next = "2026-12-08";
-test("Daily meal details preserve actions for planned, served and free meals", (t) => {
-  const originalDocument = globalThis.document;
-  globalThis.document = {
-    createElementNS: () => ({
-      setAttribute() {},
-      appendChild() {},
-      outerHTML: "<svg></svg>",
-    }),
-  };
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document;
-    else globalThis.document = originalDocument;
-  });
+// Icons are rendered as strings through the only DOM call the views need.
+globalThis.document = {
+  createElementNS: () => ({
+    setAttribute() {},
+    appendChild() {},
+    outerHTML: "<svg></svg>",
+  }),
+};
+test("Daily meal details preserve actions for planned, served and free meals", () => {
   const s = initial();
   const recipe = s.recipes[0];
   const batch = newBatch(s, recipe, day, 2);
@@ -55,7 +51,7 @@ test("Daily meal details preserve actions for planned, served and free meals", (
     state: () => s,
     ui: {},
     current: () => "jour",
-    modal: (title, body, save, label, extra, heading) => {
+    modal: (title, body, save, label, extra, { heading } = {}) => {
       dialog = { body, heading };
       return { parentElement: { querySelector: () => null } };
     },
@@ -97,19 +93,7 @@ test("Daily meal details preserve actions for planned, served and free meals", (
   assert.doesNotMatch(dialog.body, /data-action="recipe"/);
 });
 
-test("Adding stock selects an existing ingredient without creating one", (t) => {
-  const originalDocument = globalThis.document;
-  globalThis.document = {
-    createElementNS: () => ({
-      setAttribute() {},
-      appendChild() {},
-      outerHTML: "<svg></svg>",
-    }),
-  };
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document;
-    else globalThis.document = originalDocument;
-  });
+test("Adding stock selects an existing ingredient without creating one", () => {
   const s = initial(false);
   const food = s.foods.find((item) => item.unit === "g");
   let dialog;
@@ -126,13 +110,13 @@ test("Adding stock selects an existing ingredient without creating one", (t) => 
     parentElement: {
       querySelector: () => ({
         querySelector: (selector) =>
-          selector === ".reserve-heading-image" ? preview : headingName,
+          selector === ".reserve-image" ? preview : headingName,
       }),
     },
   };
   const actions = dishes({
     state: () => s,
-    modal: (title, body, save, label, extra, heading) => {
+    modal: (title, body, save, label, extra, { heading } = {}) => {
       dialog = { body, save, heading };
       return form;
     },
@@ -173,19 +157,7 @@ test("Adding stock selects an existing ingredient without creating one", (t) => 
   assert.equal(headingName.textContent, custom.name);
 });
 
-test("Reserve edits retain unknown quantities, conversions, loss and confirmation", (t) => {
-  const originalDocument = globalThis.document;
-  globalThis.document = {
-    createElementNS: () => ({
-      setAttribute() {},
-      appendChild() {},
-      outerHTML: "<svg></svg>",
-    }),
-  };
-  t.after(() => {
-    if (originalDocument === undefined) delete globalThis.document;
-    else globalThis.document = originalDocument;
-  });
+test("Reserve edits retain unknown quantities, conversions, loss and confirmation", () => {
   const s = initial(false);
   const food = s.foods.find((item) => item.unit === "g");
   s.settings.places.push("Cave", "constructor");
@@ -221,8 +193,8 @@ test("Reserve edits retain unknown quantities, conversions, loss and confirmatio
       return form;
     },
     commit: (change) => change(s),
-    remove: (message, change) => {
-      confirmation = { message, change };
+    remove: (title, detail, label, change) => {
+      confirmation = { title, change };
     },
   });
   actions.lot(lot.id);
@@ -255,7 +227,7 @@ test("Reserve edits retain unknown quantities, conversions, loss and confirmatio
   assert.equal(s.lots[0].until, next);
   validate(s);
   actions.deleteLot(lot.id);
-  assert.match(confirmation.message, /terminé/);
+  assert.match(confirmation.title, /terminé/);
   assert.equal(s.lots.length, 1);
   confirmation.change(s);
   assert.equal(s.lots.length, 0);
@@ -556,20 +528,25 @@ test("Recipe time filters include preparation and cooking and exclude the limit"
   assert.deepEqual(names("quick"), s.recipes.slice(0, 3).map((r) => r.id));
   assert.equal(names("").length, 4);
 });
-test("Planning a recipe can still schedule its extra portions", () => {
+test("Planning a recipe keeps its chosen portions and can schedule the extra ones", () => {
   const s = initial();
-  let save;
+  let save, body;
   const actions = mealActions({
     state: () => s,
     ui: { date: day },
-    modal: (_, __, submit) => {
+    modal: (_, content, submit) => {
+      body = content;
       save = submit;
       return { elements: { reuse: {} } };
     },
     commit: (change) => change(s),
     actions: {},
   });
-  actions.planRecipe(s.recipes[0].id);
+  const openRecipe = { elements: { count: { value: "4" } } };
+  actions.planRecipe(s.recipes[0].id, {
+    closest: () => ({ querySelector: () => openRecipe }),
+  });
+  assert.match(body, /name="count" value="4"/);
   save({ date: day, slot: "Soir", count: "4", total: "2", mine: "1", reuse: "Demain midi" });
   assert.deepEqual(
     s.meals.map(({ date, slot, total, mine }) => ({ date, slot, total, mine })),
@@ -909,6 +886,41 @@ test("A remaining half portion can be scheduled and served without rounding up",
   serve(s, s.meals.at(-1), 0.5, 0.5);
   validate(s, next);
   assert.equal(remaining(s, batch), 0);
+});
+
+function planSingleFoodRecipe(s, date, qty) {
+  const recipe = s.recipes[0];
+  recipe.lines = [{ food: recipe.lines[0].food, qty }];
+  const batch = newBatch(s, recipe, date, recipe.count);
+  plan(s, date, "Midi", batch, 1, 1);
+  return recipe.lines[0].food;
+}
+
+test("A need added after checking a purchase stays on the shopping list", () => {
+  const s = initial();
+  const food = planSingleFoodRecipe(s, day, 100);
+  checkItem(s, day, shopping(s, day, day)[0]);
+  assert.equal(shopping(s, day, day).length, 1);
+  planSingleFoodRecipe(s, next, 250);
+  const rest = shopping(s, day, day).find((row) => !row.checked);
+  assert.equal(rest.food, food);
+  assert.equal(rest.qty, 250);
+  checkItem(s, day, rest);
+  validate(s, day);
+  const rows = shopping(s, day, day);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].checked, true);
+  assert.equal(rows[0].qty, 350);
+});
+
+test("Stock used by an earlier week is not available to a later one", () => {
+  const s = initial();
+  const nextWeek = "2026-12-14";
+  const food = planSingleFoodRecipe(s, day, 100);
+  planSingleFoodRecipe(s, nextWeek, 100);
+  s.lots.push({ id: id(), food, qty: 150, until: "", place: "Frigo" });
+  assert.deepEqual(shopping(s, day, day), []);
+  assert.equal(shopping(s, nextWeek, day)[0].qty, 50);
 });
 
 test("Only stock usable on each cooking date offsets shopping needs", () => {

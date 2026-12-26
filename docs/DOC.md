@@ -69,3 +69,11 @@ ln -sfn /var/www/batch-co/releases/<release> /var/www/batch-co/current
 curl -I https://batch.nicolabz.dev/
 sudo certbot renew --dry-run
 ```
+
+## Animated background
+
+The pages show a scene behind their content: the season, or an event for a few days. The scenes and dates come from Cortex.
+
+- **Setting.** **Paramètres → Fond animé**: **Désactivé**, **Saisons**, or **Saisons et fêtes** (default). It is stored in the browser, so each device has its own. **Voir l’aperçu** shows any scene until the next page.
+- **Load.** Scenes are drawn at 30 images per second at most, and stop when the tab is hidden. With reduced motion set on the device, the scene is a still image.
+- **Dates.** Lunar New Year, Eid, Holi and Diwali come from a table that ends in 2031. Add the next years to `MOVABLE_EVENTS` in [calendar.js](../src/ui/background/calendar.js). A test fails when no future year is left. Without a known date, the season stays.

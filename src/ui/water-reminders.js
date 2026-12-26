@@ -8,10 +8,10 @@ import {
   reminderKey,
 } from "../services/water-reminders.js";
 import { read } from "../services/storage.js";
-import { button, toggle, primary, small } from "./components.js";
+import { button, toggle, primary, round } from "./components.js";
 
 function timeField(value = "") {
-  return `<div class="water-time"><input type="time" aria-label="Heure du rappel" name="time" value="${value}" required>${small("removeTime", "Trash2", "", "Retirer cet horaire")}</div>`;
+  return `<div class="water-time"><input type="time" aria-label="Heure du rappel" name="time" value="${value}" required>${round("removeTime", "Trash2", "", "Retirer cet horaire")}</div>`;
 }
 
 export function waterReminders(ctx, dialog) {
@@ -81,7 +81,7 @@ export function waterReminders(ctx, dialog) {
       return;
     active = { key, date, slot };
     banner.innerHTML =
-      '<span>Aujourd’hui · Pense à noter ton eau.</span><div class="tools">' +
+      '<span>Aujourd’hui · Pense à noter ton eau.</span><div class="nz-control-row">' +
       primary("drinkNow", "+ 25 cl") +
       button("ignoreWater", "Ignorer") +
       "</div>";
@@ -99,8 +99,7 @@ export function waterReminders(ctx, dialog) {
   window.addEventListener("storage", (e) => {
     if (e.key === reminderKey(ui.key)) schedule();
   });
-  dialog.addEventListener("wa-after-hide", schedule);
-  dialog.addEventListener("wa-show", schedule);
+  dialog.addEventListener("close", schedule);
 
   return {
     schedule,
@@ -117,7 +116,7 @@ export function waterReminders(ctx, dialog) {
           "Rappels d’eau",
           toggle("Activer sur cet appareil", "enabled", enabled) +
             "<small>Uniquement quand Batch & Co est ouvert à l’écran et le suivi actif. Aucun rappel après l’objectif ou dans les 30 minutes suivant un verre.</small>" +
-            '<div class="stack" id="water-times">' +
+            '<div id="water-times">' +
             times.map(timeField).join("") +
             "</div>",
           (v, form) => {
@@ -126,7 +125,7 @@ export function waterReminders(ctx, dialog) {
             render();
           },
           "Enregistrer",
-          button("addTime", "Ajouter un horaire"),
+          button("addTime", "Ajouter"),
         );
       },
       addTime() {

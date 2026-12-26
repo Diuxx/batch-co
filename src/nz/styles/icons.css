@@ -1,4 +1,4 @@
-/* Vendored from nicolabz-design-system commit 0770b8f. Do not modify manually;
+/* Vendored from nicolabz-design-system commit 4eb539f. Do not modify manually;
    run `npm run sync:design-system` to update. */
 .nz-icon {
   display: inline-block;
@@ -8,7 +8,7 @@
   vertical-align: -0.125em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

@@ -1,4 +1,13 @@
-import { button, esc, icon, primary } from "./components.js";
+import {
+  avatar,
+  badge,
+  button,
+  esc,
+  icon,
+  navItem,
+  primary,
+  round,
+} from "./components.js";
 
 function identity(ui, nickname) {
   const name = nickname || ui.owner;
@@ -8,19 +17,10 @@ function identity(ui, nickname) {
       name === ui.owner ? "Compte Google" : "Compte Google · " + ui.owner;
   const edit = ui.offline
     ? ""
-    : button(
-        "editNickname",
-        icon("Pencil"),
-        "",
-        "plain nz-icon-button",
-        "Modifier le pseudo",
-      );
-  return `<div class="account-row account-identity">
-    <span class="account-avatar" aria-hidden="true">
-      <wa-avatar initials="${esc(Array.from(name)[0]?.toUpperCase())}" image="${esc(ui.picture)}"></wa-avatar>
-      ${icon("Leaf")}
-    </span>
-    <div><strong>${esc(name)}</strong><small>${esc(subtitle)}</small></div>
+    : round("editNickname", "Pencil", "", "Modifier le pseudo");
+  return `<div class="account-identity">
+    ${avatar(name, ui.picture)}
+    <div class="nz-row-copy"><strong>${esc(name)}</strong><small>${esc(subtitle)}</small></div>
     ${edit}
   </div>`;
 }
@@ -46,11 +46,11 @@ function driveCard({ driveConnected, record }) {
     : driveConnected
       ? primary("sync", icon("RefreshCw") + " Synchroniser maintenant")
       : primary("consent", "Associer Google Drive");
-  return `<section class="account-drive">
-    <div class="account-row">${icon("Cloud")}<strong>Google Drive</strong>
-      <span class="account-status">${driveConnected ? "● " : ""}${status}</span>
-    </div>
-    <small>${driveConnected ? lastSync(record.anchor) : "Données sur cet appareil"}</small>
+  const badgeStyle = unknown ? "gold" : driveConnected ? "mint" : "";
+  return `<section class="nz-service-row">
+    ${icon("Cloud")}
+    <div class="nz-row-copy"><strong>Google Drive</strong><small>${driveConnected ? lastSync(record.anchor) : "Données sur cet appareil"}</small></div>
+    ${badge(status, badgeStyle)}
     ${action}
   </section>`;
 }
@@ -66,16 +66,17 @@ function accountControls(ui, allowed) {
   if (ui.key === "demo") return button("guest", "Revenir à l’espace invité");
   if (!ui.key.startsWith("user:")) return primary("login", "Connexion Google");
   return `${driveCard(ui)}
-    <label class="account-row nz-switch account-offline">
-      ${icon("ShoppingBasket")}
-      <span>Courses hors ligne<small>Sur cet appareil uniquement</small></span>
+    <label class="nz-switch nz-setting-row">
+      <span class="nz-setting-label">Courses hors ligne<small>Sur cet appareil uniquement</small></span>
       <input type="checkbox" name="offlineAccess" role="switch" ${allowed ? "checked" : ""}>
     </label>
-    <details class="account-options">
-      <summary class="account-row">${icon("SlidersHorizontal")}Options du compte${icon("ChevronDown")}</summary>
-      ${button("adopt", "Copier les données invitées", "", "plain")}
-      ${ui.driveConnected ? button("disconnect", "Dissocier Google Drive", "", "plain") : ""}
-      ${button("confirmLogout", "Se déconnecter de Google", "", "plain account-logout")}
+    <details class="nz-accordion">
+      <summary>${icon("SlidersHorizontal")}<span class="nz-accordion-title">Options du compte</span></summary>
+      <div class="nz-nav-list">
+        ${navItem("adopt", "Download", "Copier les données invitées")}
+        ${ui.driveConnected ? navItem("disconnect", "Cloud", "Dissocier Google Drive") : ""}
+        ${navItem("confirmLogout", "LogOut", "Se déconnecter de Google", "", true)}
+      </div>
     </details>`;
 }
 

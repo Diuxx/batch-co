@@ -20,7 +20,6 @@ import {
 import {
   button,
   primary,
-  small,
   head,
   badge,
   empty,
@@ -30,7 +29,13 @@ import {
   kcal,
   num,
   qty,
-  options,
+  round,
+  chips,
+  search,
+  panel,
+  count,
+  rowList,
+  dishIcon,
 } from "./components.js";
 import { filterItems, searchMatcher } from "./combobox.js";
 const norm = (v) =>
@@ -40,16 +45,13 @@ const norm = (v) =>
     .toLowerCase();
 const matches = (v, q) => norm(v).includes(norm(q));
 const soon = (d) => d && d <= add(dateKey(), 3);
-function filters(ui, choices) {
-  return `<div class="filters catalog-filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer">${options(choices, ui.filter)}</select></div>`;
-}
 export const recipeFilters = [
-  ["", "Toutes les recettes"],
+  ["", "Toutes"],
   ["fav", "Favoris"],
   ["ready", "Réalisables maintenant"],
   ["one", "Un ingrédient manquant"],
-  ["veryQuick", "Moins de 15 minutes"],
-  ["quick", "Moins de 30 minutes"],
+  ["veryQuick", "Moins de 15 min"],
+  ["quick", "Moins de 30 min"],
   ["suggest", "Selon mes réserves"],
 ];
 
@@ -96,12 +98,14 @@ export function recipeEntries(
 }
 
 export function recipes(s, ui) {
-  const count = ui.count || s.settings.people;
-  const list = recipeEntries(s, ui.filter, count, ui.query);
+  const list = recipeEntries(s, ui.filter, s.settings.people, ui.query);
   const cards = list
     .map(({ r, missing, urgent }) => {
       const total = calories(s, r.lines);
-      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${recipeCover(r)}${button("favorite", icon(r.fav ? "HeartFilled" : "Heart"), r.id, "square", r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min ${s.settings.nutrition ? " · " + kcal(total === null ? null : total / r.count) + " / portion" : ""}</p><div>${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")} ${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette " + icon("ChevronRight"), r.id)}</article>`;
+      const energy = s.settings.nutrition
+        ? " · " + kcal(total === null ? null : total / r.count) + " / portion"
+        : "";
+      return `<article class="nz-panel nz-panel-compact recipe"><div class="between">${recipeCover(r)}${round("favorite", r.fav ? "HeartFilled" : "Heart", r.id, r.fav ? "Retirer des favoris" : "Ajouter aux favoris")}</div><h2>${esc(r.name)}</h2><p>${icon("Clock")} ${r.prep + r.time} min${energy}</p><div class="badges">${badge(missing ? missing + " à compléter" : "Tout est là", missing ? "" : "mint")}${urgent ? badge("Date proche", "gold") : ""}</div>${button("recipe", "Voir la recette", r.id)}</article>`;
     })
     .join("");
   return (
@@ -112,7 +116,7 @@ export function recipes(s, ui) {
         primary("editRecipe", icon("BookOpen") + " Créer une recette"),
       "Recettes de départ et calories indicatives · ajuste les valeurs dans Ingrédients.",
     ) +
-    filters(ui, recipeFilters) +
+    `<div class="catalog-filters">${search("Rechercher un plat ou un ingrédient", ui.query)}${chips("filter", "Filtrer les recettes", recipeFilters, ui.filter)}</div>` +
     `<div class="nz-collection-grid" id="results">${cards || empty("Aucune recette pour ces critères.")}</div>`
   );
 }
@@ -121,12 +125,12 @@ const foodEnergy = (f) =>
     ? "À compléter"
     : num(f.kcal) + " kcal / " + unitLabel[f.unit];
 function foodRow(f) {
-  return button(
+  return `<li>${button(
     "food",
-    `${ingredientThumbnail(f)}<span class="nz-row-copy"><strong>${esc(f.name)}</strong><span class="food-energy${f.kcal === null ? " missing" : ""}">${foodEnergy(f)}</span></span>${icon("ChevronRight")}`,
+    `${ingredientThumbnail(f)}<span class="nz-row-copy"><strong>${esc(f.name)}</strong><small>${foodEnergy(f)}</small></span>${icon("ChevronRight")}`,
     f.id,
-    "plain nz-list-row nz-list-row-detail food-row",
-  );
+    "item",
+  )}</li>`;
 }
 // Foods grouped by aisle in the user's aisle order; empty groups are hidden.
 function foodGroups(s, query) {
@@ -144,34 +148,36 @@ function foodGroups(s, query) {
         .toSorted((a, b) => a.name.localeCompare(b.name, "fr")),
     }))
     .filter(({ foods }) => foods.length)
-    .map(
-      ({ aisle, foods }) =>
-        `<section class="food-group"><h2>${esc(aisle)} · ${foods.length}</h2>${foods.map(foodRow).join("")}</section>`,
+    .map(({ aisle, foods }) =>
+      panel(esc(aisle), rowList(foods.map(foodRow)), count(foods.length)),
     );
   return groups.join("") || empty("Aucun ingrédient trouvé.");
 }
+function catalogOffer(shown, title, detail, action, label) {
+  if (!shown) return "";
+  return `<div class="nz-service-row">${icon("Leaf")}<span class="nz-row-copy"><strong>${title}</strong><small>${detail}</small></span>${button(action, label)}</div>`;
+}
 export function ingredients(s, ui) {
-  const count = missingFoods(s.foods).length;
+  const missing = missingFoods(s.foods).length;
   return (
-    `<div class="food-page">${button("go", icon("ChevronLeft") + " Recettes", "recettes", "plain")}` +
+    button("go", icon("ChevronLeft") + " Recettes", "recettes", "plain back") +
     head("Ingrédients", primary("food", icon("Pencil") + " Créer")) +
-    (count
-      ? '<div class="nz-panel nz-panel-compact"><p>Complète ton catalogue sans modifier tes ingrédients. Les aliments supprimés de cette sélection seront aussi réajoutés.</p>' +
-        button(
-          "extendCatalog",
-          count === 1
-            ? "Ajouter 1 ingrédient"
-            : "Ajouter " + count + " ingrédients",
-        ) +
-        "</div>"
-      : "") +
-    (s.foods.some(canComplete)
-      ? '<div class="nz-panel nz-panel-compact"><p>Ajoute les valeurs Ciqual et USDA aux champs vides des ingrédients reconnus. Tes valeurs sont conservées.</p>' +
-        button("fillNutrition", "Compléter les valeurs nutritionnelles") +
-        "</div>"
-      : "") +
-    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un ingrédient" placeholder="Rechercher un ingrédient" autocomplete="off" value="${esc(ui.query)}"></div>` +
-    `<div id="results">${foodGroups(s, ui.query ?? "")}</div></div>`
+    catalogOffer(
+      missing,
+      "Compléter le catalogue",
+      "Tes ingrédients restent inchangés. Les aliments supprimés de cette sélection seront aussi réajoutés.",
+      "extendCatalog",
+      missing === 1 ? "Ajouter 1 ingrédient" : `Ajouter ${missing} ingrédients`,
+    ) +
+    catalogOffer(
+      s.foods.some(canComplete),
+      "Compléter les valeurs nutritionnelles",
+      "Les champs vides des ingrédients reconnus reçoivent les valeurs Ciqual et USDA. Tes valeurs sont conservées.",
+      "fillNutrition",
+      "Compléter",
+    ) +
+    `<div class="catalog-filters">${search("Rechercher un ingrédient", ui.query)}</div>` +
+    `<div id="results" class="nz-panel-stack">${foodGroups(s, ui.query ?? "")}</div>`
   );
 }
 export function reserves(s, ui) {
@@ -196,15 +202,15 @@ export function reserves(s, ui) {
             soon(item.until) ? "gold" : "",
           )
         : "";
-      const body = `${food ? ingredientThumbnail(food) : ""}<span class="nz-row-copy"><strong>${esc(name)} · ${quantity}</strong><small>${esc(item.place)}${detail}</small>${date}</span>${icon("ChevronRight")}`;
+      const body = `${food ? ingredientThumbnail(food) : dishIcon(item)}<span class="nz-row-copy"><strong>${esc(name)}</strong><small>${esc(item.place)}${detail}</small>${date}</span><span class="nz-row-amount">${quantity}</span>${icon("ChevronRight")}`;
       return {
         item,
         name,
         group: soon(item.until) ? 0 : food ? 2 : 1,
-        html: `<div class="reserve-row" data-product="${item.id}" data-origin="${esc(item.place)}">
+        html: `<li class="nz-row-actions reserve-row" data-product="${item.id}" data-origin="${esc(item.place)}">
           <span class="storage-grip" aria-hidden="true">${icon("GripVertical")}</span>
-          ${button(food ? "lot" : "batch", body, item.id, "item nz-list-row-detail")}
-        </div>`,
+          ${button(food ? "lot" : "batch", body, item.id, "item")}
+        </li>`,
       };
     })
     .filter(({ name }) => matches(name, ui.query));
@@ -234,11 +240,7 @@ export function reserves(s, ui) {
     .map((label, i) => {
       const rows = visible.filter((r) => r.group === i);
       return rows.length
-        ? '<section class="nz-panel nz-panel-compact"><h2>' +
-            label +
-            "</h2>" +
-            rows.map((r) => r.html).join("") +
-            "</section>"
+        ? panel(label, rowList(rows.map((r) => r.html)), count(rows.length))
         : "";
     })
     .join("");
@@ -248,9 +250,9 @@ export function reserves(s, ui) {
       button("food", "Créer un ingrédient") +
         primary("lot", icon("Refrigerator") + " Ajouter un aliment"),
     ) +
-    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Recherche" placeholder="Rechercher un plat ou un ingrédient" value="${esc(ui.query)}"></div>` +
+    `<div class="catalog-filters">${search("Rechercher un plat ou un ingrédient", ui.query)}</div>` +
     '<div id="results" class="nz-panel-stack">' +
-    `<div class="storage-places reserve-targets" role="group" aria-label="Emplacements">${cards}</div>` +
+    `<div class="place-tiles reserve-targets" role="group" aria-label="Emplacements">${cards}</div>` +
     (groups || empty("Aucune réserve à afficher.")) +
     "</div>"
   );

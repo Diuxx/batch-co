@@ -38,7 +38,11 @@ import {
   checkbox,
   empty,
   head,
+  link,
+  round as roundButton,
+  rowList,
 } from "./components.js";
+import { askDanger } from "./question.js";
 import { addOption, initCombobox, disposeCombobox } from "./combobox.js";
 import { importCatalog } from "../core/recipe-import.js";
 import { pickJson } from "./json-import.js";
@@ -69,10 +73,10 @@ function reserveUnits(food) {
 
 function reserveHeading(food) {
   return (
-    '<span class="reserve-heading"><span class="reserve-heading-image" aria-hidden="true">' +
+    '<span class="modal-heading"><span class="reserve-image" aria-hidden="true">' +
     (food ? ingredientThumbnail(food) : "") +
-    '</span><span class="reserve-heading-text"><span>Mes réserves</span>' +
-    '<span class="reserve-heading-name">' +
+    '</span><span class="nz-row-copy"><small>Mes réserves</small>' +
+    '<span class="reserve-name">' +
     esc(food?.name ?? "Ajouter un aliment") +
     "</span></span></span>"
   );
@@ -80,7 +84,8 @@ function reserveHeading(food) {
 
 function reservePlaces(places, current) {
   return (
-    '<fieldset class="nz-segmented-control nz-segmented-tiles"><legend>Emplacement</legend>' +
+    '<div><span class="nz-field-label" aria-hidden="true">Emplacement</span>' +
+    '<fieldset class="nz-segmented-control nz-segmented-tiles"><legend class="nz-segmented-legend">Emplacement</legend>' +
     places
       .map(
         (place, index) =>
@@ -95,7 +100,7 @@ function reservePlaces(places, current) {
           "</span></label>",
       )
       .join("") +
-    "</fieldset>"
+    "</fieldset></div>"
   );
 }
 
@@ -108,11 +113,11 @@ export function lineEditor(s, lines) {
     '</div><template id="line">' +
     foodLine(entries, units) +
     "</template>" +
-    button("line", icon("Leaf") + " Ajouter un ingrédient") +
-    "<details><summary>Créer un ingrédient</summary>" +
+    button("line", icon("Plus") + " Ajouter un ingrédient") +
+    '<details class="nz-accordion"><summary>Créer un ingrédient</summary><div>' +
     foodFields(s, {}, "new") +
     button("inlineFood", "Créer et ajouter") +
-    "</details>"
+    "</div></details>"
   );
 }
 export function measured(food, n, factor) {
@@ -163,11 +168,15 @@ export function recipeEditor(s, ui) {
       button("go", "Recettes", "recettes")
     );
   return (
-    '<div class="food-page">' +
-    button("cancelRecipeEdit", icon("ChevronLeft") + " Recettes", "", "plain") +
+    button(
+      "cancelRecipeEdit",
+      icon("ChevronLeft") + " Recettes",
+      "",
+      "plain back",
+    ) +
     head(edit.key ? "Modifier la recette" : "Créer une recette") +
     '<form class="nz-form-panel recipe-form" data-submit="saveRecipe">' +
-    '<section class="recipe-info"><div class="recipe-head">' +
+    '<section class="nz-panel recipe-info"><div class="recipe-head">' +
     input("Nom de la recette", "name", r.name) +
     stepper("Portions", "count", r.count) +
     "</div>" +
@@ -177,10 +186,10 @@ export function recipeEditor(s, ui) {
     ) +
     photoEditor() +
     "</section>" +
-    '<section class="recipe-ingredients"><h2>Ingrédients</h2>' +
+    '<section class="nz-panel recipe-ingredients"><h2>Ingrédients</h2>' +
     lineEditor(s, r.lines.length ? r.lines : [{}]) +
     "</section>" +
-    '<section class="recipe-steps"><h2>Préparation</h2>' +
+    '<section class="nz-panel recipe-steps"><h2>Préparation</h2>' +
     field(
       "Une étape par ligne",
       '<textarea name="steps">' + esc(r.steps) + "</textarea>",
@@ -188,9 +197,11 @@ export function recipeEditor(s, ui) {
     "</section>" +
     '<div class="recipe-actions">' +
     '<div class="nz-alert nz-alert-error" role="alert"></div>' +
-    '<div class="nz-control-row">' +
-    (edit.key ? button("deleteRecipe", "Supprimer la recette", edit.key) : "") +
-    '<button class="nz-button nz-button-primary recipe-save" type="submit">Enregistrer la recette</button></div></div></form></div>'
+    '<div class="nz-save-bar"><div>' +
+    (edit.key
+      ? link("deleteRecipe", "Supprimer la recette", edit.key, true)
+      : "") +
+    '</div><div class="nz-save-bar-actions"><button class="nz-button nz-button-primary recipe-save" type="submit">Enregistrer</button></div></div></div></form>'
   );
 }
 export function dishes(ctx) {
@@ -283,7 +294,9 @@ export function dishes(ctx) {
     },
     deleteFood: (key) =>
       ctx.remove(
-        "Supprimer cet ingrédient ? Les ingrédients utilisés sont protégés.",
+        "Supprimer cet ingrédient ?",
+        "Les ingrédients utilisés sont protégés.",
+        "Supprimer",
         (s) => {
           s.foods = s.foods.filter((f) => f.id !== key);
         },
@@ -293,63 +306,55 @@ export function dishes(ctx) {
         const r = find(s.recipes, key);
         r.fav = !r.fav;
       }),
-    recipe(key, _, expanded = false) {
+    recipe(key, _, { portions, expanded = false } = {}) {
       const s = state(),
         r = find(s.recipes, key),
-        count = ui.count || s.settings.people;
+        count = portions || s.settings.people;
       const lines = scaled(r, count);
       const ingredients = lines
         .map((l) => {
           const f = find(s.foods, l.food),
             have = available(s, f.id);
-          return (
-            "<li>" +
-            esc(f.name) +
-            " · <strong>" +
-            qty(l.qty, f.unit) +
-            "</strong><small>En stock · " +
-            qty(have, f.unit) +
-            " · manque " +
-            qty(Math.max(0, l.qty - have), f.unit) +
-            "</small></li>"
-          );
+          const missing = Math.max(0, l.qty - have);
+          return `<li class="need"><span class="nz-row-copy"><strong>${esc(f.name)}</strong><small>En stock · ${qty(have, f.unit)}${missing ? " · manque " + qty(missing, f.unit) : ""}</small></span><span class="nz-row-amount">${qty(l.qty, f.unit)}</span></li>`;
         })
         .join("");
+      const steps = r.steps
+        .split("\n")
+        .filter(Boolean)
+        .map((step) => `<li>${esc(step)}</li>`);
       const form = modal(
         r.name,
         recipeCover(r) +
-          "<p>Préparation · " +
-          r.prep +
-          " min &nbsp; Cuisson · " +
-          r.time +
-          " min</p>" +
+          `<div class="nz-metric-strip"><div>${icon("Clock")}<span><strong>${r.prep} min</strong>Préparation</span></div><div>${icon("CookingPot")}<span><strong>${r.time} min</strong>Cuisson</span></div></div>` +
           stepper("Portions", "count", count) +
           (s.settings.nutrition
             ? recipeNutrition(s, lines, count, expanded)
             : "") +
-          "<ul>" +
-          ingredients +
-          "</ul><ol>" +
-          r.steps
-            .split("\n")
-            .filter(Boolean)
-            .map((t) => "<li>" + esc(t) + "</li>")
-            .join("") +
-          '</ol><div class="sticky">' +
-          primary("planRecipe", "Planifier", key) +
-          button("cookRecipe", "Cuisiner maintenant", key) +
-          button("editRecipe", icon("Pencil") + " Modifier", key) +
-          "</div>",
+          "<h3>Ingrédients</h3>" +
+          rowList([ingredients]) +
+          (steps.length
+            ? `<h3>Étapes</h3><ol class="steps">${steps.join("")}</ol>`
+            : ""),
+        undefined,
+        undefined,
+        undefined,
+        {
+          footer:
+            `<div class="modal-extra">${roundButton("editRecipe", "Pencil", key, "Modifier la recette")}</div>` +
+            button("cookRecipe", "Cuisiner maintenant", key) +
+            primary("planRecipe", "Planifier", key),
+        },
       );
       loadCover(form.querySelector("[data-cover]"), ui.key).catch(() =>
         ctx.toast("Photo indisponible."),
       );
       form.elements.count.onchange = (e) => {
         if (+e.target.value > 0) {
-          ui.count = +e.target.value;
-          const open = form.querySelector(".recipe-nutrition")?.open;
-          ctx.render();
-          actions.recipe(key, null, open);
+          actions.recipe(key, null, {
+            portions: +e.target.value,
+            expanded: form.querySelector(".recipe-nutrition")?.open,
+          });
         }
       };
     },
@@ -403,9 +408,11 @@ export function dishes(ctx) {
     },
     async deleteRecipe(key) {
       if (
-        !confirm(
-          "Supprimer la recette et sa photo locale ? Les préparations sont conservées.",
-        )
+        !(await askDanger(
+          "Supprimer la recette ?",
+          "Sa photo locale sera supprimée aussi. Les préparations sont conservées.",
+          "Supprimer",
+        ))
       )
         return;
       await commit((s) => {
@@ -437,17 +444,15 @@ export function dishes(ctx) {
           reservePlaces(s.settings.places, l.place) +
           day("Date facultative", l.until || "", "until", true) +
           (key
-            ? '<div class="reserve-extra"><details class="nz-accordion reserve-loss"><summary>' +
+            ? '<details class="nz-accordion"><summary>' +
               icon("Trash2") +
-              "<span>Déclarer une perte</span>" +
-              icon("ChevronRight") +
-              "</summary><div>" +
+              '<span class="nz-accordion-title">Déclarer une perte</span></summary><div>' +
               number(
                 "Quantité jetée à déduire (" + selected.unit + ")",
                 "waste",
                 0,
               ) +
-              "</div></details></div>"
+              "</div></details>"
             : "") +
           "</div>",
         (v) =>
@@ -479,13 +484,13 @@ export function dishes(ctx) {
         key
           ? button(
               "deleteLot",
-              icon("CircleCheck") + " Marquer comme terminé",
+              icon("CircleCheck") + " Terminé",
               key,
-              "reserve-finish",
+              "plain",
+              "Marquer comme terminé",
             )
           : "",
-        reserveHeading(selected),
-        { fixedActions: true },
+        { heading: reserveHeading(selected) },
       );
       const quantity = form.elements.qty;
       const factor = form.elements.factor;
@@ -498,14 +503,14 @@ export function dishes(ctx) {
         });
       }
       if (!key) {
-        const heading = form.parentElement.querySelector(".reserve-heading");
+        const heading = form.parentElement.querySelector(".modal-heading");
         form.elements.food.onchange = () => {
           const value = form.elements.food.value;
           const food = value ? find(state().foods, value) : null;
-          heading.querySelector(".reserve-heading-image").innerHTML = food
+          heading.querySelector(".reserve-image").innerHTML = food
             ? ingredientThumbnail(food)
             : "";
-          heading.querySelector(".reserve-heading-name").textContent =
+          heading.querySelector(".reserve-name").textContent =
             food?.name ?? "Ajouter un aliment";
           factor.innerHTML = options(reserveUnits(food), "1");
         };
@@ -513,7 +518,9 @@ export function dishes(ctx) {
     },
     deleteLot: (key) =>
       ctx.remove(
-        "Marquer cet aliment comme terminé et le retirer de la réserve ?",
+        "Marquer cet aliment comme terminé ?",
+        "Il sera retiré de la réserve.",
+        "Retirer",
         (s) => {
           s.lots = s.lots.filter((l) => l.id !== key);
         },

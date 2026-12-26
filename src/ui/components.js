@@ -49,6 +49,7 @@ import {
   GripVertical,
   LayoutGrid,
   Undo2,
+  LogOut,
 } from "lucide";
 import { dateOf, add, dateKey, slots } from "../core/model.js";
 const symbols = {
@@ -101,6 +102,7 @@ const symbols = {
   GripVertical,
   LayoutGrid,
   Undo2,
+  LogOut,
 };
 export const icon = (name) => {
   const filled = name.endsWith("Filled");
@@ -133,10 +135,10 @@ export const qty = (q, unit) =>
       (q >= 2 && ["boîte", "unité", "portion"].includes(unit) ? "s" : "");
 const buttonStyles = {
   primary: "nz-button-primary",
+  danger: "nz-button-danger",
   square: "nz-button-secondary nz-icon-button",
   plain: "nz-button-ghost",
-  item: "nz-button-secondary nz-list-row",
-  append: "nz-button-ghost nz-icon-button nz-control-sm",
+  item: "nz-button-secondary nz-list-row nz-list-row-detail",
 };
 const buttonClass = (style) => {
   const tokens = style ? style.split(" ").filter(Boolean) : [];
@@ -146,20 +148,89 @@ const buttonClass = (style) => {
     .filter(Boolean)
     .join(" ");
 };
+const actionButton = (className, action, label, key, title, attrs = "") =>
+  `<button type="button" data-action="${action}" data-key="${esc(key)}" class="${className}" ${title ? 'aria-label="' + esc(title) + '" title="' + esc(title) + '"' : ""} ${attrs}>${label}</button>`;
 export const button = (action, label, key = "", style = "", title = "") =>
-  `<button type="button" data-action="${action}" data-key="${esc(key)}" class="${buttonClass(style)}" ${title ? 'aria-label="' + esc(title) + '" title="' + esc(title) + '"' : ""}>${label}</button>`;
+  actionButton(buttonClass(style), action, label, key, title);
 export const small = (action, symbol, key, title) =>
   button(action, icon(symbol), key, "square", title);
 export const primary = (action, label, key = "") =>
   button(action, label, key, "primary");
-const badgeStyles = { mint: "nz-badge-success", gold: "nz-badge-warning" };
+export const round = (action, symbol, key, title) =>
+  actionButton("nz-round-button", action, icon(symbol), key, title);
+export const link = (action, label, key = "", danger = false) =>
+  actionButton(
+    "nz-link-button" + (danger ? " nz-link-button-danger" : ""),
+    action,
+    label,
+    key,
+  );
+export const navItem = (action, symbol, label, key = "", danger = false) =>
+  actionButton(
+    danger ? "nav-danger" : "",
+    action,
+    icon(symbol) + "<span>" + label + "</span>",
+    key,
+  );
+// The accessible name keeps the same wording: aria-pressed carries the state.
+export const checkToggle = (action, key, title, pressed) =>
+  actionButton(
+    "nz-check-toggle",
+    action,
+    icon("Check"),
+    key,
+    title,
+    `aria-pressed="${pressed}"`,
+  );
+export const chips = (action, label, items, current) =>
+  `<div class="nz-chip-list nz-chip-list-scroll" role="group" aria-label="${esc(label)}">` +
+  items
+    .map(([key, text]) =>
+      actionButton(
+        "nz-chip",
+        action,
+        esc(text),
+        key,
+        "",
+        `aria-pressed="${key === current}"`,
+      ),
+    )
+    .join("") +
+  "</div>";
+export const segmented = (label, name, items, current, attrs = "") =>
+  `<fieldset class="nz-segmented-control" ${attrs}><legend class="nz-segmented-legend">${esc(label)}</legend>` +
+  items
+    .map(
+      ([value, text]) =>
+        `<label><input type="radio" name="${name}" value="${esc(value)}" ${value === current ? "checked" : ""}><span>${esc(text)}</span></label>`,
+    )
+    .join("") +
+  "</fieldset>";
+export const rowList = (rows) =>
+  `<ul class="nz-row-list">${rows.join("")}</ul>`;
+export const panel = (title, content, tools = "", className = "") =>
+  `<section class="nz-panel nz-panel-compact ${className}"><div class="nz-panel-header"><h2>${title}</h2>${tools}</div>${content}</section>`;
+export const count = (n) => `<span class="nz-count">${n}</span>`;
+export const progress = (label, value, max) =>
+  `<progress class="nz-progress nz-progress-slim" aria-label="${esc(label)}" value="${value}" max="${max}"></progress>`;
+export const search = (label, value, placeholder = label) =>
+  `<label class="nz-search-field">${icon("Search")}<input id="query" type="search" aria-label="${esc(label)}" placeholder="${esc(placeholder)}" autocomplete="off" value="${esc(value)}"></label>`;
+// The picture covers the initial, which stays visible if it cannot load.
+export const avatar = (name, picture) =>
+  `<span class="avatar" aria-hidden="true">${esc(Array.from(name)[0]?.toUpperCase())}${picture ? `<img src="${esc(picture)}" alt="" referrerpolicy="no-referrer">` : ""}</span>`;
+const badgeStyles = {
+  mint: "nz-badge-success",
+  gold: "nz-badge-warning",
+  blue: "nz-badge-info",
+};
 export const badge = (label, style = "") =>
   `<span class="nz-badge ${badgeStyles[style] ?? ""}">${esc(label)}</span>`;
-export const empty = (message) => `<p class="empty">${message}</p>`;
+export const empty = (message, symbol = "Leaf") =>
+  `<div class="nz-empty-state">${icon(symbol)}<p>${message}</p></div>`;
 export const dishIcon = (dish) =>
   `<span class="dish-icon">${icon(dish ? "CookingPot" : "Utensils")}</span>`;
 export const head = (title, tools = "", sub = "") =>
-  `<div class="nz-page-header"><div><h1>${title}</h1>${sub ? "<p>" + sub + "</p>" : ""}</div><div class="nz-page-actions nz-form-panel">${tools}</div></div>`;
+  `<div class="nz-page-header"><div><h1>${title}</h1>${sub ? "<p>" + sub + "</p>" : ""}</div><div class="nz-page-actions">${tools}</div></div>`;
 export function dates(d, weekly = true) {
   const caption = weekly
     ? fmt(d) +
@@ -171,7 +242,7 @@ export function dates(d, weekly = true) {
         month: "short",
         year: "numeric",
       });
-  return `<div class="dates">${small("shift", "ChevronLeft", weekly ? -7 : -1, "Précédent")}${button("date", caption, d, "plain")}${small("shift", "ChevronRight", weekly ? 7 : 1, "Suivant")}</div>`;
+  return `<div class="period-nav">${round("shift", "ChevronLeft", weekly ? -7 : -1, "Précédent")}${button("date", icon("CalendarDays") + caption, d, "plain")}${round("shift", "ChevronRight", weekly ? 7 : 1, "Suivant")}</div>`;
 }
 export const field = (label, control) =>
   `<label>${esc(label)}${control}</label>`;
@@ -203,9 +274,9 @@ export const stepper = (
 ) =>
   `<div class="stepper-field"><span class="nz-field-label">${esc(label)}</span>
     <div class="nz-stepper" role="group" aria-label="${esc(label)}">
-      <button type="button" class="nz-button nz-button-secondary nz-icon-button" data-decrement aria-label="Diminuer">−</button>
+      <button type="button" class="nz-button nz-button-secondary nz-icon-button" data-decrement aria-label="Diminuer">${icon("Minus")}</button>
       <input type="number" aria-label="${esc(label)}" name="${name}" value="${esc(value)}" min="${min}" step="${step ?? "any"}" data-step="${step ?? 0.5}" inputmode="${step === 1 ? "numeric" : "decimal"}" required>
-      <button type="button" class="nz-button nz-button-secondary nz-icon-button" data-increment aria-label="Augmenter">+</button>
+      <button type="button" class="nz-button nz-button-secondary nz-icon-button" data-increment aria-label="Augmenter">${icon("Plus")}</button>
     </div></div>`;
 export const day = (
   label,
@@ -227,8 +298,10 @@ export const options = (items, current) =>
       return `<option value="${esc(v)}" ${v === current ? "selected" : ""}>${esc(label)}</option>`;
     })
     .join("");
+export const selectField = (attrs, items, current) =>
+  `<span class="nz-select-field"><select ${attrs}>${options(items, current)}</select>${icon("ChevronDown")}</span>`;
 export const select = (label, name, items, current) =>
-  field(label, `<select name="${name}">${options(items, current)}</select>`);
+  field(label, selectField(`name="${name}"`, items, current));
 // The hidden input carries the selection; custom text is optional.
 export const combo = (
   label,
@@ -267,10 +340,10 @@ export const foodLine = (entries, units, line = {}) =>
   '<span class="food-qty">' +
   `<input type="number" name="qty" aria-label="Quantité" min="0" step="any" value="${esc(line.qty)}">` +
   `<span class="food-unit">${esc(units[line.food])}</span></span></div>` +
-  small("removeLine", "X", "", "Retirer") +
+  round("removeLine", "X", "", "Retirer") +
   "</div>";
 export const toggle = (label, name, on = false) =>
-  `<label class="nz-switch"><span>${esc(label)}</span><input type="checkbox" role="switch" name="${name}" ${on ? "checked" : ""}></label>`;
+  `<label class="nz-switch nz-setting-row"><span>${esc(label)}</span><input type="checkbox" role="switch" name="${name}" ${on ? "checked" : ""}></label>`;
 export const checkbox = (label, name, on = false) =>
   `<label class="nz-choice"><input type="checkbox" name="${name}" ${on ? "checked" : ""}>${esc(label)}</label>`;
 export const row = (...fields) =>

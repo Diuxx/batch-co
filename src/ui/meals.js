@@ -37,10 +37,17 @@ import {
   icon,
   dishIcon,
   empty,
-  options,
+  qty,
+  count as counter,
+  panel,
+  rowList,
+  search,
+  chips,
+  navItem,
 } from "./components.js";
 import { lineEditor, readLines } from "./dishes.js";
 import { refreshStepper } from "./fields.js";
+import { ask } from "./question.js";
 import { filterItems, searchMatcher } from "./combobox.js";
 import { recipeCover, loadCover } from "./photos.js";
 import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
@@ -96,12 +103,12 @@ function mealChoices(
 function mealChoiceRow([value, label]) {
   const [type, id] = value.split("/");
   const cover = type === "recipe" ? recipeCover({ id, name: label }) : "";
-  return button(
+  return `<li>${button(
     "selectMeal",
     `${cover}<span class="nz-row-copy"><strong>${esc(label)}</strong></span>${icon("ChevronRight")}`,
     value,
-    "plain nz-list-row nz-list-row-detail food-row",
-  );
+    "item",
+  )}</li>`;
 }
 
 export function mealSelection(s, ui) {
@@ -116,21 +123,31 @@ export function mealSelection(s, ui) {
     s,
     selection,
     ui.filter,
-    ui.count || s.settings.people,
+    s.settings.people,
     ui.query,
   );
   const results = groups
     .map((entries, i) => {
       if (!entries.length && i !== 2) return "";
-      const rows = entries.map(mealChoiceRow).join("");
-      return `<section class="food-group"><h2>${["Autres repas", "Préparations disponibles", "Recettes"][i]}</h2>${rows || empty("Aucune recette trouvée.")}</section>`;
+      return panel(
+        ["Autres repas", "Préparations disponibles", "Recettes"][i],
+        entries.length
+          ? rowList(entries.map(mealChoiceRow))
+          : empty("Aucune recette trouvée.", "BookOpen"),
+        counter(entries.length),
+      );
     })
     .join("");
   return (
-    `<div class="food-page">${button("cancelMealSelection", icon("ChevronLeft") + " Retour", "", "plain")}` +
+    button(
+      "cancelMealSelection",
+      icon("ChevronLeft") + " Retour",
+      "",
+      "plain back",
+    ) +
     head("Choisir un repas", "", selection.slot + " · " + fmt(selection.date)) +
-    `<div class="filters nz-view-toolbar nz-form-panel"><input id="query" type="search" aria-label="Rechercher un repas" placeholder="Repas ou ingrédient" autocomplete="off" value="${esc(ui.query)}"><select id="filter" aria-label="Filtrer les recettes">${options([["", "Tous les repas"], ...recipeFilters.slice(1)], ui.filter)}</select></div>` +
-    `<div id="results">${results}</div></div>`
+    `<div class="catalog-filters">${search("Repas ou ingrédient", ui.query)}${chips("filter", "Filtrer les recettes", recipeFilters, ui.filter)}</div>` +
+    `<div id="results" class="nz-panel-stack">${results}</div>`
   );
 }
 const parts = (total, mine) =>
@@ -162,24 +179,26 @@ function linkSolo(form, solo) {
   form.elements.solo.onchange = total.oninput;
 }
 
-function mealDetailRow(action, symbol, label, key, destructive = false) {
-  return button(
-    action,
-    icon(symbol) + "<span>" + label + "</span>" + icon("ChevronRight"),
-    key,
-    "plain nz-list-row meal-detail-row" + (destructive ? " destructive" : ""),
-  );
-}
+// Portions picked in the open recipe apply to that recipe only.
+const chosenPortions = (el) =>
+  Number(el.closest("dialog").querySelector("form").elements.count.value);
 
 export function mealActions(ctx) {
   const { state, ui, modal, commit, actions } = ctx;
-  function schedule(date, slot, choice, replace = "", origin = "") {
+  function schedule(
+    date,
+    slot,
+    choice,
+    replace = "",
+    origin = "",
+    portions = 0,
+  ) {
     const s = state(),
       { people, mine } = s.settings;
     const [type, key] = choice.split("/");
     const recipe = type === "recipe" && find(s.recipes, key);
     const batch = type === "batch" && find(s.batches, key);
-    const count = recipe ? ui.count || people : batch ? free(s, batch) : people;
+    const count = recipe ? portions || people : batch ? free(s, batch) : people;
     const total = Math.min(people, count);
     const extra = recipe
       ? stepper("Portions à préparer", "count", count) +
@@ -281,11 +300,11 @@ export function mealActions(ctx) {
           ". Elle suivra le premier créneau restant."
       : "";
   }
-  function prepare(recipe, m, combine) {
+  function prepare(recipe, m, combine, portions = 0) {
     const s = state(),
       b = m && find(s.batches, m.batch),
       dish = b || recipe;
-    const count = b ? b.count : ui.count || s.settings.people;
+    const count = b ? b.count : portions || s.settings.people;
     const today = dateKey();
     const preparedOn = !b
       ? today
@@ -304,7 +323,7 @@ export function mealActions(ctx) {
     const form = modal(
       dish.name,
       fields +
-        "<h2>Ingrédients réellement utilisés</h2><p>Modifier le rendement ne change pas ces quantités.</p>" +
+        "<h3>Ingrédients réellement utilisés</h3><p>Modifier le rendement ne change pas ces quantités.</p>" +
         lineEditor(s, b ? b.lines : scaled(recipe, count)) +
         checkbox(
           "J’ai utilisé les compléments absents du stock ou de quantité inconnue",
@@ -358,134 +377,73 @@ export function mealActions(ctx) {
     addFreeMeal: (key) => schedule(...key.split("/"), "Repas libre"),
     addOutsideMeal: (key) => schedule(...key.split("/"), "Repas à l’extérieur"),
     planBatch: (key) => schedule(ui.date, "Midi", "batch/" + key),
-    planRecipe: (key) => schedule(ui.date, "Soir", "recipe/" + key),
-    cookRecipe: (key) => prepare(find(state().recipes, key)),
+    planRecipe: (key, el) =>
+      schedule(ui.date, "Soir", "recipe/" + key, "", "", chosenPortions(el)),
+    cookRecipe: (key, el) =>
+      prepare(find(state().recipes, key), null, false, chosenPortions(el)),
     cook: (key) => prepare(null, find(state().meals, key), false),
     combined: (key) => prepare(null, find(state().meals, key), true),
     meal(key) {
       const s = state(),
         m = find(s.meals, key),
         b = m.batch && find(s.batches, m.batch);
-      if (ctx.current() === "jour") {
-        const recipe = b && s.recipes.find((r) => r.id === b.recipe);
-        const cover = b
-          ? recipeCover(recipe ?? { id: b.recipe, name: b.name })
-          : dishIcon(null);
-        const slot = {
-          Matin: "Petit-déjeuner",
-          Midi: "Déjeuner",
-          Soir: "Dîner",
-          Collation: "Collation",
-        }[m.slot];
-        const heading =
-          '<span class="meal-detail-heading">' +
-          cover +
-          '<span class="meal-detail-heading-text"><span class="meal-detail-date">' +
-          esc(fmt(m.date, { weekday: "long", day: "numeric", month: "short" })) +
-          " · " +
-          esc(slot) +
-          '</span><span class="meal-detail-title">' +
-          esc(m.name) +
-          '</span><span class="meal-detail-portions">' +
-          num(m.total) +
-          " portions · ma part " +
-          num(m.mine) +
-          "</span></span></span>";
-        const main =
-          b && !b.ready
-            ? primary("combined", icon("Utensils") + " Cuisiné et servi", key) +
-              button("cook", icon("CookingPot") + " Cuisiner seulement", key)
-            : primary(
-                "serve",
-                icon("Utensils") +
-                  (m.done ? " Corriger la portion" : " Confirmer ma portion"),
-                key,
-              );
-        const body =
-          '<div class="meal-detail-actions"><div class="meal-detail-primary">' +
-          main +
-          '</div><div class="meal-detail-links">' +
-          (recipe
-            ? mealDetailRow(
-                "recipe",
-                "BookOpen",
-                "Voir la recette actuelle",
-                recipe.id,
-              )
-            : "") +
-          mealDetailRow(
-            "move",
-            "CalendarDays",
-            "Modifier le créneau" + (!m.done ? " ou les portions" : ""),
-            key,
-          ) +
-          (!m.done
-            ? mealDetailRow("replace", "ArrowLeftRight", "Remplacer", key)
-            : "") +
-          mealDetailRow(
-            "removeMeal",
-            "CircleMinus",
-            m.done
-              ? "Annuler le service et retirer"
-              : "Passer ou retirer le repas",
-            key,
-            true,
-          ) +
-          "</div></div>";
-        const form = modal(
-          m.name,
-          body,
-          undefined,
-          undefined,
-          undefined,
-          heading,
-        );
-        const photo = form.parentElement.querySelector(
-          "[slot=label] [data-cover]",
-        );
-        if (photo)
-          loadCover(photo, ui.key).catch(() => ctx.toast("Photo indisponible."));
-        return;
-      }
+      const recipe = b && s.recipes.find((r) => r.id === b.recipe);
+      const cover = b
+        ? recipeCover(recipe ?? { id: b.recipe, name: b.name })
+        : dishIcon(null);
+      const slot = {
+        Matin: "Petit-déjeuner",
+        Midi: "Déjeuner",
+        Soir: "Dîner",
+        Collation: "Collation",
+      }[m.slot];
+      const date = fmt(m.date, {
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+      });
+      const heading = `<span class="modal-heading">${cover}<span class="nz-row-copy"><small>${esc(date)} · ${esc(slot)}</small>${esc(m.name)}<small>${qty(m.total, "portion")} · ma part ${num(m.mine)}</small></span></span>`;
       const main =
         b && !b.ready
-          ? primary("combined", "Cuisiné et servi", key) +
-            button("cook", "Cuisiner seulement", key)
+          ? primary("combined", icon("Utensils") + " Cuisiné et servi", key) +
+            button("cook", icon("CookingPot") + " Cuisiner seulement", key)
           : primary(
               "serve",
-              m.done ? "Corriger la portion" : "Confirmer ma portion",
+              icon("Utensils") +
+                (m.done ? " Corriger la portion" : " Confirmer ma portion"),
               key,
             );
-      modal(
+      const links = [
+        recipe &&
+          navItem("recipe", "BookOpen", "Voir la recette actuelle", recipe.id),
+        navItem(
+          "move",
+          "CalendarDays",
+          "Modifier le créneau" + (m.done ? "" : " ou les portions"),
+          key,
+        ),
+        !m.done && navItem("replace", "ArrowLeftRight", "Remplacer", key),
+        navItem(
+          "removeMeal",
+          "CircleMinus",
+          m.done
+            ? "Annuler le service et retirer"
+            : "Passer ou retirer le repas",
+          key,
+          true,
+        ),
+      ];
+      const form = modal(
         m.name,
-        "<p>" +
-          fmt(m.date) +
-          " · " +
-          m.slot +
-          " · " +
-          num(m.total) +
-          " portions · ma part " +
-          num(m.mine) +
-          '</p><div class="stack">' +
-          main +
-          (b && s.recipes.some((r) => r.id === b.recipe)
-            ? button("recipe", "Voir la recette actuelle", b.recipe)
-            : "") +
-          button(
-            "move",
-            "Modifier le créneau" + (!m.done ? " ou les portions" : ""),
-            key,
-          ) +
-          (!m.done ? button("replace", "Remplacer", key) : "") +
-          button(
-            "removeMeal",
-            m.done
-              ? "Annuler le service et retirer"
-              : "Passer ou retirer le repas",
-            key,
-          ) +
-          "</div>",
+        `<div class="modal-primary">${main}</div><div class="nz-nav-list">${links.filter(Boolean).join("")}</div>`,
+        undefined,
+        undefined,
+        undefined,
+        { heading },
       );
+      const photo = form.parentElement.querySelector("h2 [data-cover]");
+      if (photo)
+        loadCover(photo, ui.key).catch(() => ctx.toast("Photo indisponible."));
     },
     serve(key) {
       const s = state(),
@@ -498,7 +456,7 @@ export function mealActions(ctx) {
         m.name,
         measure +
           parts(m.total, m.mine) +
-          '<div id="shortcuts">' +
+          '<div id="shortcuts" class="nz-control-row" role="group" aria-label="Ma part">' +
           [0.5, 1, 1.5].map((n) => button("portion", num(n), n)).join("") +
           "</div>" +
           (!b
@@ -575,17 +533,20 @@ export function mealActions(ctx) {
           }, v.date),
       );
     },
-    replace(key) {
+    async replace(key) {
       const m = find(state().meals, key);
-      if (!dependents(m) || confirm("Remplacer ce repas ?" + dependents(m)))
+      const shared = dependents(m).trim();
+      if (!shared || (await ask("Remplacer ce repas ?", shared, "Remplacer")))
         pick(m.date, m.slot, key);
     },
     removeMeal(key) {
       const m = find(state().meals, key);
       return ctx.remove(
+        m.done ? "Annuler le service ?" : "Retirer ce repas ?",
         (m.done
-          ? "Annuler le service et restituer les portions éventuelles ?"
-          : "Retirer ce repas ?") + dependents(m),
+          ? "Les portions éventuelles seront restituées."
+          : "Le créneau sera libéré.") + dependents(m),
+        "Retirer",
         (s) => removeMeal(s, find(s.meals, key)),
       );
     },

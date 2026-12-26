@@ -1,10 +1,8 @@
 import { waterReminders } from "./water-reminders.js";
 import { waterActions } from "./hydration.js";
 import { initPhotoEditor, loadCover, disposePhotoEditor } from "./photos.js";
-import "@awesome.me/webawesome/dist/components/dialog/dialog.js";
-import "@awesome.me/webawesome/dist/components/avatar/avatar.js";
 import "@awesome.me/webawesome/dist/components/popup/popup.js";
-import "@awesome.me/webawesome/dist/styles/themes/default.css";
+import "../nz/styles/fonts.css";
 import "../nz/styles/theme.css";
 import "../nz/styles/typography.css";
 import "../nz/styles/components.css";
@@ -12,12 +10,14 @@ import "../nz/styles/icons.css";
 import "../nz/styles/decorations.css";
 import "../nz/styles/layout.css";
 import "../nz/components.js";
+import "../nz/select-menu.js";
 import { initializeCalendar } from "../nz/calendar.cjs";
 import "../style.css";
 import { write } from "../services/storage.js";
 import { requestPersistentStorage } from "../services/persistence.js";
 import { dateKey, add, requireThat } from "../core/model.js";
-import { button, icon, esc } from "./components.js";
+import { avatar, button, icon, esc, navItem, round } from "./components.js";
+import { askDanger } from "./question.js";
 import { today, week } from "./planner.js";
 import { bindReserveMoves, reserves, recipes, ingredients } from "./catalog.js";
 import { courses, shoppingActions } from "./shopping.js";
@@ -32,6 +32,10 @@ import { mealActions, mealSelection } from "./meals.js";
 import { dishes, recipeEditor } from "./dishes.js";
 import { initFields } from "./fields.js";
 import { profile } from "./profile.js";
+import {
+  endBackgroundPreview,
+  initializeBackground,
+} from "./background/background.js";
 
 const pages = {
   jour: today,
@@ -61,17 +65,18 @@ const ui = {
 };
 const state = () => ui.record.data;
 const main = document.querySelector("main"),
-  dialog = document.querySelector("wa-dialog"),
+  dialog = document.querySelector("#dialog"),
   notice = document.querySelector("#notice");
 let busy = false,
   weightChart,
   calorieChart;
-function toast(message, undo) {
+function toast(message, undo, variant = "info") {
   const revision = ui.record?.revision;
   const profile = ui.key;
   window.nicolabzComponents.showToast(notice, message, {
     duration: 5500,
     replace: true,
+    variant,
     dismissLabel: "Fermer",
     action: undo && {
       label: "Annuler",
@@ -95,7 +100,7 @@ function report(error) {
   if (alert) {
     alert.textContent = message;
     alert.scrollIntoView({ block: "nearest" });
-  } else toast(message);
+  } else toast(message, undefined, "error");
 }
 async function run(task) {
   if (busy) {
@@ -112,45 +117,29 @@ async function run(task) {
   }
 }
 function close() {
-  dialog.open = false;
+  if (dialog.open) dialog.close();
 }
+/**
+ * Fills and opens the shared dialog. `footer` replaces the default Cancel and
+ * Save actions; `extra` adds a secondary action before them.
+ */
 function modal(
   title,
   body,
   save,
   label = "Enregistrer",
   extra = "",
-  heading = "",
-  { fixedActions = false } = {},
+  { heading = esc(title), footer = "" } = {},
 ) {
-  dialog.label = title;
-  const footer = save
-    ? '<footer class="nz-dialog-actions' +
-      (extra ? " dialog-split" : "") +
-      '"' +
-      (fixedActions ? ' slot="footer"' : "") +
-      ">" +
-      extra +
-      (extra ? '<div class="dialog-confirm">' : "") +
+  const actions = save
+    ? (extra ? `<div class="modal-extra">${extra}</div>` : "") +
       button("close", "Annuler") +
-      '<button class="nz-button nz-button-primary" type="submit"' +
-      (fixedActions ? ' form="dialog-form"' : "") +
-      ">" +
-      label +
-      "</button>" +
-      (extra ? "</div>" : "") +
-      "</footer>"
-    : "";
+      `<button class="nz-button nz-button-primary" type="submit" form="dialog-form">${label}</button>`
+    : footer;
   dialog.innerHTML =
-    (heading ? `<span slot="label">${heading}</span>` : "") +
-    '<form class="nz-form-panel"' +
-    (fixedActions ? ' id="dialog-form"' : "") +
-    ">" +
-    body +
-    '<div class="nz-alert nz-alert-error" role="alert"></div>' +
-    (fixedActions ? "" : footer) +
-    "</form>" +
-    (fixedActions ? footer : "");
+    `<div class="nz-dialog-header"><h2 id="dialog-title" tabindex="-1" autofocus>${heading}</h2>${round("close", "X", "", "Fermer")}</div>` +
+    `<form class="nz-form-panel" id="dialog-form">${body}<div class="nz-alert nz-alert-error" role="alert"></div></form>` +
+    (actions ? `<footer class="nz-dialog-actions">${actions}</footer>` : "");
   const form = dialog.querySelector("form");
   initFields(form);
   form.onsubmit = (e) => {
@@ -161,8 +150,9 @@ function modal(
         if (form.isConnected) close();
       });
   };
-  dialog.open = true;
-  form.scrollIntoView({ block: "start" });
+  if (dialog.open) dialog.querySelector("h2").focus();
+  else dialog.showModal();
+  reminders.schedule();
   return form;
 }
 function current() {
@@ -296,7 +286,7 @@ function render() {
   const active = parentOf[view] ?? view;
   if (view === "courses")
     sessionStorage.setItem("batch:date:" + ui.key, ui.date);
-  document.querySelector("nav").innerHTML = navigation
+  document.querySelector(".nz-top-nav").innerHTML = navigation
     .filter(([key]) => !ui.offline || key === "courses")
     .map(
       ([key, symbol, title]) =>
@@ -316,21 +306,19 @@ function render() {
     '<div class="nz-profile-heading"><strong>' +
     esc(name) +
     '</strong><small id="profile-storage-mode"></small><small id="profile-persistence"></small></div><hr>' +
-    (ui.offline
-      ? ""
-      : button("go", icon("Settings") + " Paramètres", "parametres")) +
+    (ui.offline ? "" : navItem("go", "Settings", "Paramètres", "parametres")) +
     (!ui.offline && !ui.logoutPending && !ui.key.startsWith("user:")
-      ? button("login", icon("UserRound") + " Connexion Google")
+      ? navItem("login", "UserRound", "Connexion Google")
       : "") +
     (ui.offline
-      ? button("connect", "Revérifier la session") +
-        button("guest", "Fermer cet espace")
+      ? navItem("connect", "RefreshCw", "Revérifier la session") +
+        navItem("guest", "LogOut", "Fermer cet espace")
       : "");
   renderStorageStatus();
-  const avatar = document.querySelector("#profile-avatar");
-  avatar.label = name;
-  avatar.initials = name.slice(0, 1).toUpperCase();
-  avatar.image = ui.picture || "";
+  document.querySelector(".nz-profile-trigger").innerHTML = avatar(
+    name,
+    ui.picture,
+  );
   const banner = ui.logoutPending
     ? "Déconnexion Google non confirmée. " + button("logout", "Réessayer")
     : ui.offline
@@ -346,8 +334,9 @@ function render() {
   }
   disposePhotoEditor(main);
   main.innerHTML =
-    (banner ? '<div class="banner">' + banner + "</div>" : "") +
-    pages[view](state(), ui);
+    (banner
+      ? '<div class="nz-alert nz-alert-warning banner">' + banner + "</div>"
+      : "") + pages[view](state(), ui);
   initFields(main);
   bindResults(view);
   const editor = main.querySelector(".recipe-form");
@@ -371,14 +360,18 @@ function render() {
       ui.metric,
       (date) => run(() => actions.openDay(date)),
     );
-  for (const key of ["query", "filter", "metric", "span"]) {
+  for (const key of ["query", "metric", "span"]) {
     const control = document.getElementById(key);
     if (!control) continue;
-    control.addEventListener(key === "query" ? "input" : "change", () => {
-      ui[key] =
-        key === "span" ? Math.max(0.01, Number(control.value)) : control.value;
+    control.addEventListener(key === "query" ? "input" : "change", (event) => {
+      const { value } = event.target;
+      ui[key] = key === "span" ? Number(value) : value;
       if (key !== "query") {
         render();
+        if (key === "span")
+          main.querySelector("#span input:checked").focus({
+            preventScroll: true,
+          });
         return;
       }
       const template = document.createElement("template");
@@ -407,8 +400,8 @@ async function commit(change, date, photo) {
   if (date) ui.date = date;
   render();
 }
-async function remove(message, change) {
-  if (confirm(message)) {
+async function remove(title, detail, label, change) {
+  if (await askDanger(title, detail, label)) {
     await commit(change);
     close();
   }
@@ -439,15 +432,29 @@ function openCalendar() {
   });
   // Selecting the current date again does not emit a change event.
   container.addEventListener("click", (event) => {
-    if (dialog.open && event.target.closest("[data-date], .nz-calendar-toolbar button"))
+    if (
+      dialog.open &&
+      event.target.closest("[data-date], .nz-calendar-toolbar button")
+    )
       close();
   });
-  dialog.addEventListener("wa-after-hide", () => {
-    ui.calendarMode = calendar.getMode();
-    calendar.destroy();
-  }, { once: true });
+  dialog.addEventListener(
+    "close",
+    () => {
+      ui.calendarMode = calendar.getMode();
+      calendar.destroy();
+    },
+    { once: true },
+  );
 }
 const actions = {
+  filter(key) {
+    ui.filter = key;
+    render();
+    const chip = main.querySelector('.nz-chip[aria-pressed="true"]');
+    chip.focus({ preventScroll: true });
+    chip.scrollIntoView({ block: "nearest", inline: "center" });
+  },
   filterReserve(place) {
     ui.filter = place;
     render();
@@ -501,6 +508,8 @@ document.querySelector("[data-theme-sun]").innerHTML = icon("Sun");
 window.nicolabzTheme.initializeToggle(
   document.querySelector("[data-theme-toggle]"),
 );
+window.nicolabzSelectMenu.initializeSelectMenus();
+initializeBackground();
 window.nicolabzComponents.initializeDropdown(
   document.querySelector("#account-menu"),
 );
@@ -587,13 +596,25 @@ window.addEventListener("beforeunload", (event) => {
   event.preventDefault();
   event.returnValue = true;
 });
-window.addEventListener("hashchange", (event) => {
-  if (dirtyRecipe() && !confirm("Quitter sans enregistrer la recette ?")) {
+window.addEventListener("hashchange", async (event) => {
+  const recipe = dirtyRecipe();
+  if (recipe) {
+    // Stay on the recipe while the question is open.
+    const destination = location.hash;
     history.replaceState(null, "", event.oldURL);
+    const leave = await askDanger(
+      "Quitter sans enregistrer ?",
+      "Les modifications de la recette seront perdues.",
+      "Quitter",
+    );
+    if (!leave) return;
+    delete recipe.dataset.dirty;
+    location.hash = destination;
     return;
   }
   ui.filter = "";
   ui.query = "";
+  endBackgroundPreview();
   close();
   render();
   window.scrollTo(0, 0);

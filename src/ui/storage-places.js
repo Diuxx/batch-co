@@ -13,7 +13,7 @@ export function destination(place, count, active) {
   const state = filter
     ? `aria-pressed="${active}" aria-label="${esc(label)} · ${total}"`
     : "";
-  return `<button type="button" class="nz-button nz-button-secondary${place ? " nz-dropzone" : ""}"
+  return `<button type="button" class="place-tile"
     ${destination} ${state}>
     ${place ? placeIcon(place) : icon("LayoutGrid")}<strong>${esc(label)}</strong>${filter ? short : ""}<small>${filter ? total : ""}</small></button>`;
 }

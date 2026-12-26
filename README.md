@@ -62,7 +62,7 @@ Deploy to an Nginx server with `bash ops/deploy.sh`. See the [deployment instruc
 | src/index.njk, eleventy.config.js | Structure Nunjucks, compilation Eleventy, regroupement local JS et CSS par esbuild |
 | src/nz | Nicolabz Design System : jetons, composants et coquille d’application (vendu localement, voir ci-dessous) |
 | src/style.css | Styles métier (calendrier, courses, graphiques) construits sur les jetons Nicolabz |
-| src/ui | Modules JS natifs, vues, formulaires et délégation des événements. Web Awesome pour le dialogue et l’avatar, contrôles HTML natifs, icônes Lucide et Chart.js pour le graphique du poids |
+| src/ui | Modules JS natifs, vues, formulaires et délégation des événements. Dialogue et contrôles HTML natifs, Web Awesome pour positionner la liste des sélecteurs avec recherche, icônes Lucide et Chart.js pour le graphique du poids |
 | src/core | Règles de portions, courses, calories, données initiales, validation Zod et contrôles des liens |
 | src/services/storage.js | IndexedDB, une transaction et une révision par écriture |
 | src/services/api.js, config.js, sync.js | Client du service d’identité, configuration et comparaison versionnée des documents |
@@ -73,7 +73,7 @@ La structure, le client HTTP et le thème s’inspirent de [Pécule](https://git
 
 ### Nicolabz Design System
 
-Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/0770b8f) at commit `0770b8f` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
+Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/4eb539f) at commit `4eb539f` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
 
 ```sh
 npm run sync:design-system -- ../nicolabz-design-system
@@ -119,7 +119,7 @@ L’identifiant batch-and-co est volontairement distinct de batch et de pecule. 
 ## Limites de la V1
 
 - Document local et import limités à 5 Mio. Le corps d’envoi à Drive est limité à 1 Mio. Au-delà de la limite Drive, utiliser l’export local.
-- Known stock is deducted once per displayed week; future weeks are calculated independently. Manually added articles use an existing ingredient or create one in the catalog and add to calculated needs. Previously saved free articles do not create stock.
+- Known stock covers meals in cooking order, so a later week only counts what earlier planned weeks leave. Manually added articles use an existing ingredient or create one in the catalog and add to calculated needs. Previously saved free articles do not create stock.
 - La cuisson utilise en priorité les lots datés. Les lots dont la date est dépassée restent visibles mais sont exclus du stock utilisable. La date indiquée est incluse. Les quantités inconnues ne sont jamais déduites automatiquement. Une recette utilise une unité de base par ingrédient. kg et L sont convertis en g et ml. Créer une entrée distincte pour une boîte sans équivalence.
 - Une préparation conserve ses ingrédients, son rendement et ses calories à la cuisson. Elle ne suit pas les modifications ultérieures du catalogue. Une estimation par poids suppose que le plat est homogène.
 - Les calories et le maintien sont indicatifs. Le maintien et la cible sont saisis manuellement. La période de trois mois couvre 90 jours. Une pesée par date. Aucun partage entre comptes ni connexion à une montre.
