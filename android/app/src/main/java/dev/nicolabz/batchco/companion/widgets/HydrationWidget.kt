@@ -1,7 +1,10 @@
 package dev.nicolabz.batchco.companion.widgets
 
 import android.content.Context
+import android.content.res.Configuration
+import androidx.annotation.ColorRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -15,6 +18,7 @@ import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
@@ -42,11 +46,11 @@ class HydrationWidget : GlanceAppWidget() {
 @Composable
 private fun HydrationContent() {
     val context = LocalContext.current
-    val accent = ColorProvider(R.color.nz_accent)
-    val secondary = ColorProvider(R.color.nz_text_secondary)
+    val accent = context.themedColor(R.color.nz_accent)
+    val secondary = context.themedColor(R.color.nz_text_secondary)
     Column(
         modifier = GlanceModifier.fillMaxSize()
-            .background(ColorProvider(R.color.nz_surface))
+            .background(context.themedColor(R.color.nz_surface))
             .cornerRadius(20.dp)
             .clickable(actionStartActivity<MainActivity>())
             .padding(12.dp),
@@ -61,7 +65,7 @@ private fun HydrationContent() {
         Text(
             text = context.getString(R.string.hydration_value, HydrationDemo.liters),
             style = TextStyle(
-                color = ColorProvider(R.color.nz_text),
+                color = context.themedColor(R.color.nz_text),
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
             ),
@@ -72,7 +76,7 @@ private fun HydrationContent() {
             progress = HydrationDemo.progress,
             modifier = GlanceModifier.fillMaxWidth().height(6.dp),
             color = accent,
-            backgroundColor = ColorProvider(R.color.nz_surface_muted),
+            backgroundColor = context.themedColor(R.color.nz_surface_muted),
         )
         Spacer(GlanceModifier.height(4.dp))
         Text(
@@ -81,4 +85,17 @@ private fun HydrationContent() {
             maxLines = 1,
         )
     }
+}
+
+/** Resolves both variants so the launcher can switch themes without a widget update. */
+private fun Context.themedColor(@ColorRes id: Int): ColorProvider = ColorProvider(
+    day = colorFor(Configuration.UI_MODE_NIGHT_NO, id),
+    night = colorFor(Configuration.UI_MODE_NIGHT_YES, id),
+)
+
+private fun Context.colorFor(nightMode: Int, @ColorRes id: Int): Color {
+    val configuration = Configuration(resources.configuration).apply {
+        uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+    }
+    return Color(createConfigurationContext(configuration).getColor(id))
 }
