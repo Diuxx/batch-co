@@ -603,6 +603,7 @@ document.addEventListener("click", (e) => {
       "check",
       "unpack",
       "extra",
+      "editExtra",
       "deleteExtra",
     ].includes(el.dataset.action)
   )
