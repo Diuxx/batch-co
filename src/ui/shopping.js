@@ -81,6 +81,77 @@ export function shoppingActions(ctx) {
   const { ui, state, modal, commit } = ctx;
   const week = () => monday(ui.date);
   const lookup = (key) => shopping(state(), week()).find((i) => i.key === key);
+  // Without an item, the form adds a new article to the week.
+  function articleForm(item) {
+    const s = state();
+    const form = modal(
+      item ? "Modifier l’article" : "Ajouter un article",
+      combo("Article", "food", foodOptions(s), item?.food, {
+        placeholder: "Cherche ou saisis un article",
+        allowCustom: true,
+      }) +
+        '<small id="article-status" role="status" aria-live="polite"></small>' +
+        '<div id="custom" hidden>' +
+        row(
+          select("Unité", "unit", ["unité", "boîte", "g", "ml"], item?.unit),
+          select("Rayon", "aisle", s.settings.aisles, item?.aisle),
+        ) +
+        "</div>" +
+        number("Quantité à acheter", "qty", item?.qty ?? 1) +
+        "<p>Les articles ajoutés peuvent être rangés dans tes réserves.</p>",
+      (v) =>
+        commit((s) => {
+          const name = form.querySelector(".combo-input").value.trim();
+          requireThat(
+            v.food || (name && name.length <= 160),
+            "Saisis un nom de 160 caractères maximum.",
+          );
+          const matches = v.food ? [] : matchingFoods(s.foods, name);
+          requireThat(
+            matches.length <= 1,
+            "Plusieurs articles portent ce nom. Sélectionne une unité dans la liste.",
+          );
+          let f = v.food ? find(s.foods, v.food) : matches[0];
+          if (!f) {
+            f = { id: id(), name, unit: v.unit, aisle: v.aisle, kcal: null };
+            s.foods.push(f);
+          }
+          const article = {
+            food: f.id,
+            name: f.name,
+            unit: f.unit,
+            aisle: f.aisle,
+            qty: +v.qty,
+          };
+          if (item) Object.assign(find(s.extras, item.id), article);
+          else s.extras.push({ id: id(), week: week(), ...article });
+        }),
+    );
+    const text = form.querySelector(".combo-input");
+    const custom = form.querySelector("#custom");
+    const status = form.querySelector("#article-status");
+    const update = (typing = false) => {
+      const name = text.value.trim();
+      const matches = matchingFoods(state().foods, name);
+      const selected = !typing && form.elements.food.value;
+      custom.hidden = !!selected || !name || matches.length > 0;
+      status.textContent =
+        selected || !name
+          ? ""
+          : matches.length > 1
+            ? "Plusieurs articles portent ce nom. Sélectionne une unité dans la liste."
+            : matches.length === 1
+              ? "Article existant dans le dictionnaire."
+              : "Article inexistant : il sera ajouté au dictionnaire.";
+    };
+    text.oninput = () => update(true);
+    form.elements.food.onchange = () => update();
+    // Previously saved free articles have no dictionary entry to select.
+    if (item && !item.food) {
+      text.value = item.name;
+      update();
+    }
+  }
   return {
     async check(key) {
       const date = week(),
@@ -120,7 +191,8 @@ export function shoppingActions(ctx) {
         {
           footer:
             (item.id
-              ? button("deleteExtra", icon("Trash2") + " Supprimer", key)
+              ? `<div class="modal-extra">${round("deleteExtra", "Trash2", key, "Supprimer l’article")}</div>` +
+                button("editExtra", icon("Pencil") + " Modifier", key)
               : "") +
             primary(
               "check",
@@ -130,71 +202,8 @@ export function shoppingActions(ctx) {
         },
       );
     },
-    extra() {
-      const s = state();
-      const form = modal(
-        "Ajouter un article",
-        combo("Article", "food", foodOptions(s), "", {
-          placeholder: "Cherche ou saisis un article",
-          allowCustom: true,
-        }) +
-          '<small id="article-status" role="status" aria-live="polite"></small>' +
-          '<div id="custom" hidden>' +
-          row(
-            select("Unité", "unit", ["unité", "boîte", "g", "ml"]),
-            select("Rayon", "aisle", s.settings.aisles),
-          ) +
-          "</div>" +
-          number("Quantité à acheter", "qty", 1) +
-          "<p>Les articles ajoutés peuvent être rangés dans tes réserves.</p>",
-        (v) =>
-          commit((s) => {
-            const name = form.querySelector(".combo-input").value.trim();
-            requireThat(
-              v.food || (name && name.length <= 160),
-              "Saisis un nom de 160 caractères maximum.",
-            );
-            const matches = v.food ? [] : matchingFoods(s.foods, name);
-            requireThat(
-              matches.length <= 1,
-              "Plusieurs articles portent ce nom. Sélectionne une unité dans la liste.",
-            );
-            let f = v.food ? find(s.foods, v.food) : matches[0];
-            if (!f) {
-              f = { id: id(), name, unit: v.unit, aisle: v.aisle, kcal: null };
-              s.foods.push(f);
-            }
-            s.extras.push({
-              id: id(),
-              week: week(),
-              food: f.id,
-              name: f.name,
-              unit: f.unit,
-              aisle: f.aisle,
-              qty: +v.qty,
-            });
-          }),
-      );
-      const text = form.querySelector(".combo-input");
-      const custom = form.querySelector("#custom");
-      const status = form.querySelector("#article-status");
-      const update = (typing = false) => {
-        const name = text.value.trim();
-        const matches = matchingFoods(state().foods, name);
-        const selected = !typing && form.elements.food.value;
-        custom.hidden = !!selected || !name || matches.length > 0;
-        status.textContent =
-          selected || !name
-            ? ""
-            : matches.length > 1
-              ? "Plusieurs articles portent ce nom. Sélectionne une unité dans la liste."
-              : matches.length === 1
-                ? "Article existant dans le dictionnaire."
-                : "Article inexistant : il sera ajouté au dictionnaire.";
-      };
-      text.oninput = () => update(true);
-      form.elements.food.onchange = () => update();
-    },
+    extra: () => articleForm(),
+    editExtra: (key) => articleForm(lookup(key)),
     deleteExtra: (key) =>
       ctx.remove(
         "Supprimer cet article ?",

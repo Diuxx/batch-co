@@ -371,6 +371,38 @@ test("New shopping articles create a reusable ingredient and can be unpacked", (
   validate(s);
 });
 
+test("Editing a manual shopping article updates it in place", () => {
+  const s = initial(false);
+  const [food, other] = s.foods;
+  const article = ({ id: food, name, unit, aisle }) => ({ food, name, unit, aisle });
+  s.extras.push({ id: id(), week: weekOf(day)[0], ...article(food), qty: 1 });
+  const extra = { ...s.extras[0] };
+  const text = { value: food.name };
+  const controls = { ".combo-input": text, "#custom": {}, "#article-status": {} };
+  let save;
+  const actions = shoppingActions({
+    state: () => s,
+    ui: { date: day },
+    modal: (_, __, submit) => {
+      save = submit;
+      return {
+        elements: { food: { value: food.id } },
+        querySelector: (selector) => controls[selector],
+      };
+    },
+    commit: (change) => change(s),
+  });
+  actions.editExtra(extra.id);
+  save({ food: food.id, qty: "200" });
+  assert.deepEqual(s.extras, [{ ...extra, qty: 200 }]);
+
+  actions.editExtra(extra.id);
+  text.value = other.name;
+  save({ food: other.id, qty: "3" });
+  assert.deepEqual(s.extras, [{ ...extra, ...article(other), qty: 3 }]);
+  validate(s);
+});
+
 test("Shopping articles reuse an exact match and require a selection for ambiguous names", () => {
   const s = initial(false);
   const food = s.foods[0];
