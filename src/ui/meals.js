@@ -92,16 +92,19 @@ function mealChoices(s, { date, replace }, filter = "", count, query = "") {
   return [
     filterItems(custom, query),
     batches,
-    recipes.map((r) => ["recipe/" + r.id, r.name]),
+    recipes.map((r) => ["recipe/" + r.id, r.name, r.fav]),
   ];
 }
 
-function mealChoiceRow([value, label]) {
+function mealChoiceRow([value, label, favourite]) {
   const [type, id] = value.split("/");
   const cover = type === "recipe" ? recipeCover({ id, name: label }) : "";
+  const heart = favourite
+    ? `<span role="img" aria-label="Favori">${icon("HeartFilled")}</span>`
+    : "";
   return `<li>${button(
     "selectMeal",
-    `${cover}<span class="nz-row-copy"><strong>${esc(label)}</strong></span>${icon("ChevronRight")}`,
+    `${cover}<span class="nz-row-copy"><strong>${esc(label)}</strong></span>${heart}${icon("ChevronRight")}`,
     value,
     "item",
   )}</li>`;
