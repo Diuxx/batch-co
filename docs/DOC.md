@@ -23,16 +23,10 @@ bash ops/deploy.sh --domain=batch.nicolabz.dev --email=me@example.com --ssl
 This configures Nginx and requests a certificate. HTTPS is required for the
 service worker, installation and Google sign-in.
 
-For Google and Drive, add the exact HTTPS origin to the `batch-and-co` entry of
-`CLIENT_APPS_JSON` in the identity service, then restart that service:
-
-```json
-{
-  "id": "batch-and-co",
-  "origins": ["https://batch.nicolabz.dev"],
-  "requiresDrive": false
-}
-```
+For Google and Drive, declare the `batch` application with the exact origin
+`https://batch.nicolabz.dev` in the identity service, at
+https://auth.nicolabz.dev/admin/applications. Changes apply immediately.
+`CLIENT_APPS_JSON` is only imported once, when that service creates its database.
 
 ### Updates
 

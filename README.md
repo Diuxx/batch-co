@@ -98,21 +98,12 @@ Avec un compte Google, activer **Autoriser les courses hors ligne** sur un appar
 
 Le ZIP contient le client. Le service [nodjs-google-auth](https://github.com/Diuxx/nodjs-google-auth) doit être déployé séparément. Le contrat et la configuration ont été comparés à la révision 7d2bf66.
 
-1. Ajouter cet objet au tableau existant de **CLIENT_APPS_JSON** dans l’environnement de développement du service. Conserver les autres applications.
-
-```json
-{
-  "id": "batch-and-co",
-  "origins": ["http://localhost:8082", "http://localhost:8083"],
-  "requiresDrive": false
-}
-```
-
-2. En production, utiliser uniquement l’origine HTTPS exacte de l’application, sans chemin ni barre finale. Redémarrer le service après modification.
+1. Dans la page `/admin/applications` du service, déclarer l’application `batch` avec les origines autorisées, par exemple `http://localhost:8082` et `http://localhost:8083` en développement. **CLIENT_APPS_JSON** n’est importé qu’une fois, à la création de la base du service.
+2. En production, utiliser uniquement l’origine HTTPS exacte de l’application, sans chemin ni barre finale. Les changements s’appliquent sans redémarrage.
 3. Dans src/services/config.js, vérifier l’identifiant et l’URL de l’API. Par défaut, localhost utilise http://localhost:3000 et les autres hôtes utilisent https://auth.nicolabz.dev. Recompiler après modification. Utiliser localhost sur les deux services en développement.
 4. Ouvrir le menu de compte, choisir **Connexion Google**, puis **Autoriser Drive** si nécessaire. Utiliser **Synchroniser avec Drive** pour lire ou envoyer les changements. Aucun secret OAuth ne doit être intégré au site statique.
 
-L’identifiant batch-and-co est volontairement distinct de batch et de pecule. Le client utilise GET et PUT sur /api/sync/batch-and-co et envoie une enveloppe contenant le propriétaire et le document complet, journal et pesées inclus. Le propriétaire est vérifié à la lecture. L’API reste responsable du contrôle d’accès et des versions. L’application n’importe pas les anciens formats d’autres projets.
+L’identifiant de l’application est batch. Le client utilise GET et PUT sur /api/sync/batch et envoie une enveloppe contenant le propriétaire et le document complet, journal et pesées inclus. Le propriétaire est vérifié à la lecture. L’API reste responsable du contrôle d’accès et des versions. L’application n’importe pas les anciens formats d’autres projets.
 
 **La synchronisation est manuelle.** Une empreinte SHA-256 et une version servent de référence. Si les deux copies ont changé, ou si la référence manque, choisir DRIVE pour restaurer la copie distante ou LOCAL pour remplacer la copie distante. Annuler conserve les deux. Il n’y a pas de fusion. Une remise à zéro locale retire la référence et ne déclenche aucun envoi. Un conflit serveur impose de relancer la synchronisation.
 
