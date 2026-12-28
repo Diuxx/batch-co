@@ -81,7 +81,7 @@ test("Service worker serves only public query-free assets from its scope", async
     ["https://example.test/batch/index.html?auth=callback", "GET"],
     ["https://example.test/batch/app.js?token=private", "GET"],
     ["https://example.test/api/session", "GET"],
-    ["https://example.test/api/sync/batch-and-co", "GET"],
+    ["https://example.test/api/sync/batch", "GET"],
     ["https://example.test/batch/app.js", "POST"],
     ["https://other.test/batch/app.js", "GET"],
   ]) {
