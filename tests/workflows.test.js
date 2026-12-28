@@ -28,7 +28,7 @@ import {
 } from "../src/core/model.js";
 import { direction, synchronize } from "../src/services/sync.js";
 import { calorieSeries, weightSeries } from "../src/ui/trends.js";
-import { mealActions } from "../src/ui/meals.js";
+import { mealActions, mealSelection } from "../src/ui/meals.js";
 import { shoppingActions } from "../src/ui/shopping.js";
 import { dishes } from "../src/ui/dishes.js";
 import { today as dayView } from "../src/ui/planner.js";
@@ -45,6 +45,25 @@ globalThis.document = {
     outerHTML: "<svg></svg>",
   }),
 };
+// Minimal planning form: fields and hideable sections, without a DOM.
+function recipeForm(values = {}) {
+  const sections = { "#extra-portions": {}, "#later": {} };
+  const listeners = [];
+  const elements = Object.fromEntries(
+    Object.entries({ count: "2", total: "2", reuse: "Garder en réserve", ...values }).map(
+      ([name, value]) => [name, { value }],
+    ),
+  );
+  return {
+    elements,
+    querySelector: (selector) => sections[selector],
+    addEventListener: (_, listener) => listeners.push(listener),
+    set(changes) {
+      for (const [name, value] of Object.entries(changes)) elements[name].value = value;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
 test("Daily meal details preserve actions for planned, served and free meals", () => {
   const s = initial();
   const recipe = s.recipes[0];
@@ -509,7 +528,7 @@ test("Meal selection preserves the planning context", async () => {
     current: () => "semaine",
     modal: (_, __, submit) => {
       save = submit;
-      return { elements: { reuse: {} } };
+      return recipeForm();
     },
     commit: (change) => change(s),
     actions: { go: (view) => { destination = view; } },
@@ -536,7 +555,7 @@ test("Replacing a meal through selection preserves its slot", async () => {
     current: () => "jour",
     modal: (_, __, submit) => {
       save = submit;
-      return { elements: { reuse: {} } };
+      return recipeForm();
     },
     commit: (change) => change(s),
     actions: { go: (view) => { destination = view; } },
@@ -572,7 +591,7 @@ test("Planning a recipe keeps its chosen portions and can schedule the extra one
     modal: (_, content, submit) => {
       body = content;
       save = submit;
-      return { elements: { reuse: {} } };
+      return recipeForm();
     },
     commit: (change) => change(s),
     actions: {},
@@ -1006,6 +1025,50 @@ test("Only stock usable on each cooking date offsets shopping needs", () => {
   assert.equal(s.lots[0].qty, 300);
   assert.equal(s.lots[1].qty, 50);
   assert.equal(shopping(s, day, next)[0].qty, 75);
+});
+
+test("The reuse choice is offered and applied only when portions are left over", async () => {
+  const s = initial();
+  let form, save;
+  const actions = mealActions({
+    state: () => s,
+    ui: { date: day },
+    actions: {},
+    commit: async (change) => change(s),
+    modal: (title, body, onSave) => {
+      save = onSave;
+      return (form = recipeForm());
+    },
+  });
+  actions.planRecipe(s.recipes[0].id, {
+    closest: () => ({ querySelector: () => ({ elements: { count: { value: "2" } } }) }),
+  });
+  const reuseHidden = () => form.querySelector("#extra-portions").hidden;
+  const laterHidden = () => form.querySelector("#later").hidden;
+  assert.equal(reuseHidden(), true);
+  form.set({ count: "3", reuse: "Choisir un créneau" });
+  assert.deepEqual([reuseHidden(), laterHidden()], [false, false]);
+  form.set({ total: "3" });
+  assert.deepEqual([reuseHidden(), laterHidden()], [true, true]);
+  await save({ date: day, slot: "Soir", count: "3", total: "3", mine: "1", reuse: "Choisir un créneau", later: next, laterSlot: "Midi" });
+  assert.equal(s.meals.length, 1);
+});
+
+test("Meal selection lists favourite recipes first, each group by name", () => {
+  const s = initial();
+  const names = s.recipes.map((r) => r.name).toSorted((a, b) => a.localeCompare(b, "fr"));
+  const favourites = [names.at(-2), names.at(-1)];
+  for (const r of s.recipes) r.fav = favourites.includes(r.name);
+  const html = mealSelection(s, {
+    mealSelection: { date: day, slot: "Midi" },
+    filter: "",
+    query: "",
+  });
+  const ids = [...html.matchAll(/recipe\/([^"]+)"/g)].map(([, key]) => key);
+  assert.deepEqual(
+    ids.map((key) => s.recipes.find((r) => r.id === key).name),
+    [...favourites, ...names.slice(0, -2)],
+  );
 });
 
 test("Recipe searches combine name and ingredient terms with the active filter", () => {
