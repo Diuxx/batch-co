@@ -85,20 +85,26 @@ function mealChoices(s, { date, replace }, filter = "", count, query = "") {
     ]);
   let recipes = recipeEntries(s, filter, count, query).map(({ r }) => r);
   if (filter !== "suggest")
-    recipes = recipes.toSorted((a, b) => a.name.localeCompare(b.name, "fr"));
+    recipes = recipes.toSorted(
+      (a, b) =>
+        Number(!!b.fav) - Number(!!a.fav) || a.name.localeCompare(b.name, "fr"),
+    );
   return [
     filterItems(custom, query),
     batches,
-    recipes.map((r) => ["recipe/" + r.id, r.name]),
+    recipes.map((r) => ["recipe/" + r.id, r.name, r.fav]),
   ];
 }
 
-function mealChoiceRow([value, label]) {
+function mealChoiceRow([value, label, favourite]) {
   const [type, id] = value.split("/");
   const cover = type === "recipe" ? recipeCover({ id, name: label }) : "";
+  const heart = favourite
+    ? `<span role="img" aria-label="Favori">${icon("HeartFilled")}</span>`
+    : "";
   return `<li>${button(
     "selectMeal",
-    `${cover}<span class="nz-row-copy"><strong>${esc(label)}</strong></span>${icon("ChevronRight")}`,
+    `${cover}<span class="nz-row-copy"><strong>${esc(label)}</strong></span>${heart}${icon("ChevronRight")}`,
     value,
     "item",
   )}</li>`;
@@ -172,6 +178,22 @@ function linkSolo(form, solo) {
   form.elements.solo.onchange = total.oninput;
 }
 
+const hasExtraPortions = ({ count, total }) => +count > +total;
+
+// The reuse choice only makes sense when more is prepared than served.
+function linkExtraPortions(form) {
+  const { count, total, reuse } = form.elements;
+  const refresh = () => {
+    const extra = hasExtraPortions({ count: count.value, total: total.value });
+    form.querySelector("#extra-portions").hidden = !extra;
+    form.querySelector("#later").hidden =
+      !extra || reuse.value !== "Choisir un créneau";
+  };
+  form.addEventListener("input", refresh);
+  form.addEventListener("change", refresh);
+  refresh();
+}
+
 // Anses reports that less than three days is often recommended for cooked dishes.
 const fridgeDays = 2;
 
@@ -198,12 +220,13 @@ export function mealActions(ctx) {
     const total = Math.min(people, count);
     const extra = recipe
       ? stepper("Portions à préparer", "count", count) +
+        '<div hidden id="extra-portions">' +
         select("Portions supplémentaires", "reuse", [
           "Garder en réserve",
           "Demain midi",
           "Choisir un créneau",
         ]) +
-        '<div hidden id="later">' +
+        '</div><div hidden id="later">' +
         row(
           day("Autre jour", add(date, 1), "later"),
           select("Créneau", "laterSlot", slots, "Midi"),
@@ -241,10 +264,14 @@ export function mealActions(ctx) {
             v.name,
             custom ? optional(v.kcal) : null,
           );
-          if (!recipe || v.reuse === "Garder en réserve") return;
+          if (
+            !recipe ||
+            !hasExtraPortions(v) ||
+            v.reuse === "Garder en réserve"
+          )
+            return;
           const tomorrow = v.reuse === "Demain midi",
             rest = free(s, b, v.date);
-          requireThat(rest > 0, "Prévois plus de portions que tu en sers.");
           plan(
             s,
             tomorrow ? add(v.date, 1) : v.later,
@@ -261,11 +288,8 @@ export function mealActions(ctx) {
       },
       "Planifier",
     );
-    if (recipe)
-      form.elements.reuse.onchange = (e) =>
-        (form.querySelector("#later").hidden =
-          e.target.value !== "Choisir un créneau");
     linkSolo(form, people === 1 && total === 1);
+    if (recipe) linkExtraPortions(form);
   }
   function pick(date, slot, replace = "") {
     ui.mealSelection = {
