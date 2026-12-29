@@ -195,6 +195,22 @@ export function serve(s, m, total, mine) {
   Object.assign(m, { done: true, total, mine });
   reopen(s, m.date);
 }
+// Records a dish already eaten: known stock is used, the rest is assumed used too.
+export function logMeal(
+  s,
+  recipe,
+  { date, slot, name, lines, total, mine },
+  today = dateKey(),
+) {
+  requireThat(date <= today, "Un repas mangé ne peut pas être dans le futur.");
+  requireThat(lines.length, "Ajoute au moins un ingrédient.");
+  const batch = newBatch(s, { ...recipe, name }, date, total);
+  batch.lines = lines;
+  cook(s, batch, true, today);
+  const meal = plan(s, date, slot, batch, total, mine);
+  serve(s, meal, total, mine);
+  return meal;
+}
 export function energy(s, m) {
   if (!m.mine) return 0;
   if (!m.batch) return m.kcal === null ? null : m.kcal * m.mine;

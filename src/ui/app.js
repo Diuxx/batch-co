@@ -209,17 +209,19 @@ function current() {
   if (route === "choisir-repas" && !ui.mealSelection) restoreMealSelection();
   return Object.hasOwn(pages, route) ? route : "jour";
 }
-// The meal choice is encoded in the URL as date/slot/replace/origin.
+// The meal choice is encoded in the URL as date/slot/replace/origin, followed
+// by "mange" when the meal has already been eaten.
 function restoreMealSelection() {
   const parts = location.hash.slice(1).split("/").slice(1);
-  if (parts.length !== 4) return;
-  const [date, slot, replace, origin] = parts.map(decodeURIComponent);
+  if (parts.length !== 4 && parts.length !== 5) return;
+  const [date, slot, replace, origin, eaten] = parts.map(decodeURIComponent);
   if (!date || !slot) return;
   ui.mealSelection = {
     date,
     slot,
     replace,
     origin: origin || "semaine",
+    eaten: eaten === "mange",
   };
 }
 function renderStorageStatus() {

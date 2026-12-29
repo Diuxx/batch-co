@@ -13,6 +13,7 @@ import {
   cook,
   serve,
   removeMeal,
+  logMeal,
   reopen,
   requireThat,
   round,
@@ -52,16 +53,23 @@ import { filterItems, searchMatcher } from "./combobox.js";
 import { recipeCover, loadCover } from "./photos.js";
 import { dishSearchText, recipeEntries, recipeFilters } from "./catalog.js";
 
-function mealChoices(s, { date, replace }, filter = "", count, query = "") {
+function mealChoices(
+  s,
+  { date, replace, eaten },
+  filter = "",
+  count,
+  query = "",
+) {
   const replacedBatch = s.meals.find((m) => m.id === replace)?.batch;
-  const custom = !filter
-    ? [
-        ["Repas libre", "Repas libre"],
-        ["Repas à l’extérieur", "Repas à l’extérieur"],
-      ]
-    : [];
+  const custom =
+    !filter && !eaten
+      ? [
+          ["Repas libre", "Repas libre"],
+          ["Repas à l’extérieur", "Repas à l’extérieur"],
+        ]
+      : [];
   const matchesQuery = searchMatcher(query);
-  const batches = (filter ? [] : s.batches)
+  const batches = (filter || eaten ? [] : s.batches)
     .filter((b) => {
       const start = preparationDate(s, b);
       return (
@@ -144,14 +152,24 @@ export function mealSelection(s, ui) {
       "",
       "plain back",
     ) +
-    head("Choisir un repas", "", selection.slot + " · " + fmt(selection.date)) +
+    (selection.eaten
+      ? head(
+          "Qu’as-tu mangé ?",
+          "",
+          "Choisis la recette la plus proche. Tu pourras ensuite ajuster ses ingrédients.",
+        )
+      : head(
+          "Choisir un repas",
+          "",
+          selection.slot + " · " + fmt(selection.date),
+        )) +
     `<div class="catalog-filters">${search("Repas ou ingrédient", ui.query)}${chips("filter", "Filtrer les recettes", recipeFilters, ui.filter)}</div>` +
     `<div id="results" class="nz-panel-stack">${results}</div>`
   );
 }
-const parts = (total, mine) =>
+const parts = (total, mine, label = "Total à servir") =>
   row(
-    stepper("Total à servir", "total", total),
+    stepper(label, "total", total),
     stepper("Ma part", "mine", mine, { min: 0 }),
   );
 function linkSolo(form, solo) {
@@ -176,6 +194,36 @@ function linkSolo(form, solo) {
     }
   };
   form.elements.solo.onchange = total.oninput;
+}
+
+// Quantities follow the servings. Each row keeps its exact amount per serving,
+// so that going back to the first value does not accumulate rounding errors.
+function linkQuantities(form) {
+  const { total } = form.elements;
+  let servings = +total.value;
+  const refresh = () => {
+    const next = +total.value;
+    if (!(next > 0) || next === servings) return;
+    for (const input of form.querySelectorAll("#lines [name=qty]")) {
+      if (input.value === "") continue;
+      let share = Number(input.dataset.share);
+      if (round(share * servings) !== +input.value)
+        share = +input.value / servings;
+      input.dataset.share = share;
+      input.value = round(share * next);
+    }
+    servings = next;
+  };
+  form.addEventListener("input", refresh);
+  form.addEventListener("change", refresh);
+}
+
+// Usual slot at the current time, or the evening for a past day.
+function eatenSlot(date, now = new Date()) {
+  const hour = now.getHours();
+  if (date !== dateKey(now) || hour >= 18) return "Soir";
+  if (hour < 11) return "Matin";
+  return hour < 15 ? "Midi" : "Collation";
 }
 
 const hasExtraPortions = ({ count, total }) => +count > +total;
@@ -291,19 +339,58 @@ export function mealActions(ctx) {
     linkSolo(form, people === 1 && total === 1);
     if (recipe) linkExtraPortions(form);
   }
-  function pick(date, slot, replace = "") {
+  function logEaten({ date, slot, origin }, recipe) {
+    const s = state(),
+      { people, mine } = s.settings;
+    const form = modal(
+      "J’ai mangé…",
+      input("Nom du plat", "name", recipe.name) +
+        when(date, slot) +
+        parts(people, mine, "Total servi") +
+        "<h3>Ingrédients pour le total servi</h3><p>Ajoute, retire ou corrige : la recette d’origine ne change pas. Les quantités connues dans tes réserves seront déduites.</p>" +
+        lineEditor(s, scaled(recipe, people)),
+      async (v, form) => {
+        await commit(
+          (s) =>
+            logMeal(s, recipe, {
+              date: v.date,
+              slot: v.slot,
+              name: v.name,
+              lines: readLines(s, form),
+              total: +v.total,
+              mine: +v.mine,
+            }),
+          v.date,
+        );
+        ui.mealSelection = null;
+        actions.go(origin);
+      },
+      "Enregistrer le repas",
+    );
+    form.elements.date.max = dateKey();
+    linkSolo(form, people === 1 && mine === 1);
+    linkQuantities(form);
+  }
+  function pick(date, slot, replace = "", eaten = false) {
     ui.mealSelection = {
       date,
       slot,
       replace,
       origin: ctx.current(),
+      eaten,
     };
     ui.query = "";
     ui.filter = "";
     const { origin, ...rest } = ui.mealSelection;
     actions.go(
       "choisir-repas/" +
-        [rest.date, rest.slot, rest.replace, origin]
+        [
+          rest.date,
+          rest.slot,
+          rest.replace,
+          origin,
+          ...(eaten ? ["mange"] : []),
+        ]
           .map((part) => encodeURIComponent(part ?? ""))
           .join("/"),
     );
@@ -377,6 +464,7 @@ export function mealActions(ctx) {
   }
   return {
     addMeal: (key) => pick(...key.split("/")),
+    logMeal: (date) => pick(date, eatenSlot(date), "", true),
     cancelMealSelection() {
       const origin = ui.mealSelection?.origin ?? "semaine";
       ui.mealSelection = null;
@@ -391,6 +479,10 @@ export function mealActions(ctx) {
           .some(([value]) => value === choice),
         "Ce repas n’est plus disponible.",
       );
+      if (selection.eaten) {
+        logEaten(selection, find(state().recipes, choice.split("/")[1]));
+        return;
+      }
       schedule(
         selection.date,
         selection.slot,
