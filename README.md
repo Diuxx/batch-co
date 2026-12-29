@@ -28,7 +28,7 @@ Les valeurs sont exprimées pour 100 g, 100 ml, une unité ou une boîte. Les re
 2. Sur un créneau de Ma semaine, choisir une recette, préparer 4 portions, en servir 2, indiquer 1 pour soi et affecter les 2 autres à demain midi.
 3. Dans Courses, toucher la flèche pour voir le calcul. Cocher en magasin et utiliser **Ranger mes achats** au retour. Saisir la quantité achetée en unité de base, par exemple 1 000 g pour un paquet de riz.
 4. Ouvrir le repas et choisir **Cuisiné et servi**. Corriger les ingrédients, le rendement et, si utile, le poids du plat cuit. Confirmer les éventuels compléments hors inventaire.
-5. Confirmer le service du lendemain. Une correction remplace le service existant. Annuler un service restitue les portions. Les ingrédients d’une préparation confirmée restent déduits.
+5. Confirmer le service du lendemain. Une correction remplace le service existant. Annuler un service restitue les portions. Les ingrédients d’une préparation confirmée restent déduits. Pour un plat déjà mangé et non planifié, utiliser **J’ai mangé…** dans Jour : partir de la recette la plus proche et ajuster ses ingrédients, sans modifier la recette.
 6. Dans Paramètres, définir les repères datés. Dans Jour, enregistrer les extras et la pesée. Confirmer ou passer les repas avant **Journée complète**. Une journée passée reste incomplète tant que tu ne la confirmes pas. Une correction rouvre la journée. Les données partielles ne produisent aucun bilan de déficit ou de surplus.
 
 ## Développer et publier

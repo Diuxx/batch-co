@@ -10,6 +10,7 @@ import {
   plan,
   cook,
   serve,
+  logMeal,
   summary,
   shopping,
   remaining,
@@ -1054,6 +1055,26 @@ test("The reuse choice is offered and applied only when portions are left over",
   assert.equal(s.meals.length, 1);
 });
 
+test("A dish already eaten keeps its own ingredients without changing the recipe", () => {
+  const s = initial();
+  const recipe = s.recipes[0];
+  const original = structuredClone(recipe);
+  const added = s.foods.find((f) => f.kcal && f.unit === "g" && !recipe.lines.some((l) => l.food === f.id));
+  s.lots.push({ id: id(), food: added.id, place: "Frigo", until: "", qty: 100 });
+  const eaten = {
+    date: day, slot: "Soir", name: "Ma variante", total: 2, mine: 1,
+    lines: [{ food: added.id, qty: 250 }],
+  };
+  const meal = logMeal(s, recipe, eaten, day);
+  assert.deepEqual(recipe, original);
+  assert.equal(meal.name, "Ma variante");
+  assert.equal(summary(s, day, day).actual, (added.kcal * 2.5) / 2);
+  assert.equal(available(s, added.id), 0);
+  assert.equal(remaining(s, s.batches[0]), 0);
+  validate(s, day);
+  assert.throws(() => logMeal(s, recipe, { ...eaten, date: next }, day), /futur/);
+  assert.throws(() => logMeal(s, recipe, { ...eaten, lines: [] }, day), /ingrédient/);
+});
 test("Meal selection lists favourite recipes first, each group by name", () => {
   const s = initial();
   const names = s.recipes.map((r) => r.name).toSorted((a, b) => a.localeCompare(b, "fr"));

@@ -269,7 +269,10 @@ export function today(s, ui) {
   return (
     head(
       greeting(d === dateKey() ? "Aujourd’hui" : "Ta journée"),
-      dates(d, false),
+      dates(d, false) +
+        (d <= dateKey()
+          ? primary("logMeal", icon("Utensils") + " J’ai mangé…", d)
+          : ""),
     ) +
     '<div class="day-layout"><aside class="nz-panel-stack">' +
     overview +
