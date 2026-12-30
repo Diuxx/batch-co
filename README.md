@@ -53,7 +53,35 @@ Après une première visite en ligne et l’installation du service worker, l’
 
 ## Deployment
 
-Deploy to an Nginx server with `bash ops/deploy.sh`. See the [deployment instructions](docs/DOC.md#deployment) before the first run.
+Batch & Co is a static site served by Nginx. Three scripts, run from a clone on the server, manage it:
+
+| Script | Role |
+| --- | --- |
+| `ops/deploy.sh` | Test, build and publish a release, and set up Nginx and HTTPS |
+| `ops/check.sh` | Check the online site, without changing anything |
+| `ops/clean.sh` | Remove Batch & Co from the server, and nothing else |
+
+```bash
+# First deployment
+bash ops/deploy.sh --ssl --email=you@example.org
+bash ops/check.sh
+
+# Update, after a git pull
+bash ops/deploy.sh
+
+# Return to the previous release
+bash ops/deploy.sh --rollback
+
+# See what cleaning would remove, then remove it
+bash ops/clean.sh --dry-run
+bash ops/clean.sh
+```
+
+Each deployment creates a new release, then switches to it at once: a failed build leaves the site unchanged. To move to
+another domain, clean, then deploy again with `--domain=`.
+
+Read the [deployment instructions](docs/DOC.md#deployment) for prerequisites and
+[domain changes](docs/DOC.md#remove-or-change-the-domain) before you start.
 
 ## Architecture
 
