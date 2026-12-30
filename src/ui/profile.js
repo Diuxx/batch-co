@@ -106,7 +106,7 @@ export function profile(ctx) {
       fresh = await api.getSession();
     } catch (error) {
       ui.driveConnected = null;
-      ctx.renderStorageStatus();
+      ctx.renderAccountMenu();
       throw error;
     }
     requireThat(expected === ui.key, "Profil modifié.");
@@ -117,7 +117,7 @@ export function profile(ctx) {
     }
     session = { ...fresh, driveConnected: fresh.driveConnected === true };
     ui.driveConnected = session.driveConnected;
-    ctx.renderStorageStatus();
+    ctx.renderAccountMenu();
   }
   async function sync() {
     const key = ui.key,

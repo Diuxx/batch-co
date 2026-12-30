@@ -1,4 +1,4 @@
-/* Vendored from nicolabz-design-system commit 4eb539f. Do not modify manually;
+/* Vendored from nicolabz-design-system commit 518f710. Do not modify manually;
    run `npm run sync:design-system` to update. */
 /* Opt-in application structure. Load after the shared components. */
 .nz-app-shell {
@@ -207,6 +207,24 @@
 .nz-status-indicator[data-state="success"] { color: var(--color-success); }
 .nz-status-indicator[data-state="error"] { color: var(--color-error); }
 
+/* Stays in the header on phones, where the plain indicator is hidden. A long label takes two lines there. */
+.nz-status-persistent { line-height: 1.25; }
+/* A word wider than the room left on a very narrow phone is cut instead of covering the next action. */
+.nz-status-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Initial of the account, covered by its picture once loaded. */
+.nz-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  font-weight: 700;
+}
+.nz-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
 .nz-header :is(a, button, summary):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -348,7 +366,13 @@
     flex: none;
   }
   .nz-header-actions { gap: var(--space-1); }
-  .nz-header-actions > .nz-status-indicator { display: none; }
+  .nz-header-actions > .nz-status-indicator:not(.nz-status-persistent) { display: none; }
+  /* Opt-in for an account status, the only sign on a phone that saving has stopped. It gives way first:
+     a long label wraps instead of pushing the actions to a second line. */
+  .nz-header:has(> .nz-header-actions > .nz-status-persistent) { flex-wrap: nowrap; }
+  .nz-header-actions:has(> .nz-status-persistent) { flex: 0 1 auto; min-width: 0; }
+  .nz-header-actions > .nz-status-persistent { flex: 0 1 auto; gap: 6px; min-width: 0; max-width: 124px; }
+  .nz-header-actions:has(> .nz-status-persistent) > :not(.nz-status-persistent) { flex: none; }
   .nz-kpi-grid, .nz-collection-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) {

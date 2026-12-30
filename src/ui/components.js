@@ -215,7 +215,7 @@ export const search = (label, value, placeholder = label) =>
   `<label class="nz-search-field">${icon("Search")}<input id="query" type="search" aria-label="${esc(label)}" placeholder="${esc(placeholder)}" autocomplete="off" value="${esc(value)}"></label>`;
 // The picture covers the initial, which stays visible if it cannot load.
 export const avatar = (name, picture) =>
-  `<span class="avatar" aria-hidden="true">${esc(Array.from(name)[0]?.toUpperCase())}${picture ? `<img src="${esc(picture)}" alt="" referrerpolicy="no-referrer">` : ""}</span>`;
+  `<span class="nz-avatar" aria-hidden="true">${esc(Array.from(name)[0]?.toUpperCase())}${picture ? `<img src="${esc(picture)}" alt="" referrerpolicy="no-referrer">` : ""}</span>`;
 const badgeStyles = {
   mint: "nz-badge-success",
   gold: "nz-badge-warning",

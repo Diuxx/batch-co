@@ -44,7 +44,7 @@ function driveCard({ driveConnected, record }) {
   const action = unknown
     ? primary("checkDrive", "Revérifier la connexion")
     : driveConnected
-      ? primary("sync", icon("RefreshCw") + " Synchroniser maintenant")
+      ? ""
       : primary("consent", "Associer Google Drive");
   const badgeStyle = unknown ? "gold" : driveConnected ? "mint" : "";
   return `<section class="nz-service-row">
@@ -75,7 +75,6 @@ function accountControls(ui, allowed) {
       <div class="nz-nav-list">
         ${navItem("adopt", "Download", "Copier les données invitées")}
         ${ui.driveConnected ? navItem("disconnect", "Cloud", "Dissocier Google Drive") : ""}
-        ${navItem("confirmLogout", "LogOut", "Se déconnecter de Google", "", true)}
       </div>
     </details>`;
 }

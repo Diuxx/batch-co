@@ -1,5 +1,5 @@
 // Vendored from nicolabz-design-system (github.com/Diuxx/nicolabz-design-system)
-// commit 4eb539f. Do not modify manually; run `npm run sync:design-system` to update.
+// commit 518f710. Do not modify manually; run `npm run sync:design-system` to update.
 (function (global) {
   "use strict";
 
@@ -189,6 +189,36 @@
     });
   }
 
+  // Shared wording of the account and synchronization states, so that every application says the same thing.
+  // `tone` is the data-state of .nz-status-indicator; null keeps the neutral color.
+  const syncStates = freezeStates({
+    checking: { label: "Vérification…", tone: null },
+    local: { label: "Mode local", tone: null },
+    connected: { label: "Connecté", tone: "success" },
+    syncing: { label: "Sauvegarde en cours…", tone: null },
+    synced: { label: "Synchronisé", tone: "success" },
+    pending: { label: "En attente", tone: null },
+    offline: { label: "Hors connexion", tone: null },
+    unavailable: { label: "Service indisponible", tone: null },
+    signedOut: { label: "Compte à reconnecter", tone: "error" },
+    driveRequired: { label: "Drive à autoriser", tone: "error" },
+    driveExpired: { label: "Drive à réautoriser", tone: "error" },
+    failed: { label: "Synchronisation à reprendre", tone: "error" }
+  });
+
+  function freezeStates(states) {
+    for (const state of Object.values(states)) Object.freeze(state);
+    return Object.freeze(states);
+  }
+
+  // A failed picture would cover the initial with the browser's broken image icon.
+  function toggleAvatarPicture(event) {
+    if (event.target.matches?.(".nz-avatar img")) event.target.hidden = event.type === "error";
+  }
+  // Both events do not bubble: listening on capture also covers avatars added later.
+  document.addEventListener("error", toggleAvatarPicture, true);
+  document.addEventListener("load", toggleAvatarPicture, true);
+
   let openCard = null;
 
   function closeOnOutsidePress(event) {
@@ -332,29 +362,6 @@
     });
     showActions(false);
     return { showActions, edit };
-  }
-
-  /** Sets data-keyboard on the root while an on-screen keyboard is open. Returns a cleanup function. */
-  function trackKeyboard() {
-    const viewport = global.visualViewport;
-    if (!viewport) return () => {};
-    const minKeyboardHeight = 150;
-    let tallest = 0;
-    let width = 0;
-
-    function sync() {
-      // Pinch zoom also shrinks the visual viewport.
-      if (viewport.scale !== 1) return;
-      tallest = Math.max(viewport.width === width ? tallest : 0, viewport.height);
-      width = viewport.width;
-      document.documentElement.toggleAttribute("data-keyboard", tallest - viewport.height > minKeyboardHeight);
-    }
-    viewport.addEventListener("resize", sync);
-    sync();
-    return () => {
-      viewport.removeEventListener("resize", sync);
-      document.documentElement.removeAttribute("data-keyboard");
-    };
   }
 
   function getTableRowGroups(rows) {
@@ -502,7 +509,7 @@
     }
   }
 
-  global.nicolabzComponents = { initializeTabs, initializeTooltip, initializeDropdown, initializeTable, initializeFloatingCard, initializeTree, initializeHistoryRow, showToast, trackKeyboard };
+  global.nicolabzComponents = { initializeTabs, initializeTooltip, initializeDropdown, initializeTable, initializeFloatingCard, initializeTree, initializeHistoryRow, showToast, syncStates };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeOptInTables, { once: true });
   } else {

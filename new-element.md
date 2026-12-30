@@ -1,8 +1,8 @@
 # Batch & Co design system inventory
 
-Reviewed on 2026-12-26. The [vendored copy](src/nz/) uses
-[Nicolabz 4eb539f](https://github.com/Diuxx/nicolabz-design-system/tree/4eb539f)
-from the `feature/cortex-alignment` branch.
+Reviewed on 2026-12-30. The [vendored copy](src/nz/) uses
+[Nicolabz 518f710](https://github.com/Diuxx/nicolabz-design-system/tree/518f710)
+from the `develop` branch.
 
 The components below do not exist in the design system. Batch & Co implements them
 locally with its tokens, in [style.css](src/style.css) and [src/ui](src/ui/).
@@ -13,7 +13,6 @@ Business rules, storage and French labels stay in the application.
 | Component | Local implementation | Shared scope to consider |
 | --- | --- | --- |
 | Period navigator | `dates()` in [components.js](src/ui/components.js), `.period-nav` | Previous and next buttons around a button that opens the calendar. Day and week labels. |
-| Avatar | `avatar()` in [components.js](src/ui/components.js), `.avatar` | Picture with an initial as fallback, two sizes. |
 | Media thumbnail | `.catalog-thumbnail`, `.dish-icon`, `[data-cover]` | Square image or cover with an icon as fallback. |
 | Dialog with pinned header and footer | `modal()` in [app.js](src/ui/app.js), `.modal` | Scrolling body in `.nz-dialog-sheet`, with the title and actions always visible. |
 | Weekly planner | [planner.js](src/ui/planner.js), `.planner`, `.week-row`, `.slot-add` | Day rows with two slots, stacked on mobile, and a dashed empty slot. |
@@ -38,7 +37,7 @@ Business rules, storage and French labels stay in the application.
 ## Now covered by the design system
 
 Stepper, calendar, combobox, button variants, warning badge, toast with an action,
-photo drop zone, segmented control and input group. Their local styles were removed.
+photo drop zone, segmented control, input group and avatar. Their local styles were removed.
 
 ## Keeping this inventory current
 
