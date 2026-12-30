@@ -1,4 +1,4 @@
-/* Vendored from nicolabz-design-system commit 4eb539f. Do not modify manually;
+/* Vendored from nicolabz-design-system commit 518f710. Do not modify manually;
    run `npm run sync:design-system` to update. */
 @import url("./tables.css");
 
@@ -584,6 +584,11 @@
 .nz-alert-title { display: block; font-weight: 650; }
 .nz-alert-description { margin: 3px 0 0; color: var(--color-text-secondary); font-size: 13px; }
 .nz-alert .nz-button { margin-top: var(--space-2); }
+/* Icon, text element and buttons on one axis, instead of the buttons under the text. */
+.nz-alert-inline:not(:empty) { display: flex; align-items: center; gap: var(--space-3); padding-inline-start: 14px; }
+.nz-alert-inline::before { position: static; flex: none; }
+.nz-alert-inline > :not(.nz-button) { flex: 1 1 auto; min-width: 0; }
+.nz-alert-inline > .nz-button { flex: none; margin-top: 0; }
 @media (forced-colors: active) {
   .nz-alert::before { forced-color-adjust: none; background: CanvasText; }
 }
@@ -621,7 +626,7 @@
 .nz-toast-region {
   position: fixed;
   z-index: var(--z-toast, 1000);
-  inset-block-end: calc(var(--nz-bottom-nav-height, 0px) + var(--nz-toast-offset, 96px));
+  inset-block-end: var(--nz-toast-offset, 96px);
   inset-inline: 0;
   width: min(560px, calc(100% - 40px));
   max-height: calc(100dvh - 128px);
@@ -805,8 +810,10 @@
 /* Icon and title on the left, hint or arrow on the right. The content opens inside the same card. */
 .nz-accordion {
   --nz-accordion-pad: 14px;
+  /* The summary inherits through the slot of <details>, which has no radius: share it as a property. */
+  --nz-accordion-radius: var(--radius-md);
   min-width: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--nz-accordion-radius);
   background: var(--color-surface-muted);
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -820,7 +827,7 @@
   gap: 10px;
   min-height: var(--control-field-height);
   padding: var(--space-2) var(--nz-accordion-pad);
-  border-radius: inherit;
+  border-radius: var(--nz-accordion-radius);
   color: var(--color-text);
   font-weight: 600;
   line-height: 1.35;
@@ -848,7 +855,7 @@
 .nz-accordion-meta:empty { display: none; }
 .nz-accordion > div { padding: var(--space-1) var(--nz-accordion-pad) var(--nz-accordion-pad); }
 /* Repeated under each parameter: discreet until hovered or opened. */
-.nz-accordion-compact { --nz-accordion-pad: 10px; border-radius: var(--radius-sm); font-size: 13px; }
+.nz-accordion-compact { --nz-accordion-pad: 10px; --nz-accordion-radius: var(--radius-sm); font-size: 13px; }
 .nz-accordion-compact:not([open]) { width: fit-content; background: transparent; }
 .nz-accordion-compact summary { gap: 6px; min-height: var(--control-height-sm); padding-block: var(--space-1); font-weight: 500; }
 .nz-accordion-compact:not([open]) summary { color: var(--color-text-secondary); }
@@ -1608,7 +1615,7 @@
 .nz-progress-slim::-webkit-progress-value { border-radius: var(--radius-lg); background: var(--color-success); }
 .nz-progress-slim::-moz-progress-bar { border-radius: var(--radius-lg); background: var(--color-success); }
 
-.nz-accordion-plain { width: 100%; border: 0; border-top: 1px solid var(--color-border); border-radius: 0; background: none; }
+.nz-accordion-plain { --nz-accordion-radius: 0; width: 100%; border: 0; border-top: 1px solid var(--color-border); background: none; }
 .nz-accordion-plain + .nz-accordion-plain { margin-top: 0; }
 .nz-accordion-plain summary { min-height: 52px; padding-inline: 0; }
 .nz-accordion-plain summary:hover { background: none; }

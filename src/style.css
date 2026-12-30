@@ -196,27 +196,6 @@ small {
   }
 }
 
-/* Initial with an optional picture over it. */
-.avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--color-soft);
-  color: var(--color-accent);
-  font-weight: 700;
-}
-.avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .account-view {
   display: grid;
   gap: var(--space-4);
@@ -226,7 +205,8 @@ small {
   align-items: center;
   gap: var(--space-3);
 }
-.account-identity .avatar {
+.account-identity .nz-avatar {
+  background: var(--color-soft);
   width: 52px;
   font-size: 20px;
 }

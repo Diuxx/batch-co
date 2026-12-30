@@ -101,7 +101,7 @@ La structure, le client HTTP et le thème s’inspirent de [Pécule](https://git
 
 ### Nicolabz Design System
 
-Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/4eb539f) at commit `4eb539f` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
+Batch & Co bundles the [Nicolabz Design System](https://github.com/Diuxx/nicolabz-design-system/tree/518f710) at commit `518f710` under `src/nz/`. To refresh the assets and their revision headers from a clean sibling checkout, run
 
 ```sh
 npm run sync:design-system -- ../nicolabz-design-system
@@ -129,7 +129,7 @@ Le ZIP contient le client. Le service [nodjs-google-auth](https://github.com/Diu
 1. Dans la page `/admin/applications` du service, déclarer l’application `batch` avec les origines autorisées, par exemple `http://localhost:8082` et `http://localhost:8083` en développement. **CLIENT_APPS_JSON** n’est importé qu’une fois, à la création de la base du service.
 2. En production, utiliser uniquement l’origine HTTPS exacte de l’application, sans chemin ni barre finale. Les changements s’appliquent sans redémarrage.
 3. Dans src/services/config.js, vérifier l’identifiant et l’URL de l’API. Par défaut, localhost utilise http://localhost:3000 et les autres hôtes utilisent https://auth.nicolabz.dev. Recompiler après modification. Utiliser localhost sur les deux services en développement.
-4. Ouvrir le menu de compte, choisir **Connexion Google**, puis **Autoriser Drive** si nécessaire. Utiliser **Synchroniser avec Drive** pour lire ou envoyer les changements. Aucun secret OAuth ne doit être intégré au site statique.
+4. Ouvrir le menu de compte, choisir **Connexion Google**, puis **Autoriser Google Drive** si nécessaire. Dans ce même menu, utiliser **Synchroniser** pour lire ou envoyer les changements. Aucun secret OAuth ne doit être intégré au site statique.
 
 L’identifiant de l’application est batch. Le client utilise GET et PUT sur /api/sync/batch et envoie une enveloppe contenant le propriétaire et le document complet, journal et pesées inclus. Le propriétaire est vérifié à la lecture. L’API reste responsable du contrôle d’accès et des versions. L’application n’importe pas les anciens formats d’autres projets.
 

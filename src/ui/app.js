@@ -224,48 +224,62 @@ function restoreMealSelection() {
     eaten: eaten === "mange",
   };
 }
+/** The state of the account and its data, worded by the design system where it covers the case. */
+function describeStorage() {
+  const states = window.nicolabzComponents.syncStates;
+  if (ui.saving === "drive")
+    return {
+      ...states.syncing,
+      detail: "Synchronisation manuelle avec Drive en cours.",
+    };
+  if (ui.saving === "local")
+    return {
+      ...states.syncing,
+      detail: "Enregistrement sur cet appareil en cours.",
+    };
+  if (ui.offline || !navigator.onLine)
+    return {
+      ...states.offline,
+      detail: "Données enregistrées sur cet appareil ; Drive est inaccessible.",
+    };
+  if (ui.key === "demo")
+    return {
+      label: "Mode démo",
+      tone: null,
+      detail: "Données de démonstration enregistrées sur cet appareil.",
+    };
+  if (!ui.key?.startsWith("user:"))
+    return {
+      ...states.local,
+      detail: "Données enregistrées sur cet appareil.",
+    };
+  if (ui.driveConnected === null)
+    return {
+      ...states.unavailable,
+      detail:
+        "Données locales conservées ; la connexion Drive n’a pas pu être vérifiée.",
+    };
+  if (!ui.driveConnected)
+    return {
+      ...states.driveRequired,
+      detail: "Données locales ; Drive n’est pas autorisé.",
+    };
+  // Not "synced": synchronization is manual, so local changes may be newer.
+  return {
+    ...states.connected,
+    detail: "Drive autorisé ; la synchronisation est manuelle.",
+  };
+}
 function renderStorageStatus() {
   const status = document.querySelector("#storage-status");
   if (!ui.record && !ui.saving) {
     status.hidden = true;
     return;
   }
-  let label = "Mode local";
-  let detail = "Données enregistrées sur cet appareil.";
-  if (ui.saving === "drive") {
-    label = "Synchronisation Drive…";
-    detail = "Synchronisation manuelle avec Drive en cours.";
-  } else if (ui.saving === "local") {
-    label = "Enregistrement local…";
-    detail = "Enregistrement sur cet appareil en cours.";
-  } else if (ui.offline || !navigator.onLine) {
-    label = "Hors ligne";
-    detail = "Données enregistrées sur cet appareil ; Drive est inaccessible.";
-  } else if (ui.key === "demo") {
-    label = "Mode démo";
-    detail = "Données de démonstration enregistrées sur cet appareil.";
-  } else if (ui.key?.startsWith("user:")) {
-    if (ui.driveConnected === null) {
-      label = "Connexion à vérifier";
-      detail =
-        "Données locales conservées ; la connexion Drive n’a pas pu être vérifiée.";
-    } else if (ui.driveConnected) {
-      label = "Drive connecté";
-      detail = "Drive autorisé ; la synchronisation est manuelle.";
-    } else {
-      label = "Compte Google";
-      detail = "Données locales ; Drive n’est pas autorisé.";
-    }
-  }
+  const { label, tone, detail } = describeStorage();
   status.hidden = false;
-  status.dataset.state =
-    ui.saving || ui.offline || !navigator.onLine || ui.driveConnected === null
-      ? ""
-      : "success";
-  status.title = detail;
+  status.dataset.state = tone ?? "";
   document.querySelector("#storage-status-label").textContent = label;
-  const marker = status.firstElementChild;
-  marker.className = ui.saving ? "nz-spinner nz-spinner-sm" : "nz-status-dot";
   const mode = document.querySelector("#profile-storage-mode");
   if (mode) mode.textContent = label + " · " + detail;
   const persistence = document.querySelector("#profile-persistence");
@@ -282,6 +296,35 @@ function renderStorageStatus() {
     };
     persistence.textContent = messages[ui.persistence];
   }
+}
+function googleItems() {
+  if (!ui.key.startsWith("user:"))
+    return navItem("login", "UserRound", "Connexion Google");
+  const drive =
+    ui.driveConnected === null
+      ? navItem("checkDrive", "RefreshCw", "Revérifier la connexion")
+      : ui.driveConnected
+        ? navItem("sync", "RefreshCw", "Synchroniser")
+        : navItem("consent", "Cloud", "Autoriser Google Drive");
+  return drive + navItem("confirmLogout", "LogOut", "Se déconnecter de Google");
+}
+function renderAccountMenu() {
+  const name = String(ui.owner);
+  document.querySelector("#account-panel").innerHTML =
+    '<div class="nz-profile-heading"><strong>' +
+    esc(name) +
+    '</strong><small id="profile-storage-mode"></small><small id="profile-persistence"></small></div><hr>' +
+    (ui.offline ? "" : navItem("go", "Settings", "Paramètres", "parametres")) +
+    (ui.offline || ui.logoutPending ? "" : googleItems()) +
+    (ui.offline
+      ? navItem("connect", "RefreshCw", "Revérifier la session") +
+        navItem("guest", "LogOut", "Fermer cet espace")
+      : "");
+  renderStorageStatus();
+  document.querySelector(".nz-profile-trigger").innerHTML = avatar(
+    name,
+    ui.picture,
+  );
 }
 async function withSaving(kind, operation) {
   const previous = ui.saving;
@@ -347,24 +390,7 @@ function render() {
         "</span></a>",
     )
     .join("");
-  const name = String(ui.owner);
-  document.querySelector("#account-panel").innerHTML =
-    '<div class="nz-profile-heading"><strong>' +
-    esc(name) +
-    '</strong><small id="profile-storage-mode"></small><small id="profile-persistence"></small></div><hr>' +
-    (ui.offline ? "" : navItem("go", "Settings", "Paramètres", "parametres")) +
-    (!ui.offline && !ui.logoutPending && !ui.key.startsWith("user:")
-      ? navItem("login", "UserRound", "Connexion Google")
-      : "") +
-    (ui.offline
-      ? navItem("connect", "RefreshCw", "Revérifier la session") +
-        navItem("guest", "LogOut", "Fermer cet espace")
-      : "");
-  renderStorageStatus();
-  document.querySelector(".nz-profile-trigger").innerHTML = avatar(
-    name,
-    ui.picture,
-  );
+  renderAccountMenu();
   const banner = ui.logoutPending
     ? "Déconnexion Google non confirmée. " + button("logout", "Réessayer")
     : ui.offline
@@ -540,7 +566,7 @@ const ctx = {
   actions,
   write: writeRecord,
   withSaving,
-  renderStorageStatus,
+  renderAccountMenu,
 };
 const account = profile(ctx);
 const reminders = waterReminders(ctx, dialog);
