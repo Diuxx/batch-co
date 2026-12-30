@@ -2,67 +2,66 @@
 
 ## Deployment
 
-`ops/deploy.sh` runs on the server, from a clone of this repository. It installs
-dependencies, tests, builds, and publishes the static site under
-`/var/www/batch-co`.
+The server needs Nginx, Certbot with its Nginx plugin, `sudo` and Node.js 22 or newer.
+Batch & Co itself is static files: nothing runs after the deployment.
 
-### Prerequisites
+Before the first deployment:
 
-- Node.js 22 or newer, npm and rsync
-- Nginx with the Debian/Ubuntu `sites-available` and `sites-enabled` layout
-- certbot with its Nginx plugin, for HTTPS
-- A user allowed to run `sudo`
-- DNS for the domain pointing to the server, with ports 80 and 443 open
+1. Point the DNS record of `batch.nicolabz.dev` to the server, with ports 80 and 443 open.
+2. For Google and Drive, declare the `batch` application with the exact origin `https://batch.nicolabz.dev` in Nicolabz
+   Identity, at https://auth.nicolabz.dev/admin/applications. Changes apply immediately.
 
-### First deployment
+HTTPS is required for the service worker, installation and Google sign-in.
 
-```bash
-bash ops/deploy.sh --domain=batch.nicolabz.dev --email=me@example.com --ssl
-```
-
-This configures Nginx and requests a certificate. HTTPS is required for the
-service worker, installation and Google sign-in.
-
-For Google and Drive, declare the `batch` application with the exact origin
-`https://batch.nicolabz.dev` in the identity service, at
-https://auth.nicolabz.dev/admin/applications. Changes apply immediately.
-`CLIENT_APPS_JSON` is only imported once, when that service creates its database.
-
-### Updates
+Then, from a clone of the repository on the server:
 
 ```bash
-git pull
-bash ops/deploy.sh
+bash ops/deploy.sh --ssl --email=you@example.org
+bash ops/check.sh
 ```
 
-| Option | Effect |
+| Command | Purpose |
 | --- | --- |
-| none | Update the current release in place |
-| `--release` | Create a new release and switch the `current` link to it |
-| `--nginx` | Configure Nginx without requesting a certificate |
-| `--ssl` | Configure Nginx and request a certificate |
-| `--domain=` | Domain, default `batch.nicolabz.dev` (or `DOMAIN`) |
-| `--email=` | Certbot email (or `CERTBOT_EMAIL`); without it, certbot may prompt |
+| `bash ops/deploy.sh` | Test, build and publish a new release; no `sudo` after the first run |
+| `bash ops/deploy.sh --nginx` | Also reinstall the headers after a change in `ops/nginx/` |
+| `bash ops/deploy.sh --rollback` | Return to the previous release |
+| `bash ops/check.sh` | Check pages, headers, HTTPS and the Identity declaration, without changing anything |
+| `bash ops/clean.sh` | Remove Batch & Co from the server after a confirmation; `--dry-run` only shows the plan |
 
-An existing HTTPS configuration for the same domain is preserved. Any other
-existing `batch-co` Nginx configuration is backed up before being replaced.
+Pass `--domain=` to `deploy.sh`, or an address to `check.sh`, for another domain. Releases are in
+`/var/www/batch-co/releases`; the last five are kept and older ones are deleted. A failed build or test leaves the site
+unchanged, and an Nginx configuration that fails its test is restored. Once Certbot has added HTTPS, the script keeps
+`/etc/nginx/sites-available/batch-co` and replaces only `/etc/nginx/snippets/batch-co-headers.conf`.
 
-### Rollback
+A site first deployed before `ops/nginx/` existed keeps its headers inside the Nginx site file, so `--nginx` does not change
+them. The values are the same. To move it to the separate file, clean and deploy again as for a domain change.
 
-Only deployments made with `--release` keep the previous version. Old releases
-are not deleted automatically.
+`--release` is still accepted but no longer needed: every deployment creates a release.
 
-```bash
-ls /var/www/batch-co/releases
-ln -sfn /var/www/batch-co/releases/<release> /var/www/batch-co/current
-```
+### Remove or change the domain
 
-### Checks
+`ops/clean.sh` removes the Nginx site, its headers file, `/var/www/batch-co` and the certificate named in the site
+configuration. It keeps a certificate that covers other names or that another site uses. It refuses to touch a
+configuration that does not serve `/var/www/batch-co`, and restores the site if Nginx rejects the result. Other sites,
+Nicolabz Identity, the clone and the data of each device are left alone.
 
-```bash
-curl -I https://batch.nicolabz.dev/
-sudo certbot renew --dry-run
-```
+Running `deploy.sh` with another `--domain=` is not enough once HTTPS is set up, because it keeps the existing Nginx site.
+To change the domain:
+
+1. On every device, synchronize or export the data: the new address starts with empty storage.
+2. Point the DNS record of the new domain to the server, and add its origin to `batch` in Nicolabz Identity.
+3. On the server:
+
+   ```bash
+   bash ops/clean.sh
+   bash ops/deploy.sh --ssl --domain=new.example.org --email=you@example.org
+   bash ops/check.sh https://new.example.org
+   ```
+
+4. On every device, open the new address and get the data back from Google Drive or from the export.
+
+The site is offline between the two commands. Let's Encrypt limits how many certificates one domain can get per week, so
+avoid repeating this for the same domain.
 
 ## Animated background
 

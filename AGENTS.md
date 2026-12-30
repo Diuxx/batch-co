@@ -124,5 +124,12 @@ The standard layout for established projects is:
 ## 7. Deployment
 
 - Keep deployment scripts in `ops/` unless the project already uses a different convention.
+- Manage every deployment with these three scripts, never with manual server changes:
+  - `ops/deploy.sh` installs, updates and rolls back the application.
+  - `ops/check.sh` verifies the deployed site without changing anything.
+  - `ops/clean.sh` removes what `deploy.sh` installed for this application, and nothing else. It shows its plan,
+    supports `--dry-run` and asks for confirmation.
+- Keep the three consistent: when `deploy.sh` creates or renames a server resource, update `clean.sh`, and
+  `check.sh` when the result can be verified from outside, in the same change.
 - When applicable, include a short deployment note in the README and detailed, verified instructions in `docs/DOC.md`.
 - Never assume deployment, migration, rollback, or configuration commands were successfully executed. State any prerequisites, risks, or unverified steps relevant to the change.
